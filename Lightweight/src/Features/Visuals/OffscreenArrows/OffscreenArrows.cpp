@@ -342,6 +342,7 @@ void COffscreenArrows::Store()
 // entity cache and world-to-screen matrix are updated. Publish only POD arcs.
 void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 {
+	std::lock_guard<std::mutex> tPrepareLock(m_mPrepareMutex);
 	std::vector<ArcCandidate_t> vCandidates;
 	if (pLocal)
 	{
@@ -481,6 +482,23 @@ void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 	// Publish the completed frame atomically with respect to the Present reader.
 	std::lock_guard<std::mutex> tRenderLock(m_mRenderMutex);
 	m_vRenderArcs.swap(vRenderArcs);
+}
+
+// Clear all entity identities, stack history, and the published frame when the
+// client leaves a level. The Present hook then has no stale arcs to keep drawing.
+void COffscreenArrows::Reset()
+{
+	std::lock_guard<std::mutex> tPrepareLock(m_mPrepareMutex);
+	{
+		std::lock_guard<std::mutex> tCacheLock(m_mCacheMutex);
+		m_mCache.clear();
+	}
+	m_mStackHistory.clear();
+	m_uNextStackOrder = 0;
+	{
+		std::lock_guard<std::mutex> tRenderLock(m_mRenderMutex);
+		m_vRenderArcs.clear();
+	}
 }
 
 // Called from CRender::Render during an active ImGui frame. This function reads

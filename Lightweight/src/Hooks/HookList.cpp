@@ -1,25 +1,7 @@
-// HookList.cpp
-//
-// Every game-function hook of the cheat in ONE file, grouped by what it touches.
-//
-// How a hook works:
-//   MAKE_HOOK(Name, address, ReturnType, args...)   defines Hooks::Name::Func (our replacement) and registers it.
-//       "address" is either a signature (S::Name(), see Utils/Signatures/SignatureList.inl) or a
-//       virtual-table slot (U::Memory.GetVirtual(interface, index)).
-//   CALL_ORIGINAL(args...)    runs the real game function (the trampoline MinHook created).
-//   DEBUG_RETURN(...)         debug builds only: lets a hook be toggled off in the menu to compare behaviour.
-//   _ReturnAddress()          "who called the game function?" - used to change behaviour for ONE call site
-//                             only (compare with an S::..._Call() signature) without affecting the rest of the game.
-//
-// Convention: a hook that only needs "if (feature off) return CALL_ORIGINAL(...)" is kept as small as possible;
-// per-hook helpers (structs, statics) sit right above the hook that uses them.
-// To add a hook: put it in the matching section below and add its signature to SignatureList.inl.
 
-// Game SDK (interfaces, entity classes, helpers)
 #include "../SDK/SDK.h"
 #include "../SDK/Definitions.h"
 
-// Cheat features the hooks call into
 #include "../Features/Aimbot/Aimbot.h"
 #include "../Features/Aimbot/AutoHeal/AutoHeal.h"
 #include "../Features/AntiCheatCompatibility/AntiCheatCompatibility.h"
@@ -35,6 +17,7 @@
 #include "../Features/Misc/AutoQueue/AutoQueue.h"
 #include "../Features/Misc/AutoVote/AutoVote.h"
 #include "../Features/Misc/Misc.h"
+#include "../Features/FallDamage/FallDamage.h"
 #include "../Features/NetworkFix/NetworkFix.h"
 #include "../Features/NoSpread/NoSpread.h"
 #include "../Features/NoSpread/NoSpreadHitscan/NoSpreadHitscan.h"
@@ -61,20 +44,11 @@
 #include "../Features/Visuals/Visuals.h"
 #include "../Features/World/World.h"
 
-// Core
 #include "../Core/Core.h"
 
-// Third party
 #include <boost/algorithm/string/split.hpp>
 #include <boost/algorithm/string/classification.hpp>
 
-// ====================================================================================================
-// 1. FRAME LOOP & LEVEL LIFECYCLE
-// Entry points: the per-tick loop, per-command callback, frame stages and map load/unload.
-// ====================================================================================================
-
-// Engine's per-frame client tick (builds & sends usercmds). Our main entry: runs binds, network fix and the
-// tickbase / doubletap logic around the original.
 MAKE_HOOK(CL_Move, S::CL_Move(), void,
 	float accumulated_extra_samples, bool bFinalTick)
 {
@@ -101,7 +75,6 @@ MAKE_HOOK(CL_Move, S::CL_Move(), void,
 	F::Output.Move();
 }
 
-
 static no_inline void UpdateInfo(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd)
 {
 	G::PSilentAngles = G::SilentAngles = G::Attacking = G::Throwing = false;
@@ -118,8 +91,6 @@ static no_inline void UpdateInfo(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUse
 	G::CanHeadshot = pWeapon->CanHeadshot() || pWeapon->AmbassadorCanHeadshot(TICKS_TO_TIME(pLocal->m_nTickBase()));
 }
 
-// Called once per usercmd. After the game fills the cmd we run every feature (aimbot, movement, antiaim...)
-// and decide bSendPacket.
 MAKE_HOOK(CHLClient_CreateMove, U::Memory.GetVirtual(I::Client, 21), void,
 	void* rcx, int sequence_number, float input_sample_frametime, bool active)
 {
@@ -159,9 +130,6 @@ MAKE_HOOK(CHLClient_CreateMove, U::Memory.GetVirtual(I::Client, 21), void,
 	G::Choking = !*pSendPacket, G::LastUserCmd = pCmd;
 }
 
-
-// Called at each stage of a client frame (net update start/end, render start...). Used to refresh entities
-// and run per-frame features at the right moment.
 MAKE_HOOK(CHLClient_FrameStageNotify, U::Memory.GetVirtual(I::Client, 35), void,
 	void* rcx, ClientFrameStage_t curStage)
 {
@@ -209,7 +177,7 @@ MAKE_HOOK(CHLClient_FrameStageNotify, U::Memory.GetVirtual(I::Client, 35), void,
 	}
 	case FRAME_RENDER_START:
 		for (auto& tBind : F::Binds.m_vBinds)
-		{	// don't drop inputs for binds
+		{
 			if (tBind.m_iType != BindEnum::Key)
 				continue;
 
@@ -230,13 +198,12 @@ MAKE_HOOK(CHLClient_FrameStageNotify, U::Memory.GetVirtual(I::Client, 35), void,
 	}
 }
 
-
-// Map is unloading: clear cached entities and reset prediction/spectate state before the game frees them.
 MAKE_HOOK(CHLClient_LevelShutdown, U::Memory.GetVirtual(I::Client, 7), void,
 	void* rcx)
 {
 	DEBUG_RETURN(CHLClient_LevelShutdown, rcx);
 
+	F::OffscreenArrows.Reset();
 	H::Entities.Clear(true);
 	F::EnginePrediction.Unload();
 	F::Spectate.Reset();
@@ -244,13 +211,12 @@ MAKE_HOOK(CHLClient_LevelShutdown, U::Memory.GetVirtual(I::Client, 7), void,
 	CALL_ORIGINAL(rcx);
 }
 
-
-// Map finished loading: reload materials/textures and reset per-map feature state (backtrack, ticks...).
 MAKE_HOOK(CViewRender_LevelInit, U::Memory.GetVirtual(I::ViewRender, 1), void,
 	void* rcx)
 {
 	DEBUG_RETURN(CViewRender_LevelInit, rcx);
 
+	F::OffscreenArrows.Reset();
 	F::Materials.ReloadMaterials();
 	F::Visuals.OverrideWorldTextures();
 
@@ -264,8 +230,6 @@ MAKE_HOOK(CViewRender_LevelInit, U::Memory.GetVirtual(I::ViewRender, 1), void,
 	CALL_ORIGINAL(rcx);
 }
 
-
-// Engine is quitting to desktop: flag the cheat to unload cleanly first.
 MAKE_HOOK(HostState_Shutdown, S::HostState_Shutdown(), void,
 	)
 {
@@ -275,7 +239,6 @@ MAKE_HOOK(HostState_Shutdown, S::HostState_Shutdown(), void,
 	CALL_ORIGINAL();
 }
 
-// Engine is restarting: same as shutdown, flag the cheat to unload.
 MAKE_HOOK(HostState_Restart, S::HostState_Restart(), void,
 	)
 {
@@ -285,8 +248,6 @@ MAKE_HOOK(HostState_Restart, S::HostState_Restart(), void,
 	CALL_ORIGINAL();
 }
 
-
-// Engine loads the map model: cache brushes/planes/entities needed by the world visuals.
 MAKE_HOOK(CModelLoader_Map_LoadModel, S::CModelLoader_Map_LoadModel(), void,
 	void* rcx, model_t* mod)
 {
@@ -299,7 +260,6 @@ MAKE_HOOK(CModelLoader_Map_LoadModel, S::CModelLoader_Map_LoadModel(), void,
 	F::World.CacheEntities();
 }
 
-// Renderer level init: cache static props once the map's props exist.
 MAKE_HOOK(R_LevelInit, S::R_LevelInit(), void,
 	)
 {
@@ -310,7 +270,6 @@ MAKE_HOOK(R_LevelInit, S::R_LevelInit(), void,
 	F::World.CacheProps();
 }
 
-// Collision map is freed: drop our map caches so nothing points at freed memory.
 MAKE_HOOK(CM_FreeMap, S::CM_FreeMap(), void,
 	)
 {
@@ -321,23 +280,16 @@ MAKE_HOOK(CM_FreeMap, S::CM_FreeMap(), void,
 	F::World.Uncache();
 }
 
-
-//#include "../Features/Debug/Debug.h"
-
 enum cmd_source_t
 {
 	src_client,
 	src_command
 };
 
-// Every console command passes through here; lets us intercept / filter commands before the engine runs
-// them.
 MAKE_HOOK(Cbuf_ExecuteCommand, S::Cbuf_ExecuteCommand(), void,
 	CCommand& args, cmd_source_t source)
 {
     DEBUG_RETURN(Cbuf_ExecuteCommand, args, source);
-
-	//F::Debug.AddText(args.GetCommandString(), I::GlobalVars->curtime + 1.f);
 
 	if (args.ArgC())
 	{
@@ -353,13 +305,9 @@ MAKE_HOOK(Cbuf_ExecuteCommand, S::Cbuf_ExecuteCommand(), void,
     CALL_ORIGINAL(args, source);
 }
 
-
-//#define DEBUG_VISUALS
 #ifdef DEBUG_VISUALS
 #endif
 
-// Server->client user messages. Feeds votes to Output/AutoVote, medic calls to AutoHeal and TextMsg lines
-// to NoSpread's player-perf parser.
 MAKE_HOOK(CHLClient_DispatchUserMessage, U::Memory.GetVirtual(I::Client, 36), bool,
 	void* rcx, UserMessageType type, bf_read& msgData)
 {
@@ -476,14 +424,6 @@ MAKE_HOOK(CHLClient_DispatchUserMessage, U::Memory.GetVirtual(I::Client, 36), bo
 	return CALL_ORIGINAL(rcx, type, msgData);
 }
 
-
-// ====================================================================================================
-// 2. INPUT, PREDICTION & WEAPON LOGIC
-// Usercmd handling, client prediction, crits and weapon behaviour.
-// ====================================================================================================
-
-// Returns the usercmd for a sequence number. Replaced with a direct array lookup so we always get the exact
-// command we edited (no verified-cmd indirection).
 MAKE_HOOK(CInput_GetUserCmd, U::Memory.GetVirtual(I::Input, 8), CUserCmd*,
 	void* rcx, int sequence_number)
 {
@@ -492,23 +432,16 @@ MAKE_HOOK(CInput_GetUserCmd, U::Memory.GetVirtual(I::Input, 8), CUserCmd*,
 	return &I::Input->m_pCommands[sequence_number % MULTIPLAYER_BACKUP];
 }
 
-
-// Normally re-checks a cmd's CRC. Emptied: our edited commands never need validating.
 MAKE_HOOK(CInput_ValidateUserCmd, S::CInput_ValidateUserCmd(), void,
 	void* rcx, CUserCmd* usercmd, int sequence_number)
 {
 	DEBUG_RETURN(CInput_ValidateUserCmd, rcx, usercmd, sequence_number);
 }
 
-
-// Applies mouse movement to the view angles. Removes the turn-rate cap while holding a shield charge when
-// ShieldTurnRate is on.
 MAKE_HOOK(CTFInput_ApplyMouse, S::CTFInput_ApplyMouse(), void,
 	void* rcx, QAngle& viewangles, CUserCmd* cmd, float mouse_x, float mouse_y)
 {
 	DEBUG_RETURN(CTFInput_ApplyMouse, rcx, viewangles, cmd, mouse_x, mouse_y);
-
-	// we should maybe predict the shield cond for better accuracy
 
 	CALL_ORIGINAL(rcx, viewangles, cmd, mouse_x, mouse_y);
 
@@ -537,7 +470,6 @@ MAKE_HOOK(CTFInput_ApplyMouse, S::CTFInput_ApplyMouse(), void,
 	}
 }
 
-// Caps yaw while charging with a shield. Skipped when ShieldTurnRate is on so you can turn freely.
 MAKE_HOOK(CTFInput_CAM_CapYaw, S::CTFInput_CAM_CapYaw(), float,
 	void* rcx, float fVal)
 {
@@ -549,8 +481,6 @@ MAKE_HOOK(CTFInput_CAM_CapYaw, S::CTFInput_CAM_CapYaw(), float,
 	return fVal;
 }
 
-
-// Remembers a shifted command so prediction can compensate for the skipped ticks.
 struct TickbaseFix_t
 {
 	CUserCmd* m_pCmd;
@@ -559,8 +489,6 @@ struct TickbaseFix_t
 };
 static std::vector<TickbaseFix_t> s_vTickbaseFixes = {};
 
-// Client prediction runs a command here. We record tickbase corrections for shifted (doubletap/warp) ticks
-// so prediction stays in sync.
 MAKE_HOOK(CPrediction_RunSimulation, S::CPrediction_RunSimulation(), void,
 	void* rcx, int current_command, float curtime, CUserCmd* cmd, CTFPlayer* localPlayer)
 {
@@ -592,8 +520,6 @@ MAKE_HOOK(CPrediction_RunSimulation, S::CPrediction_RunSimulation(), void,
 	F::EnginePrediction.RestorePlayers();
 }
 
-
-// Game sometimes disables prediction for certain conds. Always false so prediction stays on.
 MAKE_HOOK(CTFPlayerShared_ShouldSuppressPrediction, S::CTFPlayerShared_ShouldSuppressPrediction(), bool,
 	void* rcx)
 {
@@ -602,8 +528,6 @@ MAKE_HOOK(CTFPlayerShared_ShouldSuppressPrediction, S::CTFPlayerShared_ShouldSup
 	return false;
 }
 
-
-// Pushes the player away from teammates when overlapping. Skipped when NoPush is on.
 MAKE_HOOK(CTFPlayer_AvoidPlayers, S::CTFPlayer_AvoidPlayers(), void,
 	void* rcx, CUserCmd* pCmd)
 {
@@ -614,7 +538,6 @@ MAKE_HOOK(CTFPlayer_AvoidPlayers, S::CTFPlayer_AvoidPlayers(), void,
 
 	CALL_ORIGINAL(rcx, pCmd);
 }
-
 
 struct animevent_t
 {
@@ -679,8 +602,6 @@ typedef enum
 	LAST_SHARED_ANIMEVENT,
 } Animevent;
 
-// Per-frame weapon logic (fire / reload). Only intervenes for reloading rocket launchers & the Cow Mangler
-// (Beggar's has its own check); everything else passes straight through.
 MAKE_HOOK(CBasePlayer_ItemPostFrame, S::CBasePlayer_ItemPostFrame(), void,
 	void* rcx)
 {
@@ -710,7 +631,6 @@ MAKE_HOOK(CBasePlayer_ItemPostFrame, S::CBasePlayer_ItemPostFrame(), void,
 	}
 	else
 	{
-		// not perfect but seems to work fine enough for casual use
 		auto pViewmodel = pLocal->m_hViewModel()->As<CBaseAnimating>();
 		if (!pViewmodel)
 			return CALL_ORIGINAL(rcx);
@@ -736,32 +656,26 @@ MAKE_HOOK(CBasePlayer_ItemPostFrame, S::CBasePlayer_ItemPostFrame(), void,
 	pWeapon->m_bReloadedThroughAnimEvent() = true;
 }
 
-
 static bool s_bOriginalFired = false;
 
-// Grappling hook frame logic. Temporarily clears its 'fired' flag, which otherwise breaks prediction for
-// this weapon.
 MAKE_HOOK(CTFGrapplingHook_ItemPostFrame, S::CTFGrapplingHook_ItemPostFrame(), void,
 	void* rcx)
 {
 	static bool& bFired = *reinterpret_cast<bool*>(U::Memory.RelToAbs(S::CTFGrapplingHook_ItemPostFrame_Fired()));
 	s_bOriginalFired = bFired;
-	bFired = false; // this var breaks prediction for this weapon pretty hard otherwise
+	bFired = false;
 	CALL_ORIGINAL(rcx);
 }
 
-// Grappling hook fire. Marks the shot as not first-time-predicted so the deny sound isn't spammed.
 MAKE_HOOK(CTFGrapplingHook_PrimaryAttack, S::CTFGrapplingHook_PrimaryAttack(), void,
 	void* rcx)
 {
 	bool bOriginalFirstTimePredicted = I::Prediction->m_bFirstTimePredicted;
-	I::Prediction->m_bFirstTimePredicted = !s_bOriginalFired; // don't spam deny sound
+	I::Prediction->m_bFirstTimePredicted = !s_bOriginalFired;
 	CALL_ORIGINAL(rcx);
 	I::Prediction->m_bFirstTimePredicted = bOriginalFirstTimePredicted;
 }
 
-
-// Saved position/hull of a player, used to put them back after the temporary lag-compensation move.
 struct Restore_t
 {
 	Vec3 m_vOrigin;
@@ -769,8 +683,6 @@ struct Restore_t
 	Vec3 m_vMaxs;
 };
 
-// Medigun heal attack. Does 'pseudo lag compensation' for the client: temporarily moves other players back
-// to where the usercmd saw them, runs the heal trace, then restores them.
 MAKE_HOOK(CWeaponMedigun_PrimaryAttack, S::CWeaponMedigun_PrimaryAttack(), void,
 	void* rcx)
 {
@@ -781,7 +693,6 @@ MAKE_HOOK(CWeaponMedigun_PrimaryAttack, S::CWeaponMedigun_PrimaryAttack(), void,
 	if (!pOwner || !pOwner->m_pCurrentCommand())
 		return CALL_ORIGINAL(rcx);
 
-	// do pseudo lagcomp for the client
 	std::unordered_map<CBaseEntity*, Restore_t> mRestore = {};
 
 	auto pCmd = pOwner->m_pCurrentCommand();
@@ -823,8 +734,6 @@ MAKE_HOOK(CWeaponMedigun_PrimaryAttack, S::CWeaponMedigun_PrimaryAttack(), void,
 	mRestore.clear();
 }
 
-
-// Rocket launcher overload check; tracks the 'can_overload' attribute so we know when a misfire can happen.
 MAKE_HOOK(CTFRocketLauncher_CheckReloadMisfire, S::CTFRocketLauncher_CheckReloadMisfire(), bool,
 	void* rcx)
 {
@@ -836,7 +745,7 @@ MAKE_HOOK(CTFRocketLauncher_CheckReloadMisfire, S::CTFRocketLauncher_CheckReload
 
 	auto pOwner = pWeapon->m_hOwner()->As<CTFPlayer>();
 	int iClip1 = pWeapon->m_iClip1();
-	if (pWeapon->m_bRemoveable()) // just using this var since it's in the datamap and doesn't seem to be used on the client
+	if (pWeapon->m_bRemoveable())
 	{
 		if (iClip1 > 0)
 		{
@@ -856,7 +765,6 @@ MAKE_HOOK(CTFRocketLauncher_CheckReloadMisfire, S::CTFRocketLauncher_CheckReload
 	return false;
 }
 
-// Rocket fire. Marks the launcher as non-removable for this shot (used for overload tracking).
 MAKE_HOOK(CTFRocketLauncher_FireProjectile, S::CTFRocketLauncher_FireProjectile(), CBaseEntity*,
 	void* rcx, CTFPlayer* pPlayer)
 {
@@ -867,26 +775,8 @@ MAKE_HOOK(CTFRocketLauncher_FireProjectile, S::CTFRocketLauncher_FireProjectile(
 	return CALL_ORIGINAL(rcx, pPlayer);
 }
 
-// more accurate way to track this? either way doesn't matter too much
-/*
-
-MAKE_HOOK(CTFBat_Wood_LaunchBall, S::CTFBat_Wood_LaunchBall(), void,
-	void* rcx)
-{
-	DEBUG_RETURN(CTFBat_Wood_LaunchBall, rcx);
-
-	auto pWeapon = reinterpret_cast<CTFWeaponBase*>(rcx);
-	pWeapon->CalcIsAttackCritical();
-
-	return CALL_ORIGINAL(rcx);
-}
-*/
-
-
 static int s_iCurrentSeed = -1;
 
-// Rolls whether the next attack is a crit. Forces primary weapon mode, saves the seed on first prediction,
-// and on re-prediction restores the crit counters afterwards (fixes minigun / flamethrower crit sounds).
 MAKE_HOOK(CTFWeaponBase_CalcIsAttackCritical, S::CTFWeaponBase_CalcIsAttackCritical(), void,
 	void* rcx)
 {
@@ -901,7 +791,7 @@ MAKE_HOOK(CTFWeaponBase_CalcIsAttackCritical, S::CTFWeaponBase_CalcIsAttackCriti
 		CALL_ORIGINAL(rcx);
 		s_iCurrentSeed = pWeapon->m_iCurrentSeed();
 	}
-	else // fixes minigun and flamethrower buggy crit sounds for the most part
+	else
 	{
 		float flOldCritTokenBucket = pWeapon->m_flCritTokenBucket();
 		int nOldCritChecks = pWeapon->m_nCritChecks();
@@ -914,17 +804,14 @@ MAKE_HOOK(CTFWeaponBase_CalcIsAttackCritical, S::CTFWeaponBase_CalcIsAttackCriti
 		pWeapon->m_nCritSeedRequests() = nOldCritSeedRequests;
 		pWeapon->m_flLastRapidFireCritCheckTime() = flOldLastRapidFireCritCheckTime;
 		pWeapon->m_flCritTime() = flOldCritTime;
-		pWeapon->m_iCurrentSeed() = s_iCurrentSeed; // make sure seed stays changed
+		pWeapon->m_iCurrentSeed() = s_iCurrentSeed;
 	}
 	pWeapon->m_iWeaponMode() = nPreviousWeaponMode;
 }
 
-
-// Gate for random crits. The server tracks 'observed crit chance' but the client doesn't, so we compute it
-// from CritHack data to stay in sync with the server.
 MAKE_HOOK(CTFWeaponBase_CanFireRandomCriticalShot, S::CTFWeaponBase_CanFireRandomCriticalShot(), bool,
 	void* rcx, float flCritChance)
-{	// not present on the client so it will always be a crit behind otherwise
+{
 	DEBUG_RETURN(CTFWeaponBase_CanFireRandomCriticalShot, rcx, flCritChance);
 
 	int nRandomRangedCritDamage = F::CritHack.GetCritDamage();
@@ -939,8 +826,6 @@ MAKE_HOOK(CTFWeaponBase_CanFireRandomCriticalShot, S::CTFWeaponBase_CanFireRando
 	return CALL_ORIGINAL(rcx, flCritChance);
 }
 
-
-// Picks the weapon fire sound. Swaps in the giant-robot (MvM) sounds when GiantWeaponSounds is on.
 MAKE_HOOK(CTFWeaponBase_GetShootSound, S::CTFWeaponBase_GetShootSound(), const char*,
 	void* rcx, int iIndex)
 {
@@ -950,7 +835,7 @@ MAKE_HOOK(CTFWeaponBase_GetShootSound, S::CTFWeaponBase_GetShootSound(), const c
 	{
 		auto pWeapon = H::Entities.GetWeapon();
 		if (rcx == pWeapon)
-		{	// credits: KGB
+		{
 			int nOldTeam = pWeapon->m_iTeamNum();
 			pWeapon->m_iTeamNum() = TF_TEAM_COUNT;
 			auto sReturn = CALL_ORIGINAL(rcx, iIndex);
@@ -970,9 +855,6 @@ MAKE_HOOK(CTFWeaponBase_GetShootSound, S::CTFWeaponBase_GetShootSound(), const c
 	return CALL_ORIGINAL(rcx, iIndex);
 }
 
-
-// Crit-boost query. Only at the glow-color proxy call site: returns true when CritHack wants the crit glow
-// effect forced on the local player.
 MAKE_HOOK(CTFPlayerShared_IsCritBoosted, S::CTFPlayerShared_IsCritBoosted(), bool,
 	void* rcx)
 {
@@ -991,8 +873,6 @@ MAKE_HOOK(CTFPlayerShared_IsCritBoosted, S::CTFPlayerShared_IsCritBoosted(), boo
 	return true;
 }
 
-
-// Local player fires hitscan bullets: draws our custom bullet/crit tracers.
 MAKE_HOOK(CTFPlayer_FireBullet, S::CTFPlayer_FireBullet(), void,
 	void* rcx, CBaseCombatWeapon* pWeapon, const FireBulletsInfo_t& info, bool bDoEffects, int nDamageType, int nCustomDamageType)
 {
@@ -1067,7 +947,7 @@ MAKE_HOOK(CTFPlayer_FireBullet, S::CTFPlayer_FireBullet(), void,
 			G::LineStorage.emplace_back(std::pair<Vec3, Vec3>(trace.startpos, trace.endpos), flTime, Vars::Colors::Line.Value, true);
 		else
 			G::LineStorage.emplace_back(std::pair<Vec3, Vec3>(trace.startpos, trace.endpos), flTime, Vars::Colors::LineIgnoreZ.Value);
-			
+
 		break;
 	}
 	case FNV1A::Hash32Const("Beam"):
@@ -1075,7 +955,7 @@ MAKE_HOOK(CTFPlayer_FireBullet, S::CTFPlayer_FireBullet(), void,
 		BeamInfo_t beamInfo;
 		beamInfo.m_nType = 0;
 		beamInfo.m_pszModelName = !Vars::Visuals::Beams::Model.Value.empty() ? Vars::Visuals::Beams::Model.Value.c_str() : "sprites/physbeam.vmt";
-		beamInfo.m_nModelIndex = -1; // will be set by CreateBeamPoints if its -1
+		beamInfo.m_nModelIndex = -1;
 		beamInfo.m_flHaloScale = 0.0f;
 		beamInfo.m_flLife = Vars::Visuals::Beams::Life.Value;
 		beamInfo.m_flWidth = Vars::Visuals::Beams::Width.Value;
@@ -1097,7 +977,7 @@ MAKE_HOOK(CTFPlayer_FireBullet, S::CTFPlayer_FireBullet(), void,
 
 		if (auto pBeam = I::ViewRenderBeams->CreateBeamPoints(beamInfo))
 			I::ViewRenderBeams->DrawBeam(pBeam);
-			
+
 		break;
 	}
 	default:
@@ -1105,9 +985,6 @@ MAKE_HOOK(CTFPlayer_FireBullet, S::CTFPlayer_FireBullet(), void,
 	}
 }
 
-
-// Client-side bullet effect call. Feeds the NoSpread seed into it and reports other players' shots to
-// Backtrack.
 MAKE_HOOK(FX_FireBullets, S::FX_FireBullets(), void,
 	CTFWeaponBase* pWpn, int iPlayer, const Vec3& vecOrigin, const Vec3& vecAngles, int iWeapon, int iMode, int iSeed, float flSpread, float flDamage, bool bCritical)
 {
@@ -1125,8 +1002,6 @@ MAKE_HOOK(FX_FireBullets, S::FX_FireBullets(), void,
 }
 
 #ifdef SEEDPRED_DEBUG
-// (Debug) Server-side FX_FireBullets: prints the seed the server really used so seed prediction can be
-// verified.
 MAKE_HOOK(FX_FireBullets_Server, S::FX_FireBullets_Server(), void,
 	CTFWeaponBase* pWpn, int iPlayer, const Vec3& vecOrigin, const Vec3& vecAngles, int iWeapon, int iMode, int iSeed, float flSpread, float flDamage, bool bCritical)
 {
@@ -1137,7 +1012,6 @@ MAKE_HOOK(FX_FireBullets_Server, S::FX_FireBullets_Server(), void,
 	return CALL_ORIGINAL(pWpn, iPlayer, vecOrigin, vecAngles, iWeapon, iMode, iSeed, flSpread, flDamage, bCritical);
 }
 
-// (Debug) Server processes incoming usercmds: used to compare client vs server seed/attack state.
 MAKE_HOOK(CBasePlayer_ProcessUsercmds, S::CBasePlayer_ProcessUsercmds(), void,
 	void* rcx, CUserCmd* cmds, int numcmds, int totalcmds, int dropped_packets, bool paused)
 {
@@ -1162,14 +1036,11 @@ MAKE_HOOK(CBasePlayer_ProcessUsercmds, S::CBasePlayer_ProcessUsercmds(), void,
 }
 #endif
 
-
 static inline int ColorToInt(Color_t col)
 {
     return col.r << 16 | col.g << 8 | col.b;
 }
 
-// Reads integer item attributes. Overrides the 'halloween_footstep_type' attribute for the SpellFootsteps
-// visual.
 MAKE_HOOK(CAttributeManager_AttribHookInt, S::CAttributeManager_AttribHookInt(), int,
 	int value, const char* name, void* econent, void* buffer, bool isGlobalConstString)
 {
@@ -1192,9 +1063,6 @@ MAKE_HOOK(CAttributeManager_AttribHookInt, S::CAttributeManager_AttribHookInt(),
 	return CALL_ORIGINAL(value, name, econent, buffer, isGlobalConstString);
 }
 
-
-// Asks 'is player in condition X?'. We lie only for specific call sites (found by return address): hide
-// scope/disguise visuals, allow taunt movement, kart control.
 MAKE_HOOK(CTFPlayerShared_InCond, S::CTFPlayerShared_InCond(), bool,
 	void* rcx, ETFCond nCond)
 {
@@ -1239,9 +1107,6 @@ MAKE_HOOK(CTFPlayerShared_InCond, S::CTFPlayerShared_InCond(), bool,
 	return CALL_ORIGINAL(rcx, nCond);
 }
 
-
-// Class check. At the damage-number panel it returns false so hitsounds play regardless of class
-// (HitsoundAlways).
 MAKE_HOOK(CTFPlayer_IsPlayerClass, S::CTFPlayer_IsPlayerClass(), bool,
 	void* rcx, int iClass)
 {
@@ -1255,7 +1120,6 @@ MAKE_HOOK(CTFPlayer_IsPlayerClass, S::CTFPlayer_IsPlayerClass(), bool,
 
 	return CALL_ORIGINAL(rcx, iClass);
 }
-
 
 enum EHoliday
 {
@@ -1274,7 +1138,6 @@ enum EHoliday
 	kHolidayCount,
 };
 
-// Holiday check. Forced true at the footstep-effect call so spell footsteps work outside Halloween.
 MAKE_HOOK(TF_IsHolidayActive, S::TF_IsHolidayActive(), bool,
 	int eHoliday)
 {
@@ -1285,28 +1148,18 @@ MAKE_HOOK(TF_IsHolidayActive, S::TF_IsHolidayActive(), bool,
 
 	if (dwRetAddr == dwDesired)
 		return true;
-	
+
 	return CALL_ORIGINAL(eHoliday);
 }
 
-
-// Minimum FOV the game allows. Returning 0 removes the limit so custom FOV isn't clamped.
 MAKE_HOOK(CTFPlayer_GetMinFOV, S::CTFPlayer_GetMinFOV(), float,
-	/*void* rcx*/)
+	)
 {
-	DEBUG_RETURN(CTFPlayer_GetMinFOV, /*rcx*/);
+	DEBUG_RETURN(CTFPlayer_GetMinFOV, );
 
 	return 0.f;
 }
 
-
-// ====================================================================================================
-// 3. NETWORKING & LAG COMPENSATION
-// Packet send/receive, interpolation, entity velocity/simtime fixes used by Backtrack and prediction.
-// ====================================================================================================
-
-// Sends the outgoing packet. For normal sends we add Backtrack's fake ping first and restore the real
-// values right after.
 MAKE_HOOK(CNetChannel_SendDatagram, S::CNetChannel_SendDatagram(), int,
 	CNetChannel* pNetChan, bf_write* datagram)
 {
@@ -1321,9 +1174,6 @@ MAKE_HOOK(CNetChannel_SendDatagram, S::CNetChannel_SendDatagram(), int,
 	return iReturn;
 }
 
-
-// Every net message passes through here. We edit outgoing cvars (cl_interp, cl_cmdrate, ...) so the server
-// sees the values we want.
 MAKE_HOOK(CNetChannel_SendNetMsg, S::CNetChannel_SendNetMsg(), bool,
 	CNetChannel* pNetChan, INetMessage& msg, bool bForceReliable, bool bVoice)
 {
@@ -1338,7 +1188,6 @@ MAKE_HOOK(CNetChannel_SendNetMsg, S::CNetChannel_SendNetMsg(), bool,
 		{
 			NET_SetConVar::CVar_t* localCvar = &pMsg->m_ConVars[i];
 
-			// intercept and change any vars we want to control
 			switch (FNV1A::Hash32(localCvar->Name))
 			{
 			case FNV1A::Hash32Const("cl_interp"):
@@ -1436,7 +1285,6 @@ MAKE_HOOK(CNetChannel_SendNetMsg, S::CNetChannel_SendNetMsg(), bool,
 		return true;
 	}
 	case clc_VoiceData:
-		// stop lag with voice chat
 		bVoice = true;
 		break;
 	}
@@ -1444,8 +1292,6 @@ MAKE_HOOK(CNetChannel_SendNetMsg, S::CNetChannel_SendNetMsg(), bool,
 	return CALL_ORIGINAL(pNetChan, msg, bForceReliable, bVoice);
 }
 
-
-// Reads incoming packets each frame. NetworkFix decides when it's safe to read them.
 MAKE_HOOK(CL_ReadPackets, S::CL_ReadPackets(), void,
 	bool bFinalTick)
 {
@@ -1455,8 +1301,6 @@ MAKE_HOOK(CL_ReadPackets, S::CL_ReadPackets(), void,
 		CALL_ORIGINAL(bFinalTick);
 }
 
-
-// Snapshot of one weapon's crit counters, restored after a full entity update.
 struct CriticalStorage_t
 {
 	float m_flCritTokenBucket;
@@ -1464,14 +1308,12 @@ struct CriticalStorage_t
 	int m_nCritSeedRequests;
 };
 
-// Applies a full entity update from the server. Full updates wipe the weapons' crit bookkeeping, so we save
-// it before and restore it after.
 MAKE_HOOK(CL_ProcessPacketEntities, S::CL_ProcessPacketEntities(), bool,
 	SVC_PacketEntities* entmsg)
 {
 	DEBUG_RETURN(CL_ProcessPacketEntities, entmsg);
 
-	if (entmsg->m_bIsDelta || I::EngineClient->IsPlayingDemo()) // we won't need to restore
+	if (entmsg->m_bIsDelta || I::EngineClient->IsPlayingDemo())
 		return CALL_ORIGINAL(entmsg);
 
 	auto pLocal = H::Entities.GetLocal();
@@ -1527,9 +1369,6 @@ MAKE_HOOK(CL_ProcessPacketEntities, S::CL_ProcessPacketEntities(), bool,
 	return bReturn;
 }
 
-
-// Interp amount the client uses. Stores the real value in G::Lerp, returns 0 so the engine doesn't apply it
-// itself.
 MAKE_HOOK(CClientState_GetClientInterpAmount, S::CClientState_GetClientInterpAmount(), float,
 	CClientState* rcx)
 {
@@ -1539,9 +1378,6 @@ MAKE_HOOK(CClientState_GetClientInterpAmount, S::CClientState_GetClientInterpAmo
 	return 0.f;
 }
 
-
-// Global interp getter. Returns 0 (when lerp/interp removal is on) except for UI calls (net graph) that
-// should show the real value.
 MAKE_HOOK(GetClientInterpAmount, S::GetClientInterpAmount(), float,
 	)
 {
@@ -1560,8 +1396,6 @@ MAKE_HOOK(GetClientInterpAmount, S::GetClientInterpAmount(), float,
 	return CALL_ORIGINAL();
 }
 
-
-// Server forces our view angles (teleports, spawn). Ignored when AngleForcing removal is on.
 MAKE_HOOK(CClientState_ProcessFixAngle, S::CClientState_ProcessFixAngle(), bool,
 	CClientState* rcx, SVC_FixAngle* msg)
 {
@@ -1576,7 +1410,6 @@ MAKE_HOOK(CClientState_ProcessFixAngle, S::CClientState_ProcessFixAngle(), bool,
 	return CALL_ORIGINAL(rcx, msg);
 }
 
-
 static inline int GetNetworkBase(int nTick, int nEntity)
 {
 	int nEntityMod = nEntity % I::GlobalVars->nTimestampRandomizeWindow;
@@ -1584,8 +1417,6 @@ static inline int GetNetworkBase(int nTick, int nEntity)
 	return nBaseTick;
 }
 
-// Receives an entity's simulation time. Fixes the invalid value sent every ~100 ticks while a player chokes
-// packets.
 MAKE_HOOK(RecvProxy_SimulationTime, S::RecvProxy_SimulationTime(), void,
 	const CRecvProxyData* pData, void* pStruct, void* pOut)
 {
@@ -1595,7 +1426,7 @@ MAKE_HOOK(RecvProxy_SimulationTime, S::RecvProxy_SimulationTime(), void,
 	if (!pEntity || !pEntity->IsPlayer() || pEntity->entindex() == I::EngineClient->GetLocalPlayer())
 		return CALL_ORIGINAL(pData, pStruct, pOut);
 
-	if (!pData->m_Value.m_Int) // fix setting invalid simtime every 100 ticks if choking
+	if (!pData->m_Value.m_Int)
 		return;
 
 	int addt = pData->m_Value.m_Int;
@@ -1610,9 +1441,6 @@ MAKE_HOOK(RecvProxy_SimulationTime, S::RecvProxy_SimulationTime(), void,
 	pEntity->m_flSimulationTime() = TICKS_TO_TIME(t);
 }
 
-
-// Derives velocity on ONE axis from how far the origin moved between two server updates (with gravity
-// correction on Z).
 class AxisSet
 {
 public:
@@ -1628,7 +1456,7 @@ public:
 		float flGravityCorrection = 0.f;
 		if (bZ)
 		{
-			float flDeltaTicks = float(iDeltaTicks) + 0.5f; // ?
+			float flDeltaTicks = float(iDeltaTicks) + 0.5f;
 			flGravityCorrection = (powf(flDeltaTicks, 2.f) - flDeltaTicks) / 2.f * SDK::GetGravity() * powf(TICK_INTERVAL, 2);
 		}
 		float flDeltaValue = m_flNewAxisValue - m_flOldAxisValue;
@@ -1637,7 +1465,6 @@ public:
 	}
 };
 
-// Bundles the three AxisSets (X/Y/Z) of one player.
 class AxisInfo
 {
 public:
@@ -1665,8 +1492,6 @@ public:
 	}
 };
 
-// Sets an entity's velocity during PostDataUpdate. For other players, velocity is recomputed from origin
-// changes (AxisInfo below) because the networked value is unreliable.
 MAKE_HOOK(CBaseEntity_SetAbsVelocity, S::CBaseEntity_SetAbsVelocity(), void,
 	void* rcx, const Vec3& vecAbsVelocity)
 {
@@ -1677,7 +1502,7 @@ MAKE_HOOK(CBaseEntity_SetAbsVelocity, S::CBaseEntity_SetAbsVelocity(), void,
 
 	if (dwRetAddr != dwDesired)
 		return CALL_ORIGINAL(rcx, vecAbsVelocity);
-	
+
 	const auto pPlayer = reinterpret_cast<CTFPlayer*>(rcx);
 	if (pPlayer->IsDormant())
 		return CALL_ORIGINAL(rcx, vecAbsVelocity);
@@ -1748,8 +1573,6 @@ MAKE_HOOK(CBaseEntity_SetAbsVelocity, S::CBaseEntity_SetAbsVelocity(), void,
 	CALL_ORIGINAL(rcx, (tNewRecord.m_vecOrigin - tOldRecord.m_vecOrigin) / flDeltaTime);
 }
 
-
-// Estimates an entity's velocity from its movement history. Local player uses its real velocity instead.
 MAKE_HOOK(CBaseEntity_EstimateAbsVelocity, S::CBaseEntity_EstimateAbsVelocity(), void,
 	void* rcx, Vector& vel)
 {
@@ -1781,8 +1604,6 @@ MAKE_HOOK(CBaseEntity_EstimateAbsVelocity, S::CBaseEntity_EstimateAbsVelocity(),
 	}
 }
 
-
-// Resets interpolation history. Skipped for the local player so our own interpolation state isn't wiped.
 MAKE_HOOK(CBaseEntity_ResetLatched, S::CBaseEntity_ResetLatched(), void,
 	void* rcx)
 {
@@ -1794,9 +1615,6 @@ MAKE_HOOK(CBaseEntity_ResetLatched, S::CBaseEntity_ResetLatched(), void,
 	CALL_ORIGINAL(rcx);
 }
 
-
-// Interpolates animation between server updates. Skipped while recharging or when Interpolation removal is
-// on.
 MAKE_HOOK(CBaseAnimating_Interpolate, S::CBaseAnimating_Interpolate(), bool,
 	void* rcx, float currentTime)
 {
@@ -1805,18 +1623,9 @@ MAKE_HOOK(CBaseAnimating_Interpolate, S::CBaseAnimating_Interpolate(), bool,
 	if (rcx == H::Entities.GetLocal() ? F::Ticks.m_bRecharge : Vars::Visuals::Removals::Interpolation.Value)
 		return true;
 
-	// fixes weird stupid flickering with the resolver, but completely disables interpolation
-	// if anyone knows of a better solution let me know. doesn't seem to cause nonvisual issues so i'm leaving this commented out for now
-	//if (F::Resolver.GetAngles(reinterpret_cast<CTFPlayer*>(rcx)))
-	//	return true;
-
 	return CALL_ORIGINAL(rcx, currentTime);
 }
 
-
-// The viewmodel-specific interpolation hook is disabled: no verified current client.dll signature.
-
-// sv_pure file check. Skipped when PureBypass is on so custom files stay loaded.
 MAKE_HOOK(CL_CheckForPureServerWhitelist, S::CL_CheckForPureServerWhitelist(), void,
 	void **pFilesToReload)
 {
@@ -1828,17 +1637,11 @@ MAKE_HOOK(CL_CheckForPureServerWhitelist, S::CL_CheckForPureServerWhitelist(), v
 	CALL_ORIGINAL(pFilesToReload);
 }
 
-
-// Engine prints datatable warnings to the console. Swallowed (empty) to avoid console spam.
 MAKE_HOOK(DataTable_Warning, S::DataTable_Warning(), void,
 	const char* pInMessage, ...)
 {
-	// dont send datatable warnings
 }
 
-
-// Reads a string from a net message. At the vote-start handler we read the target and add player-tag info
-// to the vote text.
 MAKE_HOOK(bf_read_ReadString, S::bf_read_ReadString(), bool,
 	void* rcx, char* pStr, int maxLen, bool bLine, int* pOutNumChars)
 {
@@ -1886,14 +1689,6 @@ MAKE_HOOK(bf_read_ReadString, S::bf_read_ReadString(), bool,
 	return bReturn;
 }
 
-
-// ====================================================================================================
-// 4. ANIMATION & BONES
-// Bone setup, animation updates and ragdolls (feeds hitboxes, backtrack and resolver).
-// ====================================================================================================
-
-// Builds an entity's bone matrices (expensive). Optimized: skips redundant rebuilds unless Backtrack needs
-// exact bones.
 MAKE_HOOK(CBaseAnimating_SetupBones, S::CBaseAnimating_SetupBones(), bool,
 	void* rcx, matrix3x4* pBoneToWorldOut, int nMaxBones, int boneMask, float currentTime)
 {
@@ -1923,9 +1718,6 @@ MAKE_HOOK(CBaseAnimating_SetupBones, S::CBaseAnimating_SetupBones(), bool,
 	return true;
 }
 
-
-// Changes the playing animation. Resets the cycle on non-looping changes (the server does this, the client
-// doesn't).
 MAKE_HOOK(CBaseAnimating_SetSequence, S::CBaseAnimating_SetSequence(), void,
 	void* rcx, int nSequence)
 {
@@ -1933,23 +1725,17 @@ MAKE_HOOK(CBaseAnimating_SetSequence, S::CBaseAnimating_SetSequence(), void,
 
 	auto pEntity = reinterpret_cast<CBaseAnimating*>(rcx);
 	if (pEntity->m_nSequence() != nSequence && !pEntity->m_bSequenceLoops())
-		pEntity->m_flCycle() = 0.f; // set on the server but not client
+		pEntity->m_flCycle() = 0.f;
 
 	CALL_ORIGINAL(rcx, nSequence);
 }
 
-
-// Blends between animation sequences. Emptied so animations snap instead of blending, keeping bones
-// deterministic.
 MAKE_HOOK(CBaseAnimating_MaintainSequenceTransitions, S::CBaseAnimating_MaintainSequenceTransitions(), void,
 	void* rcx, void* boneSetup, float flCycle, Vec3 pos[], Vector4D q[])
 {
 	DEBUG_RETURN(CBaseAnimating_MaintainSequenceTransitions, rcx, boneSetup, flCycle, pos, q);
 }
 
-
-// Final bone transforms. Temporarily clears the ducking flag so crouched players use standing bones
-// (consistent hitboxes).
 MAKE_HOOK(CTFPlayer_BuildTransformations, S::CTFPlayer_BuildTransformations(), void,
 	void* rcx, CStudioHdr* hdr, Vector* pos, Quaternion q[], const matrix3x4& cameraTransform, int boneMask, void* boneComputed)
 {
@@ -1964,9 +1750,6 @@ MAKE_HOOK(CTFPlayer_BuildTransformations, S::CTFPlayer_BuildTransformations(), v
 	pPlayer->m_fFlags() = iOriginal;
 }
 
-
-// Advances a player's animation each frame. Only allowed when we control it (resolver / manual update), so
-// animations don't update twice.
 MAKE_HOOK(CTFPlayer_UpdateClientSideAnimation, S::CTFPlayer_UpdateClientSideAnimation(), void,
 	void* rcx)
 {
@@ -1978,8 +1761,6 @@ MAKE_HOOK(CTFPlayer_UpdateClientSideAnimation, S::CTFPlayer_UpdateClientSideAnim
 		CALL_ORIGINAL(rcx);
 }
 
-
-// Triggers animation events (jump, fire...). Only the local player's are processed.
 MAKE_HOOK(CTFPlayer_DoAnimationEvent, S::CTFPlayer_DoAnimationEvent(), void,
 	void* rcx, PlayerAnimEvent_t event, int nData)
 {
@@ -1992,8 +1773,6 @@ MAKE_HOOK(CTFPlayer_DoAnimationEvent, S::CTFPlayer_DoAnimationEvent(), void,
 	CALL_ORIGINAL(rcx, event, nData);
 }
 
-
-// Spawns a death ragdoll. Skipped when ragdolls are removed; otherwise customised by RagdollEffects.
 MAKE_HOOK(CTFRagdoll_CreateTFRagdoll, S::CTFRagdoll_CreateTFRagdoll(), void,
 	void* rcx)
 {
@@ -2014,19 +1793,9 @@ MAKE_HOOK(CTFRagdoll_CreateTFRagdoll, S::CTFRagdoll_CreateTFRagdoll(), void,
 	pRagdoll->m_bGoldRagdoll() = Vars::Visuals::Effects::RagdollEffects.Value & Vars::Visuals::Effects::RagdollEffectsEnum::Gold;
 	pRagdoll->m_bIceRagdoll() = Vars::Visuals::Effects::RagdollEffects.Value & Vars::Visuals::Effects::RagdollEffectsEnum::Ice;
 
-	/*
-	pRagdoll->m_vecForce() *= Vars::Visuals::Ragdolls::Force.Value;
-	pRagdoll->m_vecForce().x *= Vars::Visuals::Ragdolls::ForceHorizontal.Value;
-	pRagdoll->m_vecForce().y *= Vars::Visuals::Ragdolls::ForceHorizontal.Value;
-	pRagdoll->m_vecForce().z *= Vars::Visuals::Ragdolls::ForceVertical.Value;
-	*/
-
 	CALL_ORIGINAL(rcx);
 }
 
-
-// Asks whether to render a player as a zombie skeleton. Forced true at ragdoll creation when Gibs removal
-// is on.
 MAKE_HOOK(CTFPlayer_BRenderAsZombie, S::CTFPlayer_BRenderAsZombie(), bool,
 	void* rcx, bool bWeaponsCheck)
 {
@@ -2041,13 +1810,6 @@ MAKE_HOOK(CTFPlayer_BRenderAsZombie, S::CTFPlayer_BRenderAsZombie(), bool,
 	return CALL_ORIGINAL(rcx, bWeaponsCheck);
 }
 
-
-// ====================================================================================================
-// 5. CAMERA, VIEW & SPECTATING
-// View calculation, viewmodel, crosshair and spectator camera.
-// ====================================================================================================
-
-// Last chance to edit the camera. After the game sets it, we apply custom FOV and thirdperson.
 MAKE_HOOK(CClientModeShared_OverrideView, U::Memory.GetVirtual(I::ClientModeShared, 16), void,
 	void* rcx, CViewSetup* pView)
 {
@@ -2062,9 +1824,6 @@ MAKE_HOOK(CClientModeShared_OverrideView, U::Memory.GetVirtual(I::ClientModeShar
 	}
 }
 
-
-// Calculates the player camera. Zeroes view punch while it runs when ViewPunch removal / spectating needs
-// it.
 MAKE_HOOK(CBasePlayer_CalcView, S::CBasePlayer_CalcView(), void,
 	void* rcx, Vector& eyeOrigin, QAngle& eyeAngles, float& zNear, float& zFar, float& fov)
 {
@@ -2081,7 +1840,6 @@ MAKE_HOOK(CBasePlayer_CalcView, S::CBasePlayer_CalcView(), void,
 	pPlayer->m_vecPunchAngle() = vOriginalPunch;
 }
 
-// Taunt camera handling. While spectating we stop it forcing thirdperson.
 MAKE_HOOK(CTFPlayer_HandleTaunting, S::CTFPlayer_HandleTaunting(), void,
 	void* rcx)
 {
@@ -2093,7 +1851,6 @@ MAKE_HOOK(CTFPlayer_HandleTaunting, S::CTFPlayer_HandleTaunting(), void,
 	I::ThirdPersonManager->m_bOverrideThirdPerson = false;
 }
 
-// Thirdperson camera offset. Spectating uses it without the up-offset.
 MAKE_HOOK(CThirdPersonManager_GetFinalCameraOffset, S::CThirdPersonManager_GetFinalCameraOffset(), Vector,
 	void* rcx)
 {
@@ -2109,8 +1866,6 @@ MAKE_HOOK(CThirdPersonManager_GetFinalCameraOffset, S::CThirdPersonManager_GetFi
 	return vReturn;
 }
 
-
-// Camera while observing someone. Adjusts the view offset for our spectate feature.
 MAKE_HOOK(CBasePlayer_CalcObserverView, S::CBasePlayer_CalcObserverView(), void,
 	void* rcx, Vector& eyeOrigin, QAngle& eyeAngles, float& fov)
 {
@@ -2130,9 +1885,6 @@ MAKE_HOOK(CBasePlayer_CalcObserverView, S::CBasePlayer_CalcObserverView(), void,
 	pPlayer->m_vecViewOffset() = vOldOffset;
 }
 
-
-// SourceTV/HLTV camera. Forces first/third person to match our thirdperson setting while following a
-// target.
 MAKE_HOOK(CHLTVCamera_CalcView, S::CHLTVCamera_CalcView(), void,
 	void* rcx, Vector& origin, QAngle& angles, float& fov)
 {
@@ -2158,7 +1910,6 @@ MAKE_HOOK(CHLTVCamera_CalcView, S::CHLTVCamera_CalcView(), void,
 	pViewVectors->m_vView = vOriginalOffset;
 }
 
-// Which player the HLTV camera follows. Redirected to our chosen spectate target.
 MAKE_HOOK(CHLTVCamera_GetPrimaryTarget, S::CHLTVCamera_GetPrimaryTarget(), CBaseEntity*,
 	void* rcx)
 {
@@ -2172,7 +1923,6 @@ MAKE_HOOK(CHLTVCamera_GetPrimaryTarget, S::CHLTVCamera_GetPrimaryTarget(), CBase
 	return CALL_ORIGINAL(rcx);
 }
 
-// HLTV camera mode. Returns first/third person to match our settings.
 MAKE_HOOK(CHLTVCamera_GetMode, S::CHLTVCamera_GetMode(), int,
 	void* rcx)
 {
@@ -2186,10 +1936,8 @@ MAKE_HOOK(CHLTVCamera_GetMode, S::CHLTVCamera_GetMode(), int,
 	return CALL_ORIGINAL(rcx);
 }
 
-
-// Positions the viewmodel. Applies our offsets/angles and viewmodel-aim.
 MAKE_HOOK(CBaseViewModel_CalcViewModelView, S::CBaseViewModel_CalcViewModelView(), void,
-	void* rcx, CBasePlayer* owner, /*const*/ Vector& eyePosition, /*const*/ QAngle& eyeAngles)
+	void* rcx, CBasePlayer* owner,  Vector& eyePosition,  QAngle& eyeAngles)
 {
 	DEBUG_RETURN(CBaseViewModel_CalcViewModelView, rcx, owner, eyePosition, eyeAngles);
 
@@ -2228,9 +1976,8 @@ MAKE_HOOK(CBaseViewModel_CalcViewModelView, S::CBaseViewModel_CalcViewModelView(
 	CALL_ORIGINAL(rcx, owner, eyePosition, eyeAngles);
 }
 
-// Player-level viewmodel calc; restores eye origin/angles so the viewmodel code can't modify our camera.
 MAKE_HOOK(CBasePlayer_CalcViewModelView, S::CBasePlayer_CalcViewModelView(), void,
-	void* rcx, /*const*/ Vector& eyeOrigin, /*const*/ QAngle& eyeAngles)
+	void* rcx,  Vector& eyeOrigin,  QAngle& eyeAngles)
 {
 	DEBUG_RETURN(CBasePlayer_CalcViewModelView, rcx, eyeOrigin, eyeAngles);
 
@@ -2239,8 +1986,6 @@ MAKE_HOOK(CBasePlayer_CalcViewModelView, S::CBasePlayer_CalcViewModelView(), voi
 	eyeOrigin = vOldEyeOrigin, eyeAngles = vOldEyeAngles;
 }
 
-
-// Whether the viewmodel is mirrored (lefty). We record the answer in G::FlipViewmodels.
 MAKE_HOOK(CBaseViewModel_ShouldFlipViewModel, S::CBaseViewModel_ShouldFlipViewModel(), bool,
 	void* rcx)
 {
@@ -2249,8 +1994,6 @@ MAKE_HOOK(CBaseViewModel_ShouldFlipViewModel, S::CBaseViewModel_ShouldFlipViewMo
 	return G::FlipViewmodels = CALL_ORIGINAL(rcx);
 }
 
-
-// Whether the viewmodel is drawn. Forced on while zoomed so it stays visible with zoom FOV.
 MAKE_HOOK(CClientModeShared_ShouldDrawViewModel, U::Memory.GetVirtual(I::ClientModeShared, 24), bool,
 	void* rcx)
 {
@@ -2266,8 +2009,6 @@ MAKE_HOOK(CClientModeShared_ShouldDrawViewModel, U::Memory.GetVirtual(I::ClientM
 	return CALL_ORIGINAL(rcx);
 }
 
-
-// Screen position of the crosshair. Moved to the aim point (viewmodel aim) or thirdperson hit point.
 MAKE_HOOK(CHudCrosshair_GetDrawPosition, S::CHudCrosshair_GetDrawPosition(), void,
 	float* pX, float* pY, bool* pbBehindCamera, Vec3 angleCrosshairOffset)
 {
@@ -2321,8 +2062,6 @@ MAKE_HOOK(CHudCrosshair_GetDrawPosition, S::CHudCrosshair_GetDrawPosition(), voi
 		CALL_ORIGINAL(pX, pY, pbBehindCamera, angleCrosshairOffset);
 }
 
-
-// Screen aspect ratio. Returns our custom ratio when set.
 MAKE_HOOK(CEngineClient_GetScreenAspectRatio, U::Memory.GetVirtual(I::EngineClient, 95), float,
 	void* rcx)
 {
@@ -2332,16 +2071,12 @@ MAKE_HOOK(CEngineClient_GetScreenAspectRatio, U::Memory.GetVirtual(I::EngineClie
 	return CALL_ORIGINAL(rcx);
 }
 
-
-// Engine thirdperson update. Emptied: we control the thirdperson camera ourselves.
 MAKE_HOOK(CThirdPersonManager_Update, S::CThirdPersonManager_Update(), void,
 	void* rcx)
 {
 	DEBUG_RETURN(CThirdPersonManager_Update, rcx);
 }
 
-
-// Team check used for HUD/overlays. True while spectating so the HUD treats the target as friendly.
 MAKE_HOOK(CTFPlayer_InSameDisguisedTeam, S::CTFPlayer_InSameDisguisedTeam(), bool,
 	void* rcx, CBaseEntity* pEnt)
 {
@@ -2353,7 +2088,6 @@ MAKE_HOOK(CTFPlayer_InSameDisguisedTeam, S::CTFPlayer_InSameDisguisedTeam(), boo
 	return CALL_ORIGINAL(rcx, pEnt);
 }
 
-// Killcam freeze-frame panel. Hidden while spectating.
 MAKE_HOOK(CTFFreezePanel_ShouldDraw, S::CTFFreezePanel_ShouldDraw(), bool,
 	void* rcx)
 {
@@ -2365,7 +2099,6 @@ MAKE_HOOK(CTFFreezePanel_ShouldDraw, S::CTFFreezePanel_ShouldDraw(), bool,
 	return CALL_ORIGINAL(rcx);
 }
 
-// Freeze panel events. Ignored while spectating.
 MAKE_HOOK(CTFFreezePanel_FireGameEvent, S::CTFFreezePanel_FireGameEvent(), void,
 	void* rcx, IGameEvent* event)
 {
@@ -2377,8 +2110,6 @@ MAKE_HOOK(CTFFreezePanel_FireGameEvent, S::CTFFreezePanel_FireGameEvent(), void,
 	CALL_ORIGINAL(rcx, event);
 }
 
-
-// Whether a player model draws. While spectating, the target is drawn as if first person.
 MAKE_HOOK(CTFPlayer_ShouldDraw, S::CTFPlayer_ShouldDraw(), bool,
 	void* rcx)
 {
@@ -2397,18 +2128,13 @@ MAKE_HOOK(CTFPlayer_ShouldDraw, S::CTFPlayer_ShouldDraw(), bool,
 	return CALL_ORIGINAL(rcx);
 }
 
-// Whether the local player's model draws in first person; not forced at the meathook call site.
 MAKE_HOOK(CBasePlayer_ShouldDrawThisPlayer, S::CBasePlayer_ShouldDrawThisPlayer(), bool,
 	void* rcx)
 {
 	DEBUG_RETURN(CBasePlayer_ShouldDrawThisPlayer, rcx);
 
 	const auto dwRetAddr = uintptr_t(_ReturnAddress());
-	//const auto dwDesired = S::CTFWeaponBase_PostDataUpdate_ShouldDrawThisPlayer_Call();
 	const auto dwUndesired = S::CBasePlayer_BuildFirstPersonMeathookTransformations_ShouldDrawThisPlayer_Call();
-
-	//if (dwRetAddr == dwDesired)
-	//	return false; // breaks thirdperson jigglebones?
 
 	if (F::Spectate.HasTarget() && !I::EngineClient->IsHLTV())
 	{
@@ -2426,17 +2152,10 @@ MAKE_HOOK(CBasePlayer_ShouldDrawThisPlayer, S::CBasePlayer_ShouldDrawThisPlayer(
 	return CALL_ORIGINAL(rcx);
 }
 
-// Draw-local-player check (thirdperson). Body currently disabled; kept as reference.
 MAKE_HOOK(CBasePlayer_ShouldDrawLocalPlayer, S::CBasePlayer_ShouldDrawLocalPlayer(), bool,
-	/*void* rcx*/)
+	)
 {
-	DEBUG_RETURN(CBasePlayer_ShouldDrawThisPlayer, /*rcx*/);
-
-	//const auto dwRetAddr = uintptr_t(_ReturnAddress());
-	//const auto dwDesired = S::CBaseCombatWeapon_CalcOverrideModelIndex_ShouldDrawLocalPlayer_Call();
-
-	//if (dwRetAddr == dwDesired)
-	//	return false;
+	DEBUG_RETURN(CBasePlayer_ShouldDrawThisPlayer, );
 
 	if (F::Spectate.HasTarget() && !I::EngineClient->IsHLTV())
 	{
@@ -2445,10 +2164,9 @@ MAKE_HOOK(CBasePlayer_ShouldDrawLocalPlayer, S::CBasePlayer_ShouldDrawLocalPlaye
 			return true;
 	}
 
-	return CALL_ORIGINAL(/*rcx*/);
+	return CALL_ORIGINAL();
 }
 
-// Whether a weapon model draws. Spectated weapon is drawn normally in first person.
 MAKE_HOOK(CBaseCombatWeapon_ShouldDraw, S::CBaseCombatWeapon_ShouldDraw(), bool,
 	void* rcx)
 {
@@ -2464,12 +2182,9 @@ MAKE_HOOK(CBaseCombatWeapon_ShouldDraw, S::CBaseCombatWeapon_ShouldDraw(), bool,
 	return CALL_ORIGINAL(rcx);
 }
 
-
 static Vec3 s_vEyePosition;
 static Vec3 s_vEyeAngles;
 
-// Sniper laser dot start/end. Sets eye position/angles for the dot of other players so it renders from
-// where they aim.
 MAKE_HOOK(CSniperDot_GetRenderingPositions, S::CSniperDot_GetRenderingPositions(), bool,
 	void* rcx, CTFPlayer* pPlayer, Vec3& vecAttachment, Vec3& vecEndPos, float& flSize)
 {
@@ -2486,7 +2201,6 @@ MAKE_HOOK(CSniperDot_GetRenderingPositions, S::CSniperDot_GetRenderingPositions(
 	return CALL_ORIGINAL(rcx, pPlayer, vecAttachment, vecEndPos, flSize);
 }
 
-// Eye position getter. At the sniper-dot call site it returns the value saved above.
 MAKE_HOOK(CBasePlayer_EyePosition, S::CBasePlayer_EyePosition(), Vec3*,
 	void* rcx, void* rdx)
 {
@@ -2501,7 +2215,6 @@ MAKE_HOOK(CBasePlayer_EyePosition, S::CBasePlayer_EyePosition(), Vec3*,
 	return CALL_ORIGINAL(rcx, rdx);
 }
 
-// Eye angles getter. At the sniper-dot call site it returns the value saved above.
 MAKE_HOOK(CTFPlayer_EyeAngles, S::CTFPlayer_EyeAngles(), Vec3*,
 	void* rcx)
 {
@@ -2516,8 +2229,6 @@ MAKE_HOOK(CTFPlayer_EyeAngles, S::CTFPlayer_EyeAngles(), Vec3*,
 	return CALL_ORIGINAL(rcx);
 }
 
-
-// Entity center. Damage numbers use the camera origin so they draw through walls.
 MAKE_HOOK(CBaseEntity_WorldSpaceCenter, S::CBaseEntity_WorldSpaceCenter(), const Vec3&,
 	void* rcx)
 {
@@ -2532,13 +2243,6 @@ MAKE_HOOK(CBaseEntity_WorldSpaceCenter, S::CBaseEntity_WorldSpaceCenter(), const
 	return CALL_ORIGINAL(rcx);
 }
 
-
-// ====================================================================================================
-// 6. WORLD RENDERING & EFFECTS
-// Fog, skybox, props, models, particles, materials, post-processing and trace collision fixes.
-// ====================================================================================================
-
-// Enables map fog. Applies our fog color/distance modulation.
 MAKE_HOOK(CRendering3dView_EnableWorldFog, S::CRendering3dView_EnableWorldFog(), void,
 	)
 {
@@ -2564,8 +2268,6 @@ MAKE_HOOK(CRendering3dView_EnableWorldFog, S::CRendering3dView_EnableWorldFog(),
 	}
 }
 
-
-// Fog for the 3D skybox. Same custom fog as the world.
 MAKE_HOOK(CSkyboxView_Enable3dSkyboxFog, S::CSkyboxView_Enable3dSkyboxFog(), void,
 	void* rcx)
 {
@@ -2591,8 +2293,6 @@ MAKE_HOOK(CSkyboxView_Enable3dSkyboxFog, S::CSkyboxView_Enable3dSkyboxFog(), voi
 	}
 }
 
-
-// Draws the skybox. Temporarily swaps sv_skyname to our chosen skybox.
 MAKE_HOOK(R_DrawSkyBox, S::R_DrawSkyBox(), void,
 	float zFar, int nDrawFlags)
 {
@@ -2608,8 +2308,6 @@ MAKE_HOOK(R_DrawSkyBox, S::R_DrawSkyBox(), void,
 	sv_skyname->SetValue(sOriginal.c_str());
 }
 
-
-// Distance fade of static props. Forces full opacity (NoPropFade).
 MAKE_HOOK(CStaticPropMgr_ComputePropOpacity, S::CStaticPropMgr_ComputePropOpacity(), void,
 	void* rcx, CStaticProp* pProp)
 {
@@ -2624,11 +2322,8 @@ MAKE_HOOK(CStaticPropMgr_ComputePropOpacity, S::CStaticPropMgr_ComputePropOpacit
 	CALL_ORIGINAL(rcx, pProp);
 }
 
-
-// True while the engine draws static props, so color hooks only touch props.
 static bool s_bDrawingProps = false;
 
-// Draws all static props. Sets a flag so the color hooks below only affect props.
 MAKE_HOOK(CStaticPropMgr_DrawStaticProps, S::CStaticPropMgr_DrawStaticProps(), void,
 	void* rcx, IClientRenderable** pProps, int count, bool bShadowDepth, bool drawVCollideWireframe)
 {
@@ -2639,7 +2334,6 @@ MAKE_HOOK(CStaticPropMgr_DrawStaticProps, S::CStaticPropMgr_DrawStaticProps(), v
 	s_bDrawingProps = false;
 }
 
-// Sets model color. While drawing props we substitute our prop color.
 MAKE_HOOK(CStudioRender_SetColorModulation, U::Memory.GetVirtual(I::StudioRender, 27), void,
 	void* rcx, const float* pColor)
 {
@@ -2656,7 +2350,6 @@ MAKE_HOOK(CStudioRender_SetColorModulation, U::Memory.GetVirtual(I::StudioRender
 	CALL_ORIGINAL(rcx, flColor);
 }
 
-// Sets model alpha. While drawing props we scale by our prop alpha.
 MAKE_HOOK(CStudioRender_SetAlphaModulation, U::Memory.GetVirtual(I::StudioRender, 28), void,
 	void* rcx, float flAlpha)
 {
@@ -2668,8 +2361,6 @@ MAKE_HOOK(CStudioRender_SetAlphaModulation, U::Memory.GetVirtual(I::StudioRender
 	CALL_ORIGINAL(rcx, Vars::Colors::PropModulation.Value.a / 255.f * flAlpha);
 }
 
-
-// Draws one static prop. Fades props near the player (NearPropFade).
 MAKE_HOOK(CStudioRender_DrawModelStaticProp, U::Memory.GetVirtual(I::StudioRender, 30), void,
 	void* rcx, const DrawModelState_t& pState, const matrix3x4& modelToWorld, int flags)
 {
@@ -2693,12 +2384,8 @@ MAKE_HOOK(CStudioRender_DrawModelStaticProp, U::Memory.GetVirtual(I::StudioRende
 	CALL_ORIGINAL(rcx, pState, modelToWorld, flags);
 }
 
-
-// True while the viewmodel is being drawn (glow/chams context).
 static bool s_bDrawingViewmodel = false;
 
-// Every model draw goes here. Chams replaces materials; the original draw is skipped when chams already
-// rendered it.
 MAKE_HOOK(IVModelRender_DrawModelExecute, U::Memory.GetVirtual(I::ModelRender, 19), void,
 	void* rcx, const DrawModelState_t& pState, const ModelRenderInfo_t& pInfo, matrix3x4* pBoneToWorld)
 {
@@ -2717,7 +2404,7 @@ MAKE_HOOK(IVModelRender_DrawModelExecute, U::Memory.GetVirtual(I::ModelRender, 1
 		return;
 
 	auto pEntity = I::ClientEntityList->GetClientEntity(pInfo.entity_index)->As<CBaseEntity>();
-	if (pEntity && pEntity->IsWearableVM() /*pEntity->IsViewmodel()*/)
+	if (pEntity && pEntity->IsWearableVM() )
 	{
 		F::Glow.RenderViewmodel(pState, pInfo, pBoneToWorld);
 		if (F::Chams.RenderViewmodel(pState, pInfo, pBoneToWorld))
@@ -2727,13 +2414,12 @@ MAKE_HOOK(IVModelRender_DrawModelExecute, U::Memory.GetVirtual(I::ModelRender, 1
 	CALL_ORIGINAL(rcx, pState, pInfo, pBoneToWorld);
 }
 
-// Inner model draw. While drawing the viewmodel we run viewmodel glow around it.
 MAKE_HOOK(CBaseAnimating_InternalDrawModel, S::CBaseAnimating_InternalDrawModel(), int,
 	void* rcx, int flags)
 {
 	DEBUG_RETURN(CBaseAnimating_InternalDrawModel, rcx, flags);
 
-	if (!s_bDrawingViewmodel /*|| !(flags & STUDIO_RENDER)*/)
+	if (!s_bDrawingViewmodel )
 		return CALL_ORIGINAL(rcx, flags);
 
 	int iReturn;
@@ -2744,7 +2430,6 @@ MAKE_HOOK(CBaseAnimating_InternalDrawModel, S::CBaseAnimating_InternalDrawModel(
 	return CALL_ORIGINAL(rcx, 1);
 }
 
-// Viewmodel draw. Flags 'drawing viewmodel' so the hooks above and viewmodel chams know the context.
 MAKE_HOOK(CBaseViewModel_DrawModel, S::CBaseViewModel_DrawModel(), int,
 	void* rcx, int flags)
 {
@@ -2760,8 +2445,6 @@ MAKE_HOOK(CBaseViewModel_DrawModel, S::CBaseViewModel_DrawModel(), int,
 	return iReturn;
 }
 
-
-// Game forces a material on a model. Blocked while our chams/glow render so they aren't overwritten.
 MAKE_HOOK(IVModelRender_ForcedMaterialOverride, U::Memory.GetVirtual(I::ModelRender, 1), void,
 	IVModelRender* rcx, IMaterial* mat, OverrideType_t type)
 {
@@ -2773,8 +2456,6 @@ MAKE_HOOK(IVModelRender_ForcedMaterialOverride, U::Memory.GetVirtual(I::ModelRen
 	CALL_ORIGINAL(rcx, mat, type);
 }
 
-
-// After world render: draws projectile trace, effects and glow (first pass).
 MAKE_HOOK(CClientModeShared_DoPostScreenSpaceEffects, U::Memory.GetVirtual(I::ClientModeShared, 39), bool,
 	void* rcx, const CViewSetup* pSetup)
 {
@@ -2782,7 +2463,7 @@ MAKE_HOOK(CClientModeShared_DoPostScreenSpaceEffects, U::Memory.GetVirtual(I::Cl
 
 	if (SDK::CleanScreenshot() || G::Unload)
 		return CALL_ORIGINAL(rcx, pSetup);
-	
+
 	F::Visuals.ProjectileTrace(H::Entities.GetLocal(), H::Entities.GetWeapon());
 	if (F::CameraWindow.m_bDrawing)
 		return CALL_ORIGINAL(rcx, pSetup);
@@ -2796,7 +2477,6 @@ MAKE_HOOK(CClientModeShared_DoPostScreenSpaceEffects, U::Memory.GetVirtual(I::Cl
 	return CALL_ORIGINAL(rcx, pSetup);
 }
 
-// Draws viewmodels. Hidden when spectating, then glow second pass runs.
 MAKE_HOOK(CViewRender_DrawViewModels, S::CViewRender_DrawViewModels(), void,
 	void* rcx, const CViewSetup& viewRender, bool drawViewmodel)
 {
@@ -2809,8 +2489,6 @@ MAKE_HOOK(CViewRender_DrawViewModels, S::CViewRender_DrawViewModels(), void,
 	F::Glow.RenderSecond();
 }
 
-
-// Bloom / color correction. Skipped when PostProcessing removal is on.
 MAKE_HOOK(DoEnginePostProcessing, S::DoEnginePostProcessing(), void,
 	int x, int y, int w, int h, bool bFlashlightIsOn, bool bPostVGui)
 {
@@ -2820,8 +2498,6 @@ MAKE_HOOK(DoEnginePostProcessing, S::DoEnginePostProcessing(), void,
 		CALL_ORIGINAL(x, y, w, h, bFlashlightIsOn, bPostVGui);
 }
 
-
-// Renders a full view. After the game, we render the camera window (picture-in-picture) from the same view.
 MAKE_HOOK(CViewRender_RenderView, U::Memory.GetVirtual(I::ViewRender, 6), void,
 	void* rcx, const CViewSetup& view, ClearFlags_t nClearFlags, RenderViewInfo_t whatToDraw)
 {
@@ -2834,8 +2510,6 @@ MAKE_HOOK(CViewRender_RenderView, U::Memory.GetVirtual(I::ViewRender, 6), void,
 	F::CameraWindow.RenderView(rcx, view);
 }
 
-
-// Water overlay. Skipped when ScreenOverlays removal is on.
 MAKE_HOOK(CViewRender_DrawUnderwaterOverlay, S::CViewRender_DrawUnderwaterOverlay(), void,
 	void* rcx)
 {
@@ -2845,8 +2519,6 @@ MAKE_HOOK(CViewRender_DrawUnderwaterOverlay, S::CViewRender_DrawUnderwaterOverla
 		CALL_ORIGINAL(rcx);
 }
 
-
-// Screen overlays (e.g. fire, blood). Skipped when ScreenOverlays removal is on.
 MAKE_HOOK(CViewRender_PerformScreenOverlay, S::CViewRender_PerformScreenOverlay(), void,
 	void* rcx, int x, int y, int w, int h)
 {
@@ -2856,14 +2528,13 @@ MAKE_HOOK(CViewRender_PerformScreenOverlay, S::CViewRender_PerformScreenOverlay(
 		CALL_ORIGINAL(rcx, x, y, w, h);
 }
 
-
 class CSheet;
 typedef __m128 fltx4;
 
 class CParticleSystemDefinition
 {
 public:
-	byte pad0[12]; // ?
+	byte pad0[12];
 	int m_nInitialParticles;
 	int m_nPerParticleUpdatedAttributeMask;
 	int m_nPerParticleInitializedAttributeMask;
@@ -2921,7 +2592,6 @@ struct ParticleRenderData_t
     uint8 m_nAlphaPad[3];
 };
 
-// Particle sprite renderer. Draws selected icons (e.g. medic/buff icons) through walls.
 MAKE_HOOK(COPRenderSprites_Render, S::COPRenderSprites_Render(), void,
     void* rcx, IMatRenderContext* pRenderContext, CParticleCollection* pParticles, void* pContext)
 {
@@ -2933,7 +2603,6 @@ MAKE_HOOK(COPRenderSprites_Render, S::COPRenderSprites_Render(), void,
     bool bValid = false;
     switch (FNV1A::Hash32(pParticles->m_pDef->m_pszMaterialName))
     {
-    // blue icons
     case FNV1A::Hash32Const("effects\\defense_buff_bullet_blue.vmt"):
     case FNV1A::Hash32Const("effects\\defense_buff_explosion_blue.vmt"):
     case FNV1A::Hash32Const("effects\\defense_buff_fire_blue.vmt"):
@@ -2954,7 +2623,6 @@ MAKE_HOOK(COPRenderSprites_Render, S::COPRenderSprites_Render(), void,
         bValid = !pLocal || pLocal->m_iTeamNum() != TF_TEAM_BLUE;
         break;
     }
-    // red icons
     case FNV1A::Hash32Const("effects\\defense_buff_bullet_red.vmt"):
     case FNV1A::Hash32Const("effects\\defense_buff_explosion_red.vmt"):
     case FNV1A::Hash32Const("effects\\defense_buff_fire_red.vmt"):
@@ -2977,23 +2645,6 @@ MAKE_HOOK(COPRenderSprites_Render, S::COPRenderSprites_Render(), void,
         bValid = !pLocal || pLocal->m_iTeamNum() != TF_TEAM_RED;
         break;
     }
-    // global icons
-    /*
-    case FNV1A::Hash32Const("effects\\powerup_agility_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_haste_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_king_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_knockout_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_pestilence_icon.vmt"): // is this even used?
-    case FNV1A::Hash32Const("effects\\powerup_plague_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_precision_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_reflect_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_regen_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_resist_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_strength_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_supernova_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_thorns_icon.vmt"):
-    case FNV1A::Hash32Const("effects\\powerup_vampire_icon.vmt"):
-    */
     case FNV1A::Hash32Const("effects\\particle_nemesis_blue.vmt"):
     case FNV1A::Hash32Const("effects\\particle_nemesis_red.vmt"):
     case FNV1A::Hash32Const("effects\\particle_nemesis_burst.vmt"):
@@ -3012,7 +2663,6 @@ MAKE_HOOK(COPRenderSprites_Render, S::COPRenderSprites_Render(), void,
     pRenderContext->DepthRange(0.f, 1.f);
 }
 
-// Per-sprite draw. Applies our particle color modulation.
 MAKE_HOOK(COPRenderSprites_RenderSpriteCard, S::COPRenderSprites_RenderSpriteCard(), void,
     void* rcx, void* meshBuilder, void* pCtx, SpriteRenderInfo_t& info, int hParticle, ParticleRenderData_t* pSortList, void* pCamera)
 {
@@ -3021,15 +2671,14 @@ MAKE_HOOK(COPRenderSprites_RenderSpriteCard, S::COPRenderSprites_RenderSpriteCar
     if (!(Vars::Visuals::World::Modulations.Value & Vars::Visuals::World::ModulationsEnum::Particle) || SDK::CleanScreenshot())
         return CALL_ORIGINAL(rcx, meshBuilder, pCtx, info, hParticle, pSortList, pCamera);
 
-    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 0].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.r / 255.f; // red
-    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 1].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.g / 255.f; // green
-    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 2].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.b / 255.f; // blue
+    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 0].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.r / 255.f;
+    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 1].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.g / 255.f;
+    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 2].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.b / 255.f;
     if (Vars::Colors::ParticleModulation.Value.a != 255)
         pSortList->m_nAlpha = Vars::Colors::ParticleModulation.Value.a;
     CALL_ORIGINAL(rcx, meshBuilder, pCtx, info, hParticle, pSortList, pCamera);
 }
 
-// Two-sequence sprite draw. Same particle color modulation.
 MAKE_HOOK(COPRenderSprites_RenderTwoSequenceSpriteCard, S::COPRenderSprites_RenderTwoSequenceSpriteCard(), void,
     void* rcx, void* meshBuilder, void* pCtx, SpriteRenderInfo_t& info, int hParticle, ParticleRenderData_t* pSortList, void* pCamera)
 {
@@ -3038,17 +2687,14 @@ MAKE_HOOK(COPRenderSprites_RenderTwoSequenceSpriteCard, S::COPRenderSprites_Rend
     if (!(Vars::Visuals::World::Modulations.Value &Vars::Visuals::World::ModulationsEnum::Particle) || SDK::CleanScreenshot())
         return CALL_ORIGINAL(rcx, meshBuilder, pCtx, info, hParticle, pSortList, pCamera);
 
-    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 0].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.r / 255.f; // red
-    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 1].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.g / 255.f; // green
-    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 2].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.b / 255.f; // blue
+    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 0].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.r / 255.f;
+    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 1].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.g / 255.f;
+    info.m_pRGB[((hParticle / 4) * info.m_nRGBStride) + 2].m128_f32[hParticle & 0x3] = Vars::Colors::ParticleModulation.Value.b / 255.f;
     if (Vars::Colors::ParticleModulation.Value.a != 255)
         pSortList->m_nAlpha = Vars::Colors::ParticleModulation.Value.a;
     CALL_ORIGINAL(rcx, meshBuilder, pCtx, info, hParticle, pSortList, pCamera);
 }
 
-
-// Creates a named particle effect. Intercepts the local medigun's beam/charge effects (identified by call
-// site) so they can be replaced.
 MAKE_HOOK(CParticleProperty_Create_Name, S::CParticleProperty_Create_Name(), void*,
 	void* rcx, const char* pszParticleName, ParticleAttachment_t iAttachType, const char* pszAttachmentName)
 {
@@ -3065,12 +2711,6 @@ MAKE_HOOK(CParticleProperty_Create_Name, S::CParticleProperty_Create_Name(), voi
         auto pLocal = H::Entities.GetLocal();
         if (!pLocal)
             return CALL_ORIGINAL(rcx, pszParticleName, iAttachType, pszAttachmentName);
-
-        /* // probably not needed
-        auto pWeapon = pLocal->GetWeaponFromSlot(SLOT_SECONDARY);
-        if (!pWeapon || pWeapon->GetWeaponID() != TF_WEAPON_MEDIGUN)
-            return CALL_ORIGINAL(rcx, pszParticleName, iAttachType, pszAttachmentName);
-        */
 
         auto pModel = pLocal->GetRenderedWeaponModel();
         if (!pModel || rcx != pModel->m_Particles())
@@ -3130,8 +2770,6 @@ MAKE_HOOK(CParticleProperty_Create_Name, S::CParticleProperty_Create_Name(), voi
 	return CALL_ORIGINAL(rcx, pszParticleName, iAttachType, pszAttachmentName);
 }
 
-// Creates a particle effect at an attachment point. Drops kart sparks during re-prediction and swaps
-// projectile trails when ProjectileTrail is set.
 MAKE_HOOK(CParticleProperty_Create_Point, S::CParticleProperty_Create_Point(), void*,
 	void* rcx, const char* pszParticleName, ParticleAttachment_t iAttachType, int iAttachmentPoint, Vector vecOriginOffset)
 {
@@ -3151,7 +2789,6 @@ MAKE_HOOK(CParticleProperty_Create_Point, S::CParticleProperty_Create_Point(), v
     {
         switch (FNV1A::Hash32(pszParticleName))
         {
-        // any trails we want to replace
         case FNV1A::Hash32Const("peejar_trail_blu"):
         case FNV1A::Hash32Const("peejar_trail_red"):
         case FNV1A::Hash32Const("peejar_trail_blu_glow"):
@@ -3225,21 +2862,6 @@ MAKE_HOOK(CParticleProperty_Create_Point, S::CParticleProperty_Create_Point(), v
             }
             break;
         }
-        /*
-        // any additional trails
-        case FNV1A::Hash32Const("stunballtrail_blue_crit"):
-        case FNV1A::Hash32Const("stunballtrail_red_crit"):
-        case FNV1A::Hash32Const("critical_rocket_blue"):
-        case FNV1A::Hash32Const("critical_rocket_red"):
-        case FNV1A::Hash32Const("critical_rocket_bluesparks"):
-        case FNV1A::Hash32Const("critical_rocket_redsparks"):
-        case FNV1A::Hash32Const("flaregun_trail_crit_blue"):
-        case FNV1A::Hash32Const("flaregun_trail_crit_red"):
-        case FNV1A::Hash32Const("critical_pipe_blue"):
-        case FNV1A::Hash32Const("critical_pipe_red"):
-        case FNV1A::Hash32Const("critical_grenade_blue"):
-        case FNV1A::Hash32Const("critical_grenade_red"):
-        */
         case FNV1A::Hash32Const("rockettrail_airstrike_line"): return nullptr;
         }
     }
@@ -3247,20 +2869,17 @@ MAKE_HOOK(CParticleProperty_Create_Point, S::CParticleProperty_Create_Point(), v
 	return CALL_ORIGINAL(rcx, pszParticleName, iAttachType, iAttachmentPoint, vecOriginOffset);
 }
 
-// Attaches a particle control point to an entity. Null effect pointer crashes, so it's guarded.
 MAKE_HOOK(CParticleProperty_AddControlPoint_Pointer, S::CParticleProperty_AddControlPoint_Pointer(), void,
     void* rcx, void* pEffect, int iPoint, CBaseEntity* pEntity, ParticleAttachment_t iAttachType, const char* pszAttachmentName, Vector vecOriginOffset)
 {
     DEBUG_RETURN(CParticleProperty_AddControlPoint_Pointer, rcx, pEffect, iPoint, pEntity, iAttachType, pszAttachmentName, vecOriginOffset);
 
     if (!pEffect)
-        return; // crash fix
+        return;
 
     CALL_ORIGINAL(rcx, pEffect, iPoint, pEntity, iAttachType, pszAttachmentName, vecOriginOffset);
 }
 
-
-// Frees a material. Skipped for materials we created so they aren't unloaded.
 MAKE_HOOK(CMaterial_Uncache, S::CMaterial_Uncache(), void,
 	IMaterial* rcx, bool bPreserveVars)
 {
@@ -3272,8 +2891,6 @@ MAKE_HOOK(CMaterial_Uncache, S::CMaterial_Uncache(), void,
 	CALL_ORIGINAL(rcx, bPreserveVars);
 }
 
-
-// Looks up textures. Returns our flat/custom texture when WorldTexture is set.
 MAKE_HOOK(IMaterialSystem_FindTexture, U::Memory.GetVirtual(I::MaterialSystem, 79), ITexture*,
 	void* rcx, char const* pTextureName, const char* pTextureGroupName, bool complain, int nAdditionalCreationFlags)
 {
@@ -3304,17 +2921,12 @@ MAKE_HOOK(IMaterialSystem_FindTexture, U::Memory.GetVirtual(I::MaterialSystem, 7
 	return pReturn;
 }
 
-
 #define DISPCOLL_DIST_EPSILON 0.03125f
 
-// Trace contents mask remembered between the displacement-trace hooks.
 static int s_iMask = 0;
-// Original triangle normal saved while it is temporarily flipped.
 static std::optional<Vec3> s_vOriginal = {};
-// Triangle whose normal we flipped (restored in EdgeCrossAxis).
 static CDispCollTri* s_pTri = nullptr;
 
-// Trace through displacement (terrain). Remembers the trace mask for the hooks below.
 MAKE_HOOK(CM_TraceToDispTree_True, S::CM_TraceToDispTree_True(), float,
 	TraceInfo_t* pTraceInfo, CDispCollTree* pDispTree, float startFrac, float endFrac)
 {
@@ -3325,7 +2937,6 @@ MAKE_HOOK(CM_TraceToDispTree_True, S::CM_TraceToDispTree_True(), float,
 	return CALL_ORIGINAL(pTraceInfo, pDispTree, startFrac, endFrac);
 }
 
-// Same as above for the non-'true' path.
 MAKE_HOOK(CM_TraceToDispTree_False, S::CM_TraceToDispTree_False(), float,
 	TraceInfo_t* pTraceInfo, CDispCollTree* pDispTree, float startFrac, float endFrac)
 {
@@ -3336,7 +2947,6 @@ MAKE_HOOK(CM_TraceToDispTree_False, S::CM_TraceToDispTree_False(), float,
 	return CALL_ORIGINAL(pTraceInfo, pDispTree, startFrac, endFrac);
 }
 
-// Ray vs. triangle test. Makes displacement triangles two-sided so traces behave as the server's.
 MAKE_HOOK(IntersectRayWithTriangle, S::IntersectRayWithTriangle(), float,
 	const Ray_t& ray, const Vector& v1, const Vector& v2, const Vector& v3, bool oneSided)
 {
@@ -3346,7 +2956,6 @@ MAKE_HOOK(IntersectRayWithTriangle, S::IntersectRayWithTriangle(), float,
 	return CALL_ORIGINAL(ray, v1, v2, v3, oneSided);
 }
 
-// Box sweep vs. displacement triangle. Temporarily flips the triangle normal to fix wrong hit results.
 MAKE_HOOK(CDispCollTree_SweepAABBTriIntersect, S::CDispCollTree_SweepAABBTriIntersect(), void,
 	void* rcx, const Ray_t& ray, const Vector& rayDir, int iTri, CDispCollTri* pTri, CBaseTrace* pTrace)
 {
@@ -3364,7 +2973,6 @@ MAKE_HOOK(CDispCollTree_SweepAABBTriIntersect, S::CDispCollTree_SweepAABBTriInte
 		pTri->m_vecNormal = *s_vOriginal, s_vOriginal = std::nullopt;
 }
 
-// Displacement edge test. Restores the normal we flipped above.
 MAKE_HOOK(CDispCollTree_EdgeCrossAxis_0, S::CDispCollTree_EdgeCrossAxis_0(), void,
 	void* rcx, const Ray_t& ray, unsigned short iPlane, CDispCollHelper* pHelper)
 {
@@ -3378,8 +2986,6 @@ MAKE_HOOK(CDispCollTree_EdgeCrossAxis_0, S::CDispCollTree_EdgeCrossAxis_0(), voi
 
 #undef DISPCOLL_DIST_EPSILON
 
-
-// Every trace in the game. Optionally visualizes traces (DEBUG_TRACES).
 MAKE_HOOK(IEngineTrace_TraceRay, U::Memory.GetVirtual(I::EngineTrace, 4), void,
 	void* rcx, const Ray_t& ray, unsigned int fMask, ITraceFilter* pTraceFilter, trace_t* pTrace)
 {
@@ -3401,31 +3007,13 @@ MAKE_HOOK(IEngineTrace_TraceRay, U::Memory.GetVirtual(I::EngineTrace, 4), void,
 #endif
 }
 
-
-// physics_debug_entity !picker
-// Debug-only: prints drag values of the object under the crosshair (physics_debug_entity).
 MAKE_HOOK(CPhysicsObject_OutputDebugInfo, S::CPhysicsObject_OutputDebugInfo(), void,
     void* rcx)
 {
-    //CALL_ORIGINAL(rcx);
-
-	/*
-	auto GetVelocity = reinterpret_cast<void(__fastcall*)(void*, Vec3*, Vec3*)>(*reinterpret_cast<uintptr_t*>(rcx) + 408); // crash...
-	Vec3 speed, angSpeed;
-	GetVelocity(rcx, &speed, &angSpeed);
-	SDK::Output("Velocity", std::format("{}, {}, {} ({})", speed.x, speed.y, speed.z, speed.Length()).c_str());
-	SDK::Output("Ang Velocity", std::format("{}, {}, {} ({})", angSpeed.x, angSpeed.y, angSpeed.z, angSpeed.Length()).c_str());
-	*/
 
 	SDK::Output("Linear drag", std::format("{:.6f}, {:.6f}, {:.6f} ({})", *reinterpret_cast<float*>(uintptr_t(rcx) + 10i64 * 4), *reinterpret_cast<float*>(uintptr_t(rcx) + 11i64 * 4), *reinterpret_cast<float*>(uintptr_t(rcx) + 12i64 * 4), *reinterpret_cast<float*>(uintptr_t(rcx) + 22i64 * 4)).c_str());
 	SDK::Output("Angular drag", std::format("{:.6f}, {:.6f}, {:.6f} ({})", *reinterpret_cast<float*>(uintptr_t(rcx) + 13i64 * 4), *reinterpret_cast<float*>(uintptr_t(rcx) + 14i64 * 4), *reinterpret_cast<float*>(uintptr_t(rcx) + 15i64 * 4), *reinterpret_cast<float*>(uintptr_t(rcx) + 23i64 * 4)).c_str());
 }
-
-
-// ====================================================================================================
-// 7. AUDIO
-// Sound blocking and DSP.
-// ====================================================================================================
 
 class IRecipientFilter
 {
@@ -3443,14 +3031,14 @@ struct CSoundParameters
 {
 	CSoundParameters()
 	{
-		channel = 0; // 0
-		volume = 1.0f;  // 1.0f
-		pitch = 100; // 100
+		channel = 0;
+		volume = 1.0f;
+		pitch = 100;
 
 		pitchlow = 100;
 		pitchhigh = 100;
 
-		soundlevel = SNDLVL_NORM; // 75dB
+		soundlevel = SNDLVL_NORM;
 		soundname[0] = 0;
 		play_to_owner_only = false;
 		count = 0;
@@ -3463,7 +3051,6 @@ struct CSoundParameters
 	int				pitch;
 	int				pitchlow, pitchhigh;
 	soundlevel_t	soundlevel;
-	// For weapon sounds...
 	bool			play_to_owner_only;
 	int				count;
 	char 			soundname[128];
@@ -3502,13 +3089,13 @@ struct EmitSound_t
 	int m_nPitch;
 	int m_nSpecialDSP;
 	const Vector* m_pOrigin;
-	float m_flSoundTime; ///< NOT DURATION, but rather, some absolute time in the future until which this sound should be delayed
+	float m_flSoundTime;
 	float* m_pflSoundDuration;
 	bool m_bEmitCloseCaption;
 	bool m_bWarnOnMissingCloseCaption;
 	bool m_bWarnOnDirectWaveReference;
 	int m_nSpeakerEntity;
-	mutable CUtlVector<Vector> m_UtlVecSoundOrigin;  ///< Actual sound origin(s) (can be multiple if sound routed through speaker entity(ies) )
+	mutable CUtlVector<Vector> m_UtlVecSoundOrigin;
 	mutable short m_hSoundScriptHandle;
 };
 
@@ -3552,7 +3139,6 @@ static inline bool ShouldBlockSound(const char* pSound)
 	return false;
 }
 
-// Game-side sound emit. Blocks sounds in our block list.
 MAKE_HOOK(CSoundEmitterSystem_EmitSound, S::CSoundEmitterSystem_EmitSound(), void,
 	void* rcx, IRecipientFilter& filter, int entindex, const EmitSound_t& ep)
 {
@@ -3564,21 +3150,6 @@ MAKE_HOOK(CSoundEmitterSystem_EmitSound, S::CSoundEmitterSystem_EmitSound(), voi
 	return CALL_ORIGINAL(rcx, filter, entindex, ep);
 }
 
-/*
-MAKE_HOOK(S_StartDynamicSound, S::S_StartDynamicSound(), int,
-	StartSoundParams_t& params)
-{
-	DEBUG_RETURN(S_StartDynamicSound, params);
-
-	H::Entities.ManualNetwork(params);
-	if (params.pSfx && ShouldBlockSound(params.pSfx->getname()))
-		return 0;
-
-	return CALL_ORIGINAL(params);
-}
-*/
-
-// Engine-side sound start. Feeds entity networking for sounds and blocks listed sounds.
 MAKE_HOOK(S_StartSound, S::S_StartSound(), int,
 	StartSoundParams_t& params)
 {
@@ -3592,7 +3163,6 @@ MAKE_HOOK(S_StartSound, S::S_StartSound(), int,
 	return CALL_ORIGINAL(params);
 }
 
-// Entity sound emit. Bumper-car sounds are skipped during re-prediction so they don't play twice.
 MAKE_HOOK(CBaseEntity_EmitSound, S::CBaseEntity_EmitSound(), void,
 	void* rcx, const char* soundname, float soundtime, float* duration)
 {
@@ -3614,8 +3184,6 @@ MAKE_HOOK(CBaseEntity_EmitSound, S::CBaseEntity_EmitSound(), void,
 	CALL_ORIGINAL(rcx, soundname, soundtime, duration);
 }
 
-
-// Audio DSP (echo/reverb). Skipped when RemoveDSP is on.
 MAKE_HOOK(DSP_Process, S::DSP_Process(), void,
 	unsigned int idsp, int* pbfront, int* pbrear, int* pbcenter, int sampleCount)
 {
@@ -3625,15 +3193,8 @@ MAKE_HOOK(DSP_Process, S::DSP_Process(), void,
 		CALL_ORIGINAL(idsp, pbfront, pbrear, pbcenter, sampleCount);
 }
 
-
-// ====================================================================================================
-// 8. UI, SCOREBOARD & PLAYER LIST
-// Direct3D present, VGUI painting, scoreboard recoloring, privacy mode and player names.
-// ====================================================================================================
-
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-// End of every frame. Our ImGui menu/overlays render here.
 MAKE_HOOK(Direct3DDevice9_Present, U::Memory.GetVirtual(I::DirectXDevice, 17), HRESULT,
 	IDirect3DDevice9* pDevice, const RECT* pSource, const RECT* pDestination, const RGNDATA* pDirtyRegion)
 {
@@ -3645,7 +3206,6 @@ MAKE_HOOK(Direct3DDevice9_Present, U::Memory.GetVirtual(I::DirectXDevice, 17), H
 	return CALL_ORIGINAL(pDevice, pSource, pDestination, pDirtyRegion);
 }
 
-// Device lost (alt-tab, resolution change): release and recreate ImGui GPU objects.
 MAKE_HOOK(Direct3DDevice9_Reset, U::Memory.GetVirtual(I::DirectXDevice, 16), HRESULT,
 	LPDIRECT3DDEVICE9 pDevice, D3DPRESENT_PARAMETERS* pPresentationParameters)
 {
@@ -3676,7 +3236,6 @@ LONG __stdcall WndProc::Func(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	return CallWindowProc(Original, hWnd, uMsg, wParam, lParam);
 }
 
-// Game wants to capture the mouse. Released while our menu is open.
 MAKE_HOOK(VGuiSurface_LockCursor, U::Memory.GetVirtual(I::MatSystemSurface, 62), void,
 	void* rcx)
 {
@@ -3688,7 +3247,6 @@ MAKE_HOOK(VGuiSurface_LockCursor, U::Memory.GetVirtual(I::MatSystemSurface, 62),
 	CALL_ORIGINAL(rcx);
 }
 
-// Game sets the mouse cursor icon. Overridden while our menu is open.
 MAKE_HOOK(VGuiSurface_SetCursor, U::Memory.GetVirtual(I::MatSystemSurface, 51), void,
 	void* rcx, HCursor cursor)
 {
@@ -3725,8 +3283,6 @@ void WndProc::Unload()
 	SetWindowLongPtr(hwWindow, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(Original));
 }
 
-
-// Paints each VGUI panel. In streamer mode hides sensitive panels.
 MAKE_HOOK(IPanel_PaintTraverse, U::Memory.GetVirtual(I::Panel, 41), void,
 	void* rcx, VPANEL vguiPanel, bool forceRepaint, bool allowForce)
 {
@@ -3748,8 +3304,6 @@ MAKE_HOOK(IPanel_PaintTraverse, U::Memory.GetVirtual(I::Panel, 41), void,
 	CALL_ORIGINAL(rcx, vguiPanel, forceRepaint, allowForce);
 }
 
-
-// Main VGUI paint. Hands over to our renderer at the UI stage.
 MAKE_HOOK(IEngineVGui_Paint, U::Memory.GetVirtual(I::EngineVGui, 14), void,
 	void* rcx, int iMode)
 {
@@ -3793,6 +3347,7 @@ MAKE_HOOK(IEngineVGui_Paint, U::Memory.GetVirtual(I::EngineVGui, 14), void,
 				F::SpectatorList.Draw(pLocal);
 				F::CritHack.Draw(pLocal);
 				F::Ticks.Draw(pLocal);
+				F::FallDamage.Draw(pLocal);
 
 #ifdef DEBUG_INFO
 				F::Debug.Draw(pLocal);
@@ -3807,11 +3362,8 @@ MAKE_HOOK(IEngineVGui_Paint, U::Memory.GetVirtual(I::EngineVGui, 14), void,
 	}
 
 	CALL_ORIGINAL(rcx, iMode);
-
 }
 
-
-// Resolution changed: reload fonts and materials sized for the old resolution.
 MAKE_HOOK(IMatSystemSurface_OnScreenSizeChanged, U::Memory.GetVirtual(I::MatSystemSurface, 111), void,
 	void* rcx, int nOldWidth, int nOldHeight)
 {
@@ -3822,7 +3374,6 @@ MAKE_HOOK(IMatSystemSurface_OnScreenSizeChanged, U::Memory.GetVirtual(I::MatSyst
 	H::Fonts.Reload();
 	F::Materials.ReloadMaterials();
 }
-
 
 enum EAvatarSize
 {
@@ -3851,7 +3402,6 @@ static inline void SetScoreboardColor(int iIndex, Color_t& tColor)
 		tColor = tColor.Lerp({ 127, 127, 127, tColor.a }, 0.5f);
 }
 
-// Loads a Steam avatar. Replaced by a blank one for players in privacy mode.
 MAKE_HOOK(CAvatarImage_SetAvatarSteamID, S::CAvatarImage_SetAvatarSteamID(), bool,
 	void* rcx, CSteamID steamIDUser, EAvatarSize avatarSize)
 {
@@ -3863,7 +3413,6 @@ MAKE_HOOK(CAvatarImage_SetAvatarSteamID, S::CAvatarImage_SetAvatarSteamID(), boo
 	return CALL_ORIGINAL(rcx, CSteamID(), avatarSize);
 }
 
-// Avatar panel assignment. Blank for privacy-mode players.
 MAKE_HOOK(CAvatarImagePanel_SetPlayer, S::CAvatarImagePanel_SetPlayer(), void,
 	void* rcx, CSteamID steamIDForPlayer, EAvatarSize avatarSize)
 {
@@ -3875,7 +3424,6 @@ MAKE_HOOK(CAvatarImagePanel_SetPlayer, S::CAvatarImagePanel_SetPlayer(), void,
 	CALL_ORIGINAL(rcx, CSteamID(), avatarSize);
 }
 
-// Scoreboard avatar update. Remembers the row's player index; skipped for privacy-mode players.
 MAKE_HOOK(CTFClientScoreBoardDialog_UpdatePlayerAvatar, S::CTFClientScoreBoardDialog_UpdatePlayerAvatar(), void,
 	void* rcx, int playerIndex, KeyValues* kv)
 {
@@ -3887,7 +3435,6 @@ MAKE_HOOK(CTFClientScoreBoardDialog_UpdatePlayerAvatar, S::CTFClientScoreBoardDi
 		CALL_ORIGINAL(rcx, playerIndex, kv);
 }
 
-// Post-match avatar update. Skipped for privacy-mode players.
 MAKE_HOOK(CTFMatchSummary_UpdatePlayerAvatar, S::CTFMatchSummary_UpdatePlayerAvatar(), void,
 	void* rcx, int playerIndex, KeyValues* kv)
 {
@@ -3897,7 +3444,6 @@ MAKE_HOOK(CTFMatchSummary_UpdatePlayerAvatar, S::CTFMatchSummary_UpdatePlayerAva
 		CALL_ORIGINAL(rcx, playerIndex, kv);
 }
 
-// MvM scoreboard avatar. Skipped for privacy-mode players.
 MAKE_HOOK(CTFHudMannVsMachineScoreboard_UpdatePlayerAvatar, S::CTFHudMannVsMachineScoreboard_UpdatePlayerAvatar(), void,
 	void* rcx, int playerIndex, KeyValues* kv)
 {
@@ -3907,7 +3453,6 @@ MAKE_HOOK(CTFHudMannVsMachineScoreboard_UpdatePlayerAvatar, S::CTFHudMannVsMachi
 		CALL_ORIGINAL(rcx, playerIndex, kv);
 }
 
-// Match status avatar. Skipped for privacy-mode players.
 MAKE_HOOK(CTFHudMatchStatus_UpdatePlayerAvatar, S::CTFHudMatchStatus_UpdatePlayerAvatar(), void,
 	void* rcx, int playerIndex, KeyValues* kv)
 {
@@ -3917,7 +3462,6 @@ MAKE_HOOK(CTFHudMatchStatus_UpdatePlayerAvatar, S::CTFHudMatchStatus_UpdatePlaye
 		CALL_ORIGINAL(rcx, playerIndex, kv);
 }
 
-// Scoreboard row text color. Recolors by player (friend, cheater, ...).
 MAKE_HOOK(SectionedListPanel_SetItemFgColor, S::SectionedListPanel_SetItemFgColor(), void,
 	void* rcx, int itemID, Color_t color)
 {
@@ -3932,12 +3476,9 @@ MAKE_HOOK(SectionedListPanel_SetItemFgColor, S::SectionedListPanel_SetItemFgColo
 	CALL_ORIGINAL(rcx, itemID, color);
 }
 
-
 static int s_iTeamPanelPlayerIndex;
 static void* s_pTeamStatus;
 
-// Team of a team-status HUD panel. With RevealScoreboard every player is reported as being on our team, so
-// their panel is shown; also remembers which player the panel belongs to.
 MAKE_HOOK(CTFPlayerPanel_GetTeam, S::CTFPlayerPanel_GetTeam(), int,
 	void* rcx)
 {
@@ -3956,7 +3497,7 @@ MAKE_HOOK(CTFPlayerPanel_GetTeam, S::CTFPlayerPanel_GetTeam(), int,
 
 		if (Vars::Visuals::UI::RevealScoreboard.Value && !SDK::CleanScreenshot())
 			iReturn = iLocalTeam;
-		
+
 		if (auto pHealthBar = *reinterpret_cast<void**>(uintptr_t(rcx) + 720);
 			pHealthBar && U::Memory.CallVirtual<34, bool>(pHealthBar) != (iReturn == iLocalTeam))
 			*reinterpret_cast<int*>(uintptr_t(rcx) + 656) = -1;
@@ -3965,7 +3506,6 @@ MAKE_HOOK(CTFPlayerPanel_GetTeam, S::CTFPlayerPanel_GetTeam(), int,
 	return iReturn;
 }
 
-// Panel background color. Recolors team-status panels by player type.
 MAKE_HOOK(vgui_Panel_SetBgColor, S::vgui_Panel_SetBgColor(), void,
 	void* rcx, Color_t color)
 {
@@ -3980,7 +3520,6 @@ MAKE_HOOK(vgui_Panel_SetBgColor, S::vgui_Panel_SetBgColor(), void,
 	CALL_ORIGINAL(rcx, color);
 }
 
-// Team status HUD tick. Remembers the panel for the frame hook below.
 MAKE_HOOK(CTFTeamStatus_OnTick, S::CTFTeamStatus_OnTick(), void,
 	void* rcx)
 {
@@ -3991,7 +3530,6 @@ MAKE_HOOK(CTFTeamStatus_OnTick, S::CTFTeamStatus_OnTick(), void,
 	CALL_ORIGINAL(rcx);
 }
 
-// VGUI frame. Forces the team status panel to refresh when our scoreboard color settings change.
 MAKE_HOOK(CVGui_RunFrame, S::CVGui_RunFrame(), void,
 	void* rcx)
 {
@@ -4010,9 +3548,6 @@ MAKE_HOOK(CVGui_RunFrame, S::CVGui_RunFrame(), void,
 	CALL_ORIGINAL(rcx);
 }
 
-
-// Domination check while the scoreboard fills in a row. With RevealScoreboard we rewrite the return address
-// so the scoreboard always continues into its domination branch.
 MAKE_HOOK(CTFPlayerShared_IsPlayerDominated, S::CTFPlayerShared_IsPlayerDominated(), bool,
 	void* rcx, int index)
 {
@@ -4030,8 +3565,6 @@ MAKE_HOOK(CTFPlayerShared_IsPlayerDominated, S::CTFPlayerShared_IsPlayerDominate
 	return bReturn;
 }
 
-// KeyValues write. When the scoreboard sets the 'nemesis' key we redirect the return the same way as above,
-// so domination info is shown for everyone.
 MAKE_HOOK(KeyValues_SetInt, S::KeyValues_SetInt(), void,
 	void* rcx, const char* keyName, int value)
 {
@@ -4047,7 +3580,6 @@ MAKE_HOOK(KeyValues_SetInt, S::KeyValues_SetInt(), void,
 		*static_cast<uintptr_t*>(_AddressOfReturnAddress()) = dwJump;
 }
 
-// Scoreboard refresh check. Forces a refresh when our reveal/color settings change.
 MAKE_HOOK(CClientScoreBoardDialog_NeedsUpdate, S::CClientScoreBoardDialog_NeedsUpdate(), bool,
 	void* rcx)
 {
@@ -4063,12 +3595,10 @@ MAKE_HOOK(CClientScoreBoardDialog_NeedsUpdate, S::CClientScoreBoardDialog_NeedsU
 	return CALL_ORIGINAL(rcx);
 }
 
-
 static int s_iMenuPlayerIndex;
 static uint32_t s_uAccountID;
 static const char* s_sPlayerName;
 
-// Bot check. At the right-click menu call site we record the clicked player index.
 MAKE_HOOK(CPlayerResource_IsFakePlayer, S::CPlayerResource_IsFakePlayer(), bool,
 	void* rcx, int index)
 {
@@ -4083,7 +3613,6 @@ MAKE_HOOK(CPlayerResource_IsFakePlayer, S::CPlayerResource_IsFakePlayer(), bool,
 	return CALL_ORIGINAL(rcx, index);
 }
 
-// Builds scoreboard right-click menu. Adds our utility entries.
 MAKE_HOOK(VGuiMenuBuilder_AddMenuItem, S::VGuiMenuBuilder_AddMenuItem(), void*,
 	void* rcx, const char* pszButtonText, const char* pszCommand, const char* pszCategoryName)
 {
@@ -4127,7 +3656,6 @@ MAKE_HOOK(VGuiMenuBuilder_AddMenuItem, S::VGuiMenuBuilder_AddMenuItem(), void*,
 	return CALL_ORIGINAL(rcx, pszButtonText, pszCommand, pszCategoryName);
 }
 
-// Handles menu clicks. Runs our added commands.
 MAKE_HOOK(CTFClientScoreBoardDialog_OnCommand, S::CTFClientScoreBoardDialog_OnCommand(), void,
 	void* rcx, const char* command)
 {
@@ -4171,18 +3699,15 @@ MAKE_HOOK(CTFClientScoreBoardDialog_OnCommand, S::CTFClientScoreBoardDialog_OnCo
 	}
 }
 
-
-// Scoreboard level badge. Local/friend/party members are drawn as level 1; for everyone else the real level
-// (from H::Entities) is shown.
 MAKE_HOOK(CTFBadgePanel_SetupBadge, S::CTFBadgePanel_SetupBadge(), void,
-	void* rcx, const IMatchGroupDescription* pMatchDesc, /*const*/ LevelInfo_t& levelInfo, const CSteamID& steamID)
+	void* rcx, const IMatchGroupDescription* pMatchDesc,  LevelInfo_t& levelInfo, const CSteamID& steamID)
 {
 	DEBUG_RETURN(CTFBadgePanel_SetupBadge, rcx, pMatchDesc, levelInfo, steamID);
 
 	int nOldLevelNum = levelInfo.m_nLevelNum;
 
 	switch (F::PlayerUtils.GetNameType(steamID.GetAccountID()))
-	{	// probably only need to worry about local, friends, a/o party
+	{
 	case NameTypeEnum::Local:
 	case NameTypeEnum::Friend:
 	case NameTypeEnum::Party:
@@ -4198,8 +3723,6 @@ MAKE_HOOK(CTFBadgePanel_SetupBadge, S::CTFBadgePanel_SetupBadge(), void,
 	levelInfo.m_nLevelNum = nOldLevelNum;
 }
 
-
-// Colors chat lines. Colors player names by their tag.
 MAKE_HOOK(CBaseHudChatLine_InsertAndColorizeText, S::CBaseHudChatLine_InsertAndColorizeText(), void,
 	void* rcx, wchar_t* buf, int clientIndex)
 {
@@ -4287,8 +3810,6 @@ MAKE_HOOK(CBaseHudChatLine_InsertAndColorizeText, S::CBaseHudChatLine_InsertAndC
 	CALL_ORIGINAL(rcx, const_cast<wchar_t*>(SDK::ConvertUtf8ToWide(sMessage).c_str()), clientIndex);
 }
 
-
-// Player name lookup. Returns custom aliases/tags from PlayerUtils.
 MAKE_HOOK(CPlayerResource_GetPlayerName, S::CPlayerResource_GetPlayerName(), const char*,
 	void* rcx, int iIndex)
 {
@@ -4297,8 +3818,6 @@ MAKE_HOOK(CPlayerResource_GetPlayerName, S::CPlayerResource_GetPlayerName(), con
 	return F::PlayerUtils.GetPlayerName(iIndex, CALL_ORIGINAL(rcx, iIndex));
 }
 
-
-// Steam name lookup. Hidden in streamer mode.
 MAKE_HOOK(ISteamFriends_GetFriendPersonaName, U::Memory.GetVirtual(I::SteamFriends, 7), const char*,
 	void* rcx, CSteamID steamIDFriend)
 {
@@ -4320,8 +3839,6 @@ MAKE_HOOK(ISteamFriends_GetFriendPersonaName, U::Memory.GetVirtual(I::SteamFrien
 	return CALL_ORIGINAL(rcx, steamIDFriend);
 }
 
-
-// Friend check. True for MvM inspect so you can inspect anyone.
 MAKE_HOOK(ClientModeTFNormal_BIsFriendOrPartyMember, S::ClientModeTFNormal_BIsFriendOrPartyMember(), bool,
 	void* rcx, CBaseEntity* pEntity)
 {
@@ -4336,18 +3853,11 @@ MAKE_HOOK(ClientModeTFNormal_BIsFriendOrPartyMember, S::ClientModeTFNormal_BIsFr
 	return CALL_ORIGINAL(rcx, pEntity);
 }
 
-
-// ====================================================================================================
-// 9. MATCHMAKING, INVENTORY & MISC
-// Queue handling, item/loadout unlocks and small engine toggles.
-// ====================================================================================================
-
 #define JOIN_TIME (10.0)
 #define FULL_TIME (180.0 - JOIN_TIME)
 
 static std::unordered_map<void*, double> s_mLastAutoJoinTime = {};
 
-// Match-found popup timer. Extends the accept window when ExtendQueue is on.
 MAKE_HOOK(CMatchInviteNotification_OnTick, S::CMatchInviteNotification_OnTick(), void,
 	void* rcx)
 {
@@ -4373,9 +3883,6 @@ MAKE_HOOK(CMatchInviteNotification_OnTick, S::CMatchInviteNotification_OnTick(),
 
 #undef JOIN_TIME
 #undef FULL_TIME
-
-
-// we could maybe use tf_datacenter_ping_interval?
 
 static void PopIdName(SteamNetworkingPOPID popID, char* out)
 {
@@ -4426,7 +3933,6 @@ static inline int GetDatacenter(uint32_t uHash)
 	return 0;
 }
 
-// Ping per datacenter. Fakes bad ping for regions you don't want (ForceRegions).
 MAKE_HOOK(ISteamNetworkingUtils_GetPingToDataCenter, U::Memory.GetVirtual(I::SteamNetworkingUtils, 8), int,
 	void* rcx, SteamNetworkingPOPID popID, SteamNetworkingPOPID* pViaRelayPoP)
 {
@@ -4444,7 +3950,6 @@ MAKE_HOOK(ISteamNetworkingUtils_GetPingToDataCenter, U::Memory.GetVirtual(I::Ste
 	return iReturn;
 }
 
-// Queue request. Refreshes data center pings first so region forcing applies.
 MAKE_HOOK(CTFPartyClient_RequestQueueForMatch, S::CTFPartyClient_RequestQueueForMatch(), void,
 	void* rcx, int eMatchGroup)
 {
@@ -4456,8 +3961,6 @@ MAKE_HOOK(CTFPartyClient_RequestQueueForMatch, S::CTFPartyClient_RequestQueueFor
 	CALL_ORIGINAL(rcx, eMatchGroup);
 }
 
-
-// Lobby assignment. Clears the non-premium flag for the F2P chat bypass.
 MAKE_HOOK(CTFGCClientSystem_UpdateAssignedLobby, S::CTFGCClientSystem_UpdateAssignedLobby(), bool,
 	void* rcx)
 {
@@ -4471,8 +3974,6 @@ MAKE_HOOK(CTFGCClientSystem_UpdateAssignedLobby, S::CTFGCClientSystem_UpdateAssi
 	return bReturn;
 }
 
-
-// Backpack capacity. Returns 4000 with BackpackExpander.
 MAKE_HOOK(CTFPlayerInventory_GetMaxItemCount, S::CTFPlayerInventory_GetMaxItemCount(), int,
 	void* rcx)
 {
@@ -4484,8 +3985,6 @@ MAKE_HOOK(CTFPlayerInventory_GetMaxItemCount, S::CTFPlayerInventory_GetMaxItemCo
 	return CALL_ORIGINAL(rcx);
 }
 
-
-// Loadout validation. Skipped when EquipRegionUnlock is on.
 MAKE_HOOK(CTFPlayerInventory_VerifyChangedLoadoutsAreValid, S::CTFPlayerInventory_VerifyChangedLoadoutsAreValid(), void,
 	void* rcx)
 {
@@ -4495,7 +3994,6 @@ MAKE_HOOK(CTFPlayerInventory_VerifyChangedLoadoutsAreValid, S::CTFPlayerInventor
 		CALL_ORIGINAL(rcx);
 }
 
-// Equip-region conflicts between cosmetics. Zero means no conflicts.
 MAKE_HOOK(GenerateEquipRegionConflictMask, S::GenerateEquipRegionConflictMask(), uint32_t,
 	int iClass, int iUpToSlot, int iIgnoreSlot)
 {
@@ -4507,7 +4005,6 @@ MAKE_HOOK(GenerateEquipRegionConflictMask, S::GenerateEquipRegionConflictMask(),
 	return CALL_ORIGINAL(iClass, iUpToSlot, iIgnoreSlot);
 }
 
-// Loadout item lookup. Returns none at the cosmetic UI call site so conflicts never block equips.
 MAKE_HOOK(CTFInventoryManager_GetItemInLoadoutForClass, S::CTFInventoryManager_GetItemInLoadoutForClass(), void*,
 	void* rcx, int iClass, int iSlot, CSteamID* pID)
 {
@@ -4522,8 +4019,6 @@ MAKE_HOOK(CTFInventoryManager_GetItemInLoadoutForClass, S::CTFInventoryManager_G
 	return CALL_ORIGINAL(rcx, iClass, iSlot, pID);
 }
 
-
-// New-items popup. Auto-accepts drops when AcceptItemDrops is on.
 MAKE_HOOK(CInventoryManager_ShowItemsPickedUp, S::CInventoryManager_ShowItemsPickedUp(), bool,
 	void* rcx, bool bForce, bool bReturnToGame, bool bNoPanel)
 {
@@ -4538,8 +4033,6 @@ MAKE_HOOK(CInventoryManager_ShowItemsPickedUp, S::CInventoryManager_ShowItemsPic
 	return CALL_ORIGINAL(rcx, bForce, bReturnToGame, bNoPanel);
 }
 
-
-// Adds a notification. Auto-accepts item-drop notifications.
 MAKE_HOOK(NotificationQueue_Add, S::NotificationQueue_Add(), int,
 	CEconNotification* pNotification)
 {
@@ -4557,8 +4050,6 @@ MAKE_HOOK(NotificationQueue_Add, S::NotificationQueue_Add(), int,
 	return CALL_ORIGINAL(pNotification);
 }
 
-
-// Returns whether achievements are enabled. Disabled during demos.
 MAKE_HOOK(CAchievementMgr_CheckAchievementsEnabled, S::CAchievementMgr_CheckAchievementsEnabled(), bool,
 	void* rcx)
 {

@@ -153,7 +153,6 @@ public:
 #define NOBIND (1 << 29)
 #define DEBUGVAR (1 << 28)
 
-// flags to be automatically used in widgets. keep these as the same values as the flags in components, do not include visual flags
 #define SLIDER_CLAMP (1 << 2)
 #define SLIDER_MIN (1 << 3)
 #define SLIDER_MAX (1 << 4)
@@ -428,7 +427,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AutoVaccinatorFlamethrowerDamageOnly, "Auto vaccinator flamethrower damage only", false, NOSAVE | DEBUGVAR);
 		NAMESPACE_END(Healing)
 	NAMESPACE_END(Aimbot)
-	
+
 	NAMESPACE_BEGIN(CritHack, Crit Hack)
 		CVar(ForceCrits, "Force crits", false);
 		CVar(AvoidRandomCrits, "Avoid random crits", false);
@@ -615,7 +614,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(NoPropFade, "No prop fade", false, VISUAL);
 		NAMESPACE_END(World)
 
-		NAMESPACE_BEGIN(Beams) // as of now, these will stay out of the menu
+		NAMESPACE_BEGIN(Beams)
 			CVar(Model, "Model", std::string("sprites/physbeam.vmt"), VISUAL);
 			CVar(Life, "Life", 2.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 10.f);
 			CVar(Width, "Width", 2.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 10.f);
@@ -718,6 +717,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(Bunnyhop, "Bunnyhop", false);
 			CVar(EdgeJump, "Edge jump", false);
 			CVar(AutoJumpbug, "Auto jumpbug", false);
+			CVar(JumpbugIndicator, "Jumpbug indicator", false);
 			CVar(BreakJump, "Break jump", false);
 			CVar(AutoRocketJump, "Auto rocket jump", false);
 			CVar(AutoCTap, "Auto ctap", false);
@@ -772,43 +772,37 @@ NAMESPACE_BEGIN(Vars)
 		NAMESPACE_END(Game)
 
 		NAMESPACE_BEGIN(Queueing)
-			CVarEnum(ForceRegions, "Force regions", 0b0, DROPDOWN_MULTI, nullptr, // i'm not sure all of these are actually used for tf2 servers
+			CVarEnum(ForceRegions, "Force regions", 0b0, DROPDOWN_MULTI, nullptr,
 				VA_LIST("Atlanta", "Chicago", "Dallas", "Los Angeles", "Seattle", "Virginia", "##Divider", "Amsterdam", "Falkenstein", "Frankfurt", "Helsinki", "London", "Madrid", "Paris", "Stockholm", "Vienna", "Warsaw", "##Divider", "Buenos Aires", "Lima", "Santiago", "Sao Paulo", "##Divider", "Chennai", "Dubai", "Hong Kong", "Mumbai", "Seoul", "Singapore", "Tokyo", "##Divider", "Sydney", "##Divider", "Johannesburg"),
-				// North America
-				ATL = 1 << 0, // Atlanta
-				ORD = 1 << 1, // Chicago
-				DFW = 1 << 2, // Dallas
-				LAX = 1 << 3, // Los Angeles
-				SEA = 1 << 4, // Seattle (+DC_EAT?)
-				IAD = 1 << 5, // Virginia
-				// Europe
-				AMS = 1 << 6, // Amsterdam
-				FSN = 1 << 7, // Falkenstein
-				FRA = 1 << 8, // Frankfurt
-				HEL = 1 << 9, // Helsinki
-				LHR = 1 << 10, // London
-				MAD = 1 << 11, // Madrid
-				PAR = 1 << 12, // Paris
-				STO = 1 << 13, // Stockholm
-				VIE = 1 << 14, // Vienna
-				WAW = 1 << 15, // Warsaw
-				// South America
-				EZE = 1 << 16, // Buenos Aires
-				LIM = 1 << 17, // Lima
-				SCL = 1 << 18, // Santiago
-				GRU = 1 << 19, // Sao Paulo
-				// Asia
-				MAA = 1 << 20, // Chennai
-				DXB = 1 << 21, // Dubai
-				HKG = 1 << 22, // Hong Kong
-				BOM = 1 << 23, // Mumbai
-				SEO = 1 << 24, // Seoul
-				SGP = 1 << 25, // Singapore
-				TYO = 1 << 26, // Tokyo
-				// Australia
-				SYD = 1 << 27, // Sydney
-				// Africa
-				JNB = 1 << 28, // Johannesburg
+				ATL = 1 << 0,
+				ORD = 1 << 1,
+				DFW = 1 << 2,
+				LAX = 1 << 3,
+				SEA = 1 << 4,
+				IAD = 1 << 5,
+				AMS = 1 << 6,
+				FSN = 1 << 7,
+				FRA = 1 << 8,
+				HEL = 1 << 9,
+				LHR = 1 << 10,
+				MAD = 1 << 11,
+				PAR = 1 << 12,
+				STO = 1 << 13,
+				VIE = 1 << 14,
+				WAW = 1 << 15,
+				EZE = 1 << 16,
+				LIM = 1 << 17,
+				SCL = 1 << 18,
+				GRU = 1 << 19,
+				MAA = 1 << 20,
+				DXB = 1 << 21,
+				HKG = 1 << 22,
+				BOM = 1 << 23,
+				SEO = 1 << 24,
+				SGP = 1 << 25,
+				TYO = 1 << 26,
+				SYD = 1 << 27,
+				JNB = 1 << 28,
 			);
 			CVar(ExtendQueue, "Extend queue", false);
 			CVar(AutoCasualQueue, "Auto casual queue", false);
@@ -888,8 +882,8 @@ NAMESPACE_BEGIN(Vars)
 			InvalidPitch = 1 << 0, PacketChoking = 1 << 1, AimFlicking = 1 << 2, DuckSpeed = 1 << 3);
 		CVar(DetectionsRequired, "Detections required", 10, SLIDER_MIN, 0, 50);
 		CVar(MinChoking, "Min choking", 20, SLIDER_MIN, 4, 22);
-		CVar(MinFlick, "Min flick angle", 20.f, SLIDER_PRECISION, 10.f, 30.f); // min flick size to suspect
-		CVar(MaxNoise, "Max flick noise", 1.f, SLIDER_PRECISION, 1.f, 10.f); // max difference between angles before and after flick
+		CVar(MinFlick, "Min flick angle", 20.f, SLIDER_PRECISION, 10.f, 30.f);
+		CVar(MaxNoise, "Max flick noise", 1.f, SLIDER_PRECISION, 1.f, 10.f);
 	NAMESPACE_END(CheatDetection)
 
 	NAMESPACE_BEGIN(Debug)

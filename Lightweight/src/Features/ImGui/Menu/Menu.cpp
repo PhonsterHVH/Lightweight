@@ -61,7 +61,6 @@ void CMenu::DrawMenu()
 		if (!F::Binds.GetBind(CurrentBind, &tBind))
 			CurrentBind = DEFAULT_BIND;
 
-		// Preserve Lightweight's original colors and component styling. This pass only adjusts placement.
 		pDrawList->AddRectFilled(vDrawPos, vDrawPos + vWindowSize, F::Render.Background0, H::Draw.Scale(4));
 		pDrawList->AddRectFilled(
 			vDrawPos + ImVec2(H::Draw.Scale(1), flNavY + flNavHeight + H::Draw.Scale(4)),
@@ -84,7 +83,6 @@ void CMenu::DrawMenu()
 			F::Render.Background2
 		);
 
-		// The blank title strip is a dedicated drag region, with the title moved out of the footer.
 		const bool bEditingBind = CurrentBind != DEFAULT_BIND;
 		SetCursorPos({ 0.f, 0.f });
 		InvisibleButton("##MenuTitleDrag", { vWindowSize.x - (bEditingBind ? H::Draw.Scale(42) : 0.f), flTitleHeight });
@@ -108,7 +106,6 @@ void CMenu::DrawMenu()
 			FTooltip("Stop editing bind");
 		}
 
-		// Prominent, weighted main navigation; the indicator is inset so it does not span the whole tab.
 		PushFont(F::Render.FontBold);
 		FTabs(
 			{ "AIMBOT", "HVH", "VISUALS", "MISC", "PLAYERLIST", "LOGS" },
@@ -120,7 +117,6 @@ void CMenu::DrawMenu()
 			{}, {}, {}, {}, H::Draw.Scale(50), H::Draw.Scale(1)
 		);
 
-		// Skins is intentionally a non-interactive tab placeholder.
 		{
 			const ImVec2 vSkinsPos = { flMargin + flTabWidth * 6.f, flNavY };
 			ImVec2 vSkinsSize = { flTabWidth, flNavHeight };
@@ -138,7 +134,6 @@ void CMenu::DrawMenu()
 		}
 		PopFont();
 
-		// Sub-navigation maps to the existing pages; no feature controls are recreated.
 		const std::vector<const char*>* pSubTabs = nullptr;
 		int* pSubTab = nullptr;
 		switch (iTab)
@@ -180,7 +175,6 @@ void CMenu::DrawMenu()
 			&& IsMouseWithin(vDrawPos.x, vDrawPos.y + flHeaderHeight, vWindowSize.x, vWindowSize.y - flHeaderHeight - flFooterHeight))
 			sSearch.clear();
 
-		// The ESP group editor is a sidebar only on Visuals -> Entities.
 		const bool bShowGroupSidebar = !bSearch && iTab == 2 && iVisualsTab == 0;
 		const float flSidebarWidth = bShowGroupSidebar ? H::Draw.Scale(235) : 0.f;
 		const float flPageY = flHeaderHeight;
@@ -242,7 +236,6 @@ void CMenu::DrawMenu()
 		EndChild();
 		PopStyleVar(2);
 
-		// Quick access: existing config paths, save functions and utility actions.
 		const float flFooterY = vWindowSize.y - flFooterHeight;
 		const float flButtonY = flFooterY + (flFooterHeight - H::Draw.Scale(28)) * 0.5f;
 		SetCursorPos({ H::Draw.Scale(10), flFooterY + (flFooterHeight - H::Draw.Scale(24)) * 0.5f });
@@ -285,7 +278,6 @@ void CMenu::DrawMenu()
 		SetCursorPos({ H::Draw.Scale(326), flButtonY });
 		if (FButton("Uninject", FButtonEnum::NoUpper, { 92, 28 }))
 			U::Core.m_bUnload = true;
-
 
 		SetCursorPos({ vWindowSize.x - H::Draw.Scale(198), flButtonY });
 		FInputText("Search...", sSearch, H::Draw.Scale(188), ImGuiInputTextFlags_None);
@@ -598,12 +590,10 @@ void CMenu::MenuAimbot(int iTab)
 
 	switch (iTab)
 	{
-	// General
 	case 0:
 	{
 		if (BeginTable("AimbotTable", 2))
 		{
-			/* Column 1 */
 			TableNextColumn();
 			{
 				if (Section("General"))
@@ -655,7 +645,6 @@ void CMenu::MenuAimbot(int iTab)
 					FSlider(Vars::Backtrack::Latency);
 					FSlider(Vars::Backtrack::Interp);
 					FSlider(Vars::Backtrack::Window);
-					//FToggle(Vars::Backtrack::PreferOnShot);
 				} EndSection();
 				if (Section("Crit Hack", 8))
 				{
@@ -705,7 +694,6 @@ void CMenu::MenuAimbot(int iTab)
 					} EndSection();
 				}
 			}
-			/* Column 2 */
 			TableNextColumn();
 			{
 				if (Section("Hitscan"))
@@ -887,12 +875,10 @@ void CMenu::MenuAimbot(int iTab)
 		}
 		break;
 	}
-	// Draw
 	case 1:
 	{
 		if (BeginTable("DrawTable", 2))
 		{
-			/* Column 1 */
 			TableNextColumn();
 			{
 				if (Section("Line", 8))
@@ -925,7 +911,6 @@ void CMenu::MenuAimbot(int iTab)
 					FSlider(Vars::Visuals::Hitbox::DrawDuration);
 				} EndSection();
 			}
-			/* Column 2 */
 			TableNextColumn();
 			{
 				if (Section("Prediction"))
@@ -1081,12 +1066,10 @@ void CMenu::MenuHVH(int iTab)
 
 	switch (iTab)
 	{
-	// HvH
 	case 0:
 	{
 		if (BeginTable("HvHTable", 2))
 		{
-			/* Column 1 */
 			TableNextColumn();
 			{
 				if (Section("Antiaim", 8))
@@ -1162,7 +1145,6 @@ void CMenu::MenuHVH(int iTab)
 					PopTransparent();
 				} EndSection();
 			}
-			/* Column 2 */
 			TableNextColumn();
 			{
 				if (Section("Doubletap", 8))
@@ -1232,10 +1214,8 @@ void CMenu::MenuVisuals(int iTab)
 
 	switch (iTab)
 	{
-	// ESP
 	case 0:
 	{
-		// The group list is rendered in the left sidebar by DrawESPGroupSidebar().
 
 		if (!F::Groups.m_vGroups.empty()
 			&& BeginTable("VisualsESPTable", 2))
@@ -1243,7 +1223,6 @@ void CMenu::MenuVisuals(int iTab)
 			m_iCurrentGroup = std::min(m_iCurrentGroup, F::Groups.m_vGroups.size() - 1);
 			auto& tGroup = F::Groups.m_vGroups[m_iCurrentGroup];
 
-			/* Column 1 */
 			TableNextColumn();
 			{
 				if (Section("Color", 8))
@@ -1276,7 +1255,6 @@ void CMenu::MenuVisuals(int iTab)
 					PopTransparent();
 				} EndSection();
 			}
-			/* Column 2 */
 			TableNextColumn();
 			{
 				if (Section("ESP"))
@@ -1413,12 +1391,10 @@ void CMenu::MenuVisuals(int iTab)
 		}
 		break;
 	}
-	// Misc
 	case 1:
 	{
 		if (BeginTable("VisualsMiscTable", 2))
 		{
-			/* Column 1 */
 			TableNextColumn();
 			{
 				if (Section("UI"))
@@ -1436,13 +1412,6 @@ void CMenu::MenuVisuals(int iTab)
 						FSlider(Vars::Visuals::UI::ZoomFieldOfView);
 					}
 					PopTransparent();
-					/*
-					PushTransparent(!Vars::Visuals::UI::AspectRatio.Value);
-					{
-						FSlider(Vars::Visuals::UI::AspectRatio);
-					}
-					PopTransparent();
-					*/
 					FToggle(Vars::Visuals::UI::RevealScoreboard, FToggleEnum::Left);
 					FToggle(Vars::Visuals::UI::ScoreboardUtility, FToggleEnum::Right);
 					FToggle(Vars::Visuals::UI::ScoreboardColors, FToggleEnum::Left);
@@ -1472,8 +1441,6 @@ void CMenu::MenuVisuals(int iTab)
 				}
 				if (Section("Effects"))
 				{
-					// https://developer.valvesoftware.com/wiki/Team_Fortress_2/Particles
-					// https://forums.alliedmods.net/showthread.php?t=127111
 					FSDropdown(Vars::Visuals::Effects::BulletTracer, FDropdownEnum::Left);
 					FSDropdown(Vars::Visuals::Effects::CritTracer, FDropdownEnum::Right);
 					FSDropdown(Vars::Visuals::Effects::MedigunBeam, FDropdownEnum::Left);
@@ -1486,7 +1453,6 @@ void CMenu::MenuVisuals(int iTab)
 					FToggle(Vars::Visuals::Effects::DrawDamageNumbersThroughWalls);
 				} EndSection();
 			}
-			/* Column 2 */
 			TableNextColumn();
 			{
 				if (Section("Removals", 8))
@@ -1532,12 +1498,10 @@ void CMenu::MenuVisuals(int iTab)
 		}
 		break;
 	}
-	// Menu
 	case 2:
 	{
 		if (BeginTable("MenuTable", 2))
 		{
-			/* Column 1 */
 			TableNextColumn();
 			{
 				if (Section("Settings", 8))
@@ -1553,7 +1517,6 @@ void CMenu::MenuVisuals(int iTab)
 					FKeybind(Vars::Menu::SecondaryKey, FButtonEnum::Right | FButtonEnum::SameLine, { Vars::Menu::PrimaryKey[DEFAULT_BIND], VK_LBUTTON, VK_RBUTTON });
 				} EndSection();
 			}
-			/* Column 2 */
 			TableNextColumn();
 			{
 				if (Section("Indicators"))
@@ -1590,7 +1553,6 @@ void CMenu::MenuVisuals(int iTab)
 		}
 		break;
 	}
-	// World
 	case 3:
 	{
 		if (BeginTable("VisualsWorldTable", 1))
@@ -1643,12 +1605,10 @@ void CMenu::MenuMisc(int iTab)
 
 	switch (iTab)
 	{
-	// Main
 	case 0:
 	{
 		if (BeginTable("MiscTable", 2))
 		{
-			/* Column 1 */
 			TableNextColumn();
 			{
 				if (Section("Movement"))
@@ -1662,7 +1622,7 @@ void CMenu::MenuMisc(int iTab)
 					PopTransparent();
 					FToggle(Vars::Misc::Movement::Bunnyhop, FToggleEnum::Left);
 					FToggle(Vars::Misc::Movement::EdgeJump, FToggleEnum::Right);
-					FToggle(Vars::Misc::Movement::AutoJumpbug, FToggleEnum::Left); // this is unreliable without setups, do not depend on it!
+					FToggle(Vars::Misc::Movement::AutoJumpbug, FToggleEnum::Left);
 					FToggle(Vars::Misc::Movement::BreakJump, FToggleEnum::Right);
 					FToggle(Vars::Misc::Movement::AutoRocketJump, FToggleEnum::Left);
 					FToggle(Vars::Misc::Movement::AutoCTap, FToggleEnum::Right);
@@ -1674,6 +1634,7 @@ void CMenu::MenuMisc(int iTab)
 					FToggle(Vars::Misc::Movement::ShieldTurnRate, FToggleEnum::Right);
 					FToggle(Vars::Misc::Movement::NoPush, FToggleEnum::Left);
 					FToggle(Vars::Misc::Movement::MovementLock, FToggleEnum::Right);
+					FToggle(Vars::Misc::Movement::JumpbugIndicator, FToggleEnum::Left);
 				} EndSection();
 				if (Vars::Debug::Options.Value)
 				{
@@ -1695,7 +1656,7 @@ void CMenu::MenuMisc(int iTab)
 				}
 				if (Section("Automation"))
 				{
-					FDropdown(Vars::Misc::Automation::AntiBackstab); // pitch/fake _might_ slip up some auto backstabs
+					FDropdown(Vars::Misc::Automation::AntiBackstab);
 					FToggle(Vars::Misc::Automation::TauntControl, FToggleEnum::Left);
 					FToggle(Vars::Misc::Automation::KartControl, FToggleEnum::Right);
 					FToggle(Vars::Misc::Automation::AntiAutobalance, FToggleEnum::Left);
@@ -1711,7 +1672,6 @@ void CMenu::MenuMisc(int iTab)
 					FToggle(Vars::Misc::MannVsMachine::AllowInspect);
 				} EndSection();
 			}
-			/* Column 2 */
 			TableNextColumn();
 			{
 				if (Section("Exploits", 8))
@@ -1775,7 +1735,6 @@ void CMenu::MenuLogs(int iTab)
 
 	switch (iTab)
 	{
-	// PlayerList
 	case 0:
 	{
 		if (Section("Players"))
@@ -1809,14 +1768,12 @@ void CMenu::MenuLogs(int iTab)
 				{
 					ImVec2 vOriginalPos = { !x ? GetStyle().WindowPadding.x : GetWindowWidth() / 2 + GetStyle().WindowPadding.x / 2, H::Draw.Scale(35 + 36 * y) };
 
-					// background
 					float flWidth = GetWindowWidth() / 2 - GetStyle().WindowPadding.x * 1.5f;
 					float flHeight = H::Draw.Scale(28);
 					ImColor tColor = ColorByteToFloat(fGetTeamColor(tPlayer.m_iTeam, tPlayer.m_bAlive));
 					ImVec2 vDrawPos = GetDrawPos() + vOriginalPos;
 					GetWindowDrawList()->AddRectFilled(vDrawPos, vDrawPos + ImVec2(flWidth, flHeight), tColor, H::Draw.Scale(4));
 
-					// tag bar
 					bool bPopup = false;
 					bool bIcon = tPlayer.m_bLocal || F::Spectate.GetTarget(true) == tPlayer.m_iUserID || tPlayer.m_bFriend || tPlayer.m_bParty;
 					float flBarWidth = 0.f;
@@ -1891,7 +1848,6 @@ void CMenu::MenuLogs(int iTab)
 						}
 					}
 
-					// text + icons
 					int lOffset = H::Draw.Scale(10);
 					if (bIcon)
 					{
@@ -1911,12 +1867,10 @@ void CMenu::MenuLogs(int iTab)
 					FText(sName.c_str());
 					lOffset += FCalcTextSize(sName.c_str()).x + H::Draw.Scale(8);
 
-					// buttons
 					SetCursorPos(vOriginalPos);
 					Button(std::format("##{}", tPlayer.m_iUserID).c_str(), { flWidth, flHeight });
 					bPopup |= IsItemHovered() && IsMouseReleased(ImGuiMouseButton_Right);
 
-					// popups
 					if (bPopup)
 						OpenPopup(std::format("RightClicked{}", tPlayer.m_iUserID).c_str());
 
@@ -2120,7 +2074,6 @@ void CMenu::MenuLogs(int iTab)
 					}
 				};
 
-				// display players
 				std::vector<ListPlayer> vBlu, vRed, vOther;
 				for (auto& tPlayer : vPlayers)
 				{
@@ -2186,7 +2139,7 @@ void CMenu::MenuLogs(int iTab)
 
 			if (BeginWidgetTable(1, vTable))
 			{
-				PushTransparent(tTag.m_bLabel); // transparent if we want a label, user can still use to sort
+				PushTransparent(tTag.m_bLabel);
 				{
 					SetCursorPosY(GetCursorPos().y + H::Draw.Scale(12));
 					FSlider("Priority", &tTag.m_iPriority, -10, 10);
@@ -2196,7 +2149,6 @@ void CMenu::MenuLogs(int iTab)
 
 			if (BeginWidgetTable(2, vTable))
 			{
-				// create/modify button
 				bool bCreate = false, bClear = false;
 
 				SetCursorPos({ GetWindowWidth() - H::Draw.Scale(95), 0 });
@@ -2206,7 +2158,6 @@ void CMenu::MenuLogs(int iTab)
 				}
 				PopDisabled();
 
-				// clear button
 				SetCursorPos({ GetWindowWidth() - H::Draw.Scale(47), 0 });
 				bClear = FButton(ICON_MD_CLEAR, FButtonEnum::None, { 40, 40 }, 0, F::Render.IconFont);
 
@@ -2236,7 +2187,6 @@ void CMenu::MenuLogs(int iTab)
 
 				ImVec2 vOriginalPos = { !_tTag.m_bLabel ? GetStyle().WindowPadding.x : GetWindowWidth() * 2 / 3 + GetStyle().WindowPadding.x / 2, H::Draw.Scale(96 + 36 * y) };
 
-				// background
 				float flWidth = GetWindowWidth() * (_tTag.m_bLabel ? 1.f / 3 : 2.f / 3) - GetStyle().WindowPadding.x * 1.5f;
 				float flHeight = H::Draw.Scale(28);
 				ImColor tColor = ColorByteToFloat(_tTag.m_tColor.Lerp(Vars::Menu::Theme::Background.Value, 0.5f, LerpEnum::NoAlpha));
@@ -2253,7 +2203,6 @@ void CMenu::MenuLogs(int iTab)
 					GetWindowDrawList()->AddRect(vDrawPos + ImVec2(flInset, flInset), vDrawPos + ImVec2(flWidth - flInset, flHeight - flInset), tColor2, H::Draw.Scale(4), ImDrawFlags_None, H::Draw.Scale());
 				}
 
-				// text
 				SetCursorPos(vOriginalPos + ImVec2(H::Draw.Scale(9), H::Draw.Scale(7)));
 				FText(TruncateText(_tTag.m_sName, _tTag.m_bLabel ? flWidth - H::Draw.Scale(38) : flWidth / 2 - H::Draw.Scale(20)).c_str());
 
@@ -2263,7 +2212,6 @@ void CMenu::MenuLogs(int iTab)
 					FText(std::format("{}", _tTag.m_iPriority).c_str());
 				}
 
-				// buttons / icons
 				bool bDelete = false;
 				if (!_tTag.m_bLocked)
 				{
@@ -2275,7 +2223,6 @@ void CMenu::MenuLogs(int iTab)
 					SetCursorPos(vOriginalPos + ImVec2(flWidth - H::Draw.Scale(22), H::Draw.Scale(6)));
 					switch (F::PlayerUtils.IndexToTag(_iID))
 					{
-						//case DEFAULT_TAG: // no image
 					case IGNORED_TAG: IconImage(ICON_MD_DO_NOT_DISTURB); break;
 					case CHEATER_TAG: IconImage(ICON_MD_FLAG); break;
 					case FRIEND_TAG: IconImage(ICON_MD_GROUP); break;
@@ -2399,13 +2346,11 @@ void CMenu::MenuLogs(int iTab)
 
 			std::sort(vPriorities.begin(), vPriorities.end(), [&](const auto& a, const auto& b) -> bool
 			{
-				// override for default tag
 				if (std::distance(F::PlayerUtils.m_vTags.begin(), a.first) == DEFAULT_TAG)
 					return true;
 				if (std::distance(F::PlayerUtils.m_vTags.begin(), b.first) == DEFAULT_TAG)
 					return false;
 
-				// sort by priority if unequal
 				if (a.second.m_iPriority != b.second.m_iPriority)
 					return a.second.m_iPriority > b.second.m_iPriority;
 
@@ -2413,14 +2358,12 @@ void CMenu::MenuLogs(int iTab)
 			});
 			std::sort(vLabels.begin(), vLabels.end(), [&](const auto& a, const auto& b) -> bool
 			{
-				// sort by priority if unequal
 				if (a.second.m_iPriority != b.second.m_iPriority)
 					return a.second.m_iPriority > b.second.m_iPriority;
 
 				return a.second.m_sName < b.second.m_sName;
 			});
 
-			// display tags
 			int iPriorities = 0, iLabels = 0;
 			for (auto& [it, _tTag] : vPriorities)
 			{
@@ -2446,7 +2389,6 @@ void CMenu::MenuLogs(int iTab)
 
 				if (FButton("Export", FButtonEnum::Fit | FButtonEnum::SameLine))
 				{
-					// this should be up2date anyways
 					std::ifstream fStream(F::Configs.m_sCorePath + "Players.json", std::ios_base::app);
 					if (fStream.is_open())
 					{
@@ -2475,7 +2417,6 @@ void CMenu::MenuLogs(int iTab)
 					{
 						try
 						{
-							// will not directly support older tag systems
 							boost::property_tree::ptree tRead;
 							std::stringstream ssStream;
 							ssStream << SDK::GetClipboard();
@@ -2666,12 +2607,10 @@ void CMenu::MenuLogs(int iTab)
 		}
 		break;
 	}
-	// Settings
 	case 1:
 	{
 		if (BeginTable("ConfigSettingsTable", 2))
 		{
-			/* Column 1 */
 			TableNextColumn();
 			{
 				if (Section("Logging"))
@@ -2702,7 +2641,6 @@ void CMenu::MenuLogs(int iTab)
 					PopTransparent();
 				} EndSection();
 			}
-			/* Column 2 */
 			TableNextColumn();
 			{
 				if (Section("Log options"))
@@ -2753,7 +2691,6 @@ void CMenu::MenuLogs(int iTab)
 		}
 		break;
 	}
-	// Output
 	case 2:
 	{
 		if (Section("##Output", false, GetWindowHeight() - GetStyle().WindowPadding.y * 2))
@@ -2836,22 +2773,10 @@ void CMenu::MenuSettings(int iTab)
 
 	switch (iTab)
 	{
-	// Settings
 	case 0:
 	{
 		if (BeginTable("ConfigSettingsTable", 2))
 		{
-			/*
-			if (Section("Config"))
-			{
-				static int iCurrentType = 0;
-				PushFont(F::Render.FontBold);
-				FTabs({ "GENERAL", "VISUAL", }, &iCurrentType, { H::Draw.Scale(20), H::Draw.Scale(28) }, { GetWindowWidth(), 0 }, FTabsEnum::AlignReverse | FTabsEnum::Fit);
-				SetCursorPosY(GetCursorPosY() - H::Draw.Scale());
-				PopFont();
-
-				switch (iCurrentType)
-			*/
 
 			auto fDrawConfigs = [](std::string& sStaticName, bool bVisual = false)
 			{
@@ -2902,7 +2827,6 @@ void CMenu::MenuSettings(int iTab)
 						F::Configs.SaveConfig("default");
 					std::sort(vConfigs.begin(), vConfigs.end(), [&](const auto& a, const auto& b) -> bool
 					{
-						// override for default config
 						if (FNV1A::Hash32(a.second.c_str()) == FNV1A::Hash32Const("default"))
 							return true;
 						if (FNV1A::Hash32(b.second.c_str()) == FNV1A::Hash32Const("default"))
@@ -3003,7 +2927,6 @@ void CMenu::MenuSettings(int iTab)
 				DebugDummy({ 0, H::Draw.Scale(7) });
 			};
 
-			/* Column 1 */
 			TableNextColumn();
 			if (Section("Config"))
 			{
@@ -3014,11 +2937,8 @@ void CMenu::MenuSettings(int iTab)
 			PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
 			SetCursorPosX(GetCursorPosX() + GetStyle().WindowPadding.x);
 			FText("Built @ " __DATE__ ", " __TIME__ ", " __CONFIGURATION__);
-			//SetCursorPosX(GetCursorPosX() + GetStyle().WindowPadding.x);
-			//FText(std::format("Time @ {}, {}", SDK::GetDate(), SDK::GetTime()).c_str());
 			PopStyleColor();
 
-			/* Column 2 */
 			TableNextColumn();
 			if (Section("Visuals"))
 			{
@@ -3031,7 +2951,6 @@ void CMenu::MenuSettings(int iTab)
 		}
 		break;
 	}
-	// Binds
 	case 1:
 	{
 		if (Section("Settings", 8))
@@ -3092,7 +3011,6 @@ void CMenu::MenuSettings(int iTab)
 				if (tBind.m_iType == 0)
 					FKeybind("Key", tBind.m_iKey, FButtonEnum::None, { Vars::Menu::PrimaryKey[DEFAULT_BIND], Vars::Menu::SecondaryKey[DEFAULT_BIND] }, { 0, 40 }, -96);
 
-				// create/modify button
 				bool bCreate = false, bClear = false, bParent = true;
 				if (tBind.m_iParent != DEFAULT_BIND)
 					bParent = F::Binds.m_vBinds.size() > tBind.m_iParent;
@@ -3105,7 +3023,6 @@ void CMenu::MenuSettings(int iTab)
 				}
 				PopDisabled();
 
-				// clear button
 				SetCursorPos({ GetWindowWidth() - H::Draw.Scale(48), H::Draw.Scale(48) });
 				bClear = FButton(ICON_MD_CLEAR, FButtonEnum::None, { 40, 40 }, 0, F::Render.IconFont);
 
@@ -3140,7 +3057,6 @@ void CMenu::MenuSettings(int iTab)
 						mBinds[_iBind];
 
 						i++;
-						//if (iParent == iLayer && iNumber >= i)
 						if (iIndex == -1 && iParent == iLayer && iNumber <= i)
 							iIndex = _iBind;
 						fGetBinds(_iBind);
@@ -3260,7 +3176,6 @@ void CMenu::MenuSettings(int iTab)
 
 					ImVec2 vOriginalPos = { H::Draw.Scale(8) + H::Draw.Scale(28) * std::min(x, 3), GetCursorPosY() + H::Draw.Scale(8) };
 
-					// background
 					float flWidth = GetWindowWidth() - GetStyle().WindowPadding.x * 2 - H::Draw.Scale(28) * std::min(x, 3);
 					float flHeight = H::Draw.Scale(28);
 					ImVec2 vDrawPos = GetDrawPos() + vOriginalPos;
@@ -3276,9 +3191,8 @@ void CMenu::MenuSettings(int iTab)
 						GetWindowDrawList()->AddRect(vDrawPos + ImVec2(flInset, flInset), vDrawPos + ImVec2(flWidth - flInset, flHeight - flInset), tColor, H::Draw.Scale(4), ImDrawFlags_None, H::Draw.Scale());
 					}
 
-					// text
 					if (x > 3)
-					{	// don't indent too much
+					{
 						auto sText = std::format("-> {}", x);
 						SetCursorPos(vOriginalPos + ImVec2(-FCalcTextSize(sText.c_str()).x - H::Draw.Scale(10), H::Draw.Scale(7)));
 						PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
@@ -3300,7 +3214,6 @@ void CMenu::MenuSettings(int iTab)
 					SetCursorPos(vOriginalPos + ImVec2(flTextWidth * (2.f / 3), H::Draw.Scale(7)));
 					FText(sInfo.c_str());
 
-					// buttons
 					int iOffset = 1;
 
 					SetCursorPos(vOriginalPos + ImVec2(flWidth - H::Draw.Scale(iOffset += 25), H::Draw.Scale(2)));
@@ -3342,7 +3255,6 @@ void CMenu::MenuSettings(int iTab)
 							bParent = false;
 							tBind.m_iParent = _iBind;
 
-							// make sure bind can't be parented to itself or any of its children
 							int _iBind2 = _iBind;
 							Bind_t _tBind2;
 							while (F::Binds.GetBind(_iBind2, &_tBind2))
@@ -3359,7 +3271,7 @@ void CMenu::MenuSettings(int iTab)
 						iDragging = _iBind, iLayer = iParent;
 					else if (bDelete)
 					{
-						if (_tBind.m_vVars.size() <= 1 && !F::Binds.HasChildren(_iBind) || U::KeyHandler.Down(VK_SHIFT)) // allow user to quickly remove binds
+						if (_tBind.m_vVars.size() <= 1 && !F::Binds.HasChildren(_iBind) || U::KeyHandler.Down(VK_SHIFT))
 							F::Binds.RemoveBind(_iBind);
 						else
 							OpenPopup(std::format("DeleteBind{}", _iBind).c_str());
@@ -3418,7 +3330,6 @@ void CMenu::MenuSettings(int iTab)
 			};
 			fGetBinds(DEFAULT_BIND, 0);
 
-			// this should ideally never happen, but failsafe
 			if (F::Binds.m_vBinds.size() > mBinds.size())
 			{
 				PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
@@ -3430,7 +3341,7 @@ void CMenu::MenuSettings(int iTab)
 				fGetBinds(DEFAULT_BIND - 1, 0);
 			}
 
-			if (bParent == 2) // dumb
+			if (bParent == 2)
 				bParent = 1;
 			else if (bParent && IsMouseReleased(ImGuiMouseButton_Left))
 			{
@@ -3440,7 +3351,6 @@ void CMenu::MenuSettings(int iTab)
 		} EndSection();
 		break;
 	}
-	// Materials
 	case 2:
 	{
 		static TextEditor tTextEditor;
@@ -3456,7 +3366,6 @@ void CMenu::MenuSettings(int iTab)
 				TableSetupColumn("MaterialsTable1", ImGuiTableColumnFlags_WidthFixed, H::Draw.Scale(288));
 				TableSetupColumn("MaterialsTable2", ImGuiTableColumnFlags_WidthFixed, GetWindowWidth());
 
-				/* Column 1 */
 				TableNextColumn();
 			}
 
@@ -3484,13 +3393,11 @@ void CMenu::MenuSettings(int iTab)
 
 				std::sort(vMaterials.begin(), vMaterials.end(), [&](const auto& a, const auto& b) -> bool
 				{
-					// override for none material
 					if (FNV1A::Hash32(a.m_sName.c_str()) == FNV1A::Hash32Const("None"))
 						return true;
 					if (FNV1A::Hash32(b.m_sName.c_str()) == FNV1A::Hash32Const("None"))
 						return false;
 
-					// keep locked materials higher
 					if (a.m_bLocked && !b.m_bLocked)
 						return true;
 					if (!a.m_bLocked && b.m_bLocked)
@@ -3548,14 +3455,12 @@ void CMenu::MenuSettings(int iTab)
 
 			if (bTable)
 			{
-				/* Column 2 */
 				TableNextColumn();
 				if (sCurrentMaterial.length())
 				{
 					SetCursorPosY(GetScrollY() + GetStyle().WindowPadding.y);
 					if (Section("Editor", 0, GetWindowHeight() - GetStyle().WindowPadding.y * 2, true))
 					{
-						// Toolbar
 						if (!bLockedMaterial)
 						{
 							if (FButton("Save", FButtonEnum::Fit))
@@ -3572,36 +3477,34 @@ void CMenu::MenuSettings(int iTab)
 						FText(std::format("{}: {}", bLockedMaterial ? "Viewing" : "Editing", sCurrentMaterial).c_str(), {}, FTextEnum::Right);
 						PopStyleColor();
 
-						// Text editor
 						DebugDummy({ 0, H::Draw.Scale(8) });
 
 						tTextEditor.SetLanguage(TextEditor::Language::Cpp());
 						TextEditor::Palette tPalette = {{
-							F::Render.Active,				// text
-							F::Render.Active,				// keyword
-							F::Render.Active,				// declaration
-							F::Render.Active,				// number
-							F::Render.Accent,				// string
-							F::Render.Inactive,				// punctuation
-							F::Render.Inactive,				// preprocessor
-							F::Render.Inactive,				// identifier
-							F::Render.Inactive,				// known identifier
-							F::Render.Inactive,				// comment
-							F::Render.Background1,			// background
-							F::Render.Active,				// cursor
-							ImColor(F::Render.Inactive.Value.x, F::Render.Inactive.Value.y, F::Render.Inactive.Value.z, 0.5f),	// selection
-							ImColor(F::Render.Inactive.Value.x, F::Render.Inactive.Value.y, F::Render.Inactive.Value.z, 0.1f),	// whitespace
-							IM_COL32( 70,  70,  70, 255),	// matchingBracketBackground
-							IM_COL32(140, 140, 140, 255),	// matchingBracketActive
-							IM_COL32(246, 222,  36, 255),	// matchingBracketLevel1
-							IM_COL32( 66, 120, 198, 255),	// matchingBracketLevel2
-							IM_COL32(213,  96, 213, 255),	// matchingBracketLevel3
-							IM_COL32(198,   8,  32, 255),	// matchingBracketError
-							F::Render.Inactive,				// line number
-							F::Render.Active,				// current line number
+							F::Render.Active,
+							F::Render.Active,
+							F::Render.Active,
+							F::Render.Active,
+							F::Render.Accent,
+							F::Render.Inactive,
+							F::Render.Inactive,
+							F::Render.Inactive,
+							F::Render.Inactive,
+							F::Render.Inactive,
+							F::Render.Background1,
+							F::Render.Active,
+							ImColor(F::Render.Inactive.Value.x, F::Render.Inactive.Value.y, F::Render.Inactive.Value.z, 0.5f),
+							ImColor(F::Render.Inactive.Value.x, F::Render.Inactive.Value.y, F::Render.Inactive.Value.z, 0.1f),
+							IM_COL32( 70,  70,  70, 255),
+							IM_COL32(140, 140, 140, 255),
+							IM_COL32(246, 222,  36, 255),
+							IM_COL32( 66, 120, 198, 255),
+							IM_COL32(213,  96, 213, 255),
+							IM_COL32(198,   8,  32, 255),
+							F::Render.Inactive,
+							F::Render.Active,
 						}};
 						tTextEditor.SetPalette(tPalette);
-						//TextEditor.SetShowLineNumbersEnabled(false);
 
 						PushFont(F::Render.FontMono);
 						PushStyleVar(ImGuiStyleVar_ChildBorderSize, H::Draw.Scale(1));
@@ -3620,7 +3523,6 @@ void CMenu::MenuSettings(int iTab)
 		}
 		break;
 	}
-	// Extra
 	case 3:
 	{
 		if (Section("Functions"))
@@ -3775,29 +3677,7 @@ void CMenu::MenuSettings(int iTab)
 				}
 			} EndSection();
 		}
-		/*
-		if (Vars::Debug::Options.Value)
-		{
-			if (Section("Convar spoofer"))
-			{
-				static std::string sName = "", sValue = "";
 
-				FSDropdown("Convar", &sName, {}, FDropdownEnum::Left);
-				FSDropdown("Value", &sValue, {}, FDropdownEnum::Right);
-				if (FButton("Send"))
-				{
-					if (auto pNetChan = static_cast<CNetChannel*>(I::EngineClient->GetNetChannelInfo()))
-					{
-						SDK::Output("Convar", std::format("Sent {} as {}", sName, sValue).c_str(), Vars::Menu::Theme::Accent.Value);
-						NET_SetConVar cmd(sName.c_str(), sValue.c_str());
-						pNetChan->SendNetMsg(cmd);
-
-						sName = sValue = "";
-					}
-				}
-			} EndSection();
-		}
-		*/
 #ifdef WORLD_DEBUG
 		if (Section("World"))
 		{
@@ -3859,7 +3739,7 @@ void CMenu::MenuSearch(std::string sSearch)
 	if (sSearch.empty())
 		return;
 
-	static std::vector<BaseVar*> vVars = {}; // don't string search every single frame
+	static std::vector<BaseVar*> vVars = {};
 
 	static uint32_t uStaticHash = 0;
 	if (const uint32_t uCurrHash = FNV1A::Hash32(sSearch.c_str());
@@ -3900,7 +3780,7 @@ void CMenu::MenuSearch(std::string sSearch)
 		return;
 
 	uint32_t uLastSection = 0;
-	int i = 0; for (auto pBase : vVars) // possibly implement tablelike visuals, do away with left right, just switch if current side is higher than other?
+	int i = 0; for (auto pBase : vVars)
 	{
 		int iWidgetEnum = WidgetEnum::Invalid, iTypeEnum = WidgetEnum::Invalid;
 		if (auto pVar = pBase->As<bool>())
@@ -3983,7 +3863,7 @@ void CMenu::MenuSearch(std::string sSearch)
 		case WidgetEnum::FToggle:
 		{
 			auto pVar = pBase->As<bool>();
-			if (FToggle(*pVar, !(i % 2) ? FToggleEnum::Left : FToggleEnum::Right, nullptr, iOverride/*, iOverride*/))
+			if (FToggle(*pVar, !(i % 2) ? FToggleEnum::Left : FToggleEnum::Right, nullptr, iOverride))
 			{
 				if (FNV1A::Hash32(pVar->Name()) == FNV1A::Hash32Const("Vars::Debug::Options"))
 					uStaticHash = 0;
@@ -4000,7 +3880,7 @@ void CMenu::MenuSearch(std::string sSearch)
 				if (!pVar->Map[DEFAULT_BIND])
 					sFormat = "random";
 			}
-			FSlider(*pVar, !(i % 2) ? FSliderEnum::Left : FSliderEnum::Right, sFormat, nullptr, iOverride/*, iOverride*/);
+			FSlider(*pVar, !(i % 2) ? FSliderEnum::Left : FSliderEnum::Right, sFormat, nullptr, iOverride);
 			break;
 		}
 		case WidgetEnum::FFSlider:
@@ -4019,37 +3899,37 @@ void CMenu::MenuSearch(std::string sSearch)
 				if (pVar->Map[DEFAULT_BIND] < 0.f)
 					sFormat = "random";
 			}
-			FSlider(*pVar, !(i % 2) ? FSliderEnum::Left : FSliderEnum::Right, sFormat, nullptr, iOverride/*, iOverride*/);
+			FSlider(*pVar, !(i % 2) ? FSliderEnum::Left : FSliderEnum::Right, sFormat, nullptr, iOverride);
 			break;
 		}
 		case WidgetEnum::FIRSlider:
 		{
 			auto pVar = pBase->As<IntRange_t>();
-			FSlider(*pVar, !(i % 2) ? FSliderEnum::Left : FSliderEnum::Right, nullptr, nullptr, iOverride/*, iOverride*/);
+			FSlider(*pVar, !(i % 2) ? FSliderEnum::Left : FSliderEnum::Right, nullptr, nullptr, iOverride);
 			break;
 		}
 		case WidgetEnum::FFRSlider:
 		{
 			auto pVar = pBase->As<FloatRange_t>();
-			FSlider(*pVar, !(i % 2) ? FSliderEnum::Left : FSliderEnum::Right, nullptr, nullptr, iOverride/*, iOverride*/);
+			FSlider(*pVar, !(i % 2) ? FSliderEnum::Left : FSliderEnum::Right, nullptr, nullptr, iOverride);
 			break;
 		}
 		case WidgetEnum::FDropdown:
 		{
 			auto pVar = pBase->As<int>();
-			FDropdown(*pVar, !(i % 2) ? FDropdownEnum::Left : FDropdownEnum::Right, 0, nullptr, iOverride/*, iOverride*/);
+			FDropdown(*pVar, !(i % 2) ? FDropdownEnum::Left : FDropdownEnum::Right, 0, nullptr, iOverride);
 			break;
 		}
 		case WidgetEnum::FSDropdown:
 		{
 			auto pVar = pBase->As<std::string>();
-			FSDropdown(*pVar, !(i % 2) ? FDropdownEnum::Left : FDropdownEnum::Right, 0, nullptr, iOverride/*, iOverride*/);
+			FSDropdown(*pVar, !(i % 2) ? FDropdownEnum::Left : FDropdownEnum::Right, 0, nullptr, iOverride);
 			break;
 		}
 		case WidgetEnum::FMDropdown:
 		{
 			auto pVar = pBase->As<std::vector<std::pair<std::string, Color_t>>>();
-			FMDropdown(*pVar, !(i % 2) ? FDropdownEnum::Left : FDropdownEnum::Right, 0, nullptr, iOverride/*, iOverride*/);
+			FMDropdown(*pVar, !(i % 2) ? FDropdownEnum::Left : FDropdownEnum::Right, 0, nullptr, iOverride);
 			break;
 		}
 		case WidgetEnum::FColorPicker:
@@ -4061,8 +3941,8 @@ void CMenu::MenuSearch(std::string sSearch)
 		case WidgetEnum::FGColorPicker:
 		{
 			auto pVar = pBase->As<Gradient_t>();
-			FColorPicker(*pVar, true, !(i % 2) ? FColorPickerEnum::Left : FColorPickerEnum::Right, {}, { H::Draw.Scale(12), H::Draw.Scale(12) }, {}, nullptr, iOverride/*, iOverride*/);
-			FColorPicker(*pVar, false, !(++i % 2) ? FColorPickerEnum::Left : FColorPickerEnum::Right, {}, { H::Draw.Scale(12), H::Draw.Scale(12) }, {}, nullptr, iOverride/*, iOverride*/);
+			FColorPicker(*pVar, true, !(i % 2) ? FColorPickerEnum::Left : FColorPickerEnum::Right, {}, { H::Draw.Scale(12), H::Draw.Scale(12) }, {}, nullptr, iOverride);
+			FColorPicker(*pVar, false, !(++i % 2) ? FColorPickerEnum::Left : FColorPickerEnum::Right, {}, { H::Draw.Scale(12), H::Draw.Scale(12) }, {}, nullptr, iOverride);
 			break;
 		}
 		case WidgetEnum::FKeybind:
@@ -4096,7 +3976,6 @@ void CMenu::MenuSearch(std::string sSearch)
 #pragma region Draggables
 static inline void SquareConstraints(ImGuiSizeCallbackData* data)
 {
-	//data->DesiredSize.x = data->DesiredSize.y = std::max(data->DesiredSize.x, data->DesiredSize.y);
 	data->DesiredSize.x = data->DesiredSize.y = (data->DesiredSize.x + data->DesiredSize.y) / 2;
 }
 
@@ -4382,7 +4261,7 @@ void CMenu::DrawBinds()
 			PopStyleColor();
 
 			if (m_bIsOpen)
-			{	// buttons
+			{
 				SetCursorPos({ flWidth - H::Draw.Scale(26), H::Draw.Scale(iListStart - 2 + 18 * i) });
 				bool bDelete = IconButton(ICON_MD_DELETE, H::Draw.Scale(18));
 
@@ -4410,7 +4289,7 @@ void CMenu::DrawBinds()
 					tBind.m_bNot = !tBind.m_bNot;
 				else if (bDelete)
 				{
-					if (tBind.m_vVars.size() <= 1 && !F::Binds.HasChildren(iBind) || U::KeyHandler.Down(VK_SHIFT)) // allow user to quickly remove binds
+					if (tBind.m_vVars.size() <= 1 && !F::Binds.HasChildren(iBind) || U::KeyHandler.Down(VK_SHIFT))
 						F::Binds.RemoveBind(iBind);
 					else
 						OpenPopup(std::format("DeleteBind{}", iBind).c_str());
@@ -4420,7 +4299,7 @@ void CMenu::DrawBinds()
 				{
 					FText(std::format("Do you really want to delete '{}'{}?", tBind.m_sName, F::Binds.HasChildren(iBind) ? " and all of its children" : "").c_str());
 
-					SetCursorPosY(GetCursorPosY() - 8); // stupid and i don't know why this is needed here
+					SetCursorPosY(GetCursorPosY() - 8);
 					if (FButton("Yes", FButtonEnum::Left))
 					{
 						F::Binds.RemoveBind(iBind);

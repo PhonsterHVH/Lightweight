@@ -1,4 +1,5 @@
 #include "Misc.h"
+#include "../FallDamage/FallDamage.h"
 
 #include "../Backtrack/Backtrack.h"
 #include "../Ticks/Ticks.h"
@@ -22,7 +23,7 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 	if (pLocal->InCond(TF_COND_HALLOWEEN_KART))
 		return;
 
-	AutoJumpbug(pLocal, pCmd);
+	F::FallDamage.Run(pLocal, pCmd);
 	AutoFaNJump(pLocal, pCmd);
 	AutoRevJump(pLocal, pCmd);
 	AutoStrafe(pLocal, pCmd);
@@ -47,8 +48,6 @@ void CMisc::RunPost(CTFPlayer* pLocal, CUserCmd* pCmd)
 	}
 }
 
-
-
 void CMisc::AutoJump(CTFPlayer* pLocal, CUserCmd* pCmd)
 {
 	if (!Vars::Misc::Movement::Bunnyhop.Value)
@@ -66,7 +65,7 @@ void CMisc::AutoJump(CTFPlayer* pLocal, CUserCmd* pCmd)
 	static float flLastAttempt = 0.f;
 	bool bPressed = bCurrAttempted && !bLastAttempted;
 	bool bParachute = SDK::AttribHookValue(0, "parachute_attribute", pLocal) && !pLocal->InCond(TF_COND_PARACHUTE_ACTIVE);
-	bool bAllow = !bParachute || G::OriginalCmd.buttons & IN_DUCK; // evil we don't want to manual
+	bool bAllow = !bParachute || G::OriginalCmd.buttons & IN_DUCK;
 	bool bManual = bAllow && (bPressed || bParachute && I::GlobalVars->curtime < flLastAttempt + 0.1f);
 	if (bPressed && !bCurrValid)
 		flLastAttempt = I::GlobalVars->curtime;
@@ -74,26 +73,6 @@ void CMisc::AutoJump(CTFPlayer* pLocal, CUserCmd* pCmd)
 		pCmd->buttons |= IN_JUMP;
 
 	F::AntiCheatCompatibility.BunnyHop(pCmd, bCurrValid, bLastValid);
-}
-
-void CMisc::AutoJumpbug(CTFPlayer* pLocal, CUserCmd* pCmd)
-{
-	if (!Vars::Misc::Movement::AutoJumpbug.Value || !(pCmd->buttons & IN_DUCK) || pLocal->m_hGroundEntity() || pLocal->m_vecVelocity().z > -650.f)
-		return;
-
-	float flUnduckHeight = 20 * pLocal->m_flModelScale();
-	float flTraceDistance = flUnduckHeight + 2;
-
-	CGameTrace trace = {};
-	CTraceFilterWorldAndPropsOnly filter = {};
-
-	Vec3 vOrigin = pLocal->m_vecOrigin();
-	SDK::TraceHull(vOrigin, vOrigin - Vec3(0, 0, flTraceDistance), pLocal->m_vecMins(), pLocal->m_vecMaxs(), pLocal->SolidMask(), &filter, &trace);
-	if (!trace.DidHit() || trace.fraction * flTraceDistance < flUnduckHeight) // don't try if we aren't in range to unduck or are too low
-		return;
-
-	pCmd->buttons &= ~IN_DUCK;
-	pCmd->buttons |= IN_JUMP;
 }
 
 void CMisc::AutoFaNJump(CTFPlayer* pLocal, CUserCmd* pCmd)
@@ -147,7 +126,6 @@ void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
 	}
 	case Vars::Misc::Movement::AutoStrafeEnum::Directional:
 	{
-		// credits: KGB
 		if (!(pCmd->buttons & (IN_FORWARD | IN_BACK | IN_MOVELEFT | IN_MOVERIGHT)))
 			break;
 
@@ -278,8 +256,6 @@ void CMisc::WeaponSway()
 	cl_wpn_sway_scale->SetValue(bSway ? Vars::Visuals::Viewmodel::SwayScale.Value : 0.f);
 }
 
-
-
 void CMisc::TauntKartControl(CTFPlayer* pLocal, CUserCmd* pCmd)
 {
 	if (Vars::Misc::Automation::TauntControl.Value && pLocal->IsTaunting() && pLocal->m_bAllowMoveDuringTaunt())
@@ -345,11 +321,33 @@ void CMisc::FastMovement(CTFPlayer* pLocal, CUserCmd* pCmd)
 		if (!Vars::Misc::Movement::FastStop.Value || !flSpeed)
 			return;
 
-		Vec3 vDirection = pLocal->m_vecVelocity().ToAngle();
-		vDirection.y = pCmd->viewangles.y - vDirection.y;
-		Vec3 vNegatedDirection = vDirection.FromAngle() * -flSpeed;
-		pCmd->forwardmove = vNegatedDirection.x;
-		pCmd->sidemove = vNegatedDirection.y;
+		if ((pCmd->buttons & (IN_FORWARD | IN_BACK | IN_MOVELEFT | IN_MOVERIGHT | IN_JUMP)) || pLocal->m_MoveType() != MOVETYPE_WALK || pLocal->m_nWaterLevel() > 1)
+			return;
+
+		static auto sv_friction = H::ConVars.FindVar("sv_friction");
+		static auto sv_accelerate = H::ConVars.FindVar("sv_accelerate");
+		static auto sv_stopspeed = H::ConVars.FindVar("sv_stopspeed");
+
+		Vec3 vVelocity = pLocal->m_vecVelocity();
+		vVelocity.z = 0.f;
+		const float flSurface = pLocal->m_surfaceFriction();
+		const float flFriction = sv_friction->GetFloat() * flSurface;
+		const float flAccelerate = sv_accelerate->GetFloat();
+		const float flRemaining = flSpeed - std::max(flSpeed, sv_stopspeed->GetFloat()) * flFriction * TICK_INTERVAL;
+		const float flBrake = flRemaining / (flAccelerate * TICK_INTERVAL * flSurface);
+
+		if (flBrake < 100.f * flFriction / flAccelerate)
+		{
+			pCmd->forwardmove = 0.f;
+			pCmd->sidemove = 0.f;
+			return;
+		}
+
+		const float flCrop = pLocal->m_fFlags() & FL_DUCKING ? 1.f / 3.f : 1.f;
+		const float flPush = std::min(flBrake / flCrop, pLocal->m_flMaxspeed());
+		const float flPushDelta = atan2f(vVelocity.y, vVelocity.x) + Math::Deg2Rad(180.f - pCmd->viewangles.y);
+		pCmd->forwardmove = flPush * cosf(flPushDelta);
+		pCmd->sidemove = -flPush * sinf(flPushDelta);
 
 		break;
 	}
@@ -435,8 +433,6 @@ void CMisc::EdgeJump(CTFPlayer* pLocal, CUserCmd* pCmd, bool bPost)
 		pCmd->buttons |= IN_JUMP;
 }
 
-
-
 void CMisc::Event(IGameEvent* pEvent, uint32_t uHash)
 {
 	switch (uHash)
@@ -499,14 +495,13 @@ int CMisc::AntiBackstab(CTFPlayer* pLocal, CUserCmd* pCmd, bool bSendPacket)
 		vAngleTo.x = pCmd->viewangles.x;
 		SDK::FixMovement(pCmd, vAngleTo);
 		pCmd->viewangles = vAngleTo;
-		
+
 		return 1;
 	}
 	case Vars::Misc::Automation::AntiBackstabEnum::Pitch:
 	case Vars::Misc::Automation::AntiBackstabEnum::Fake:
 	{
 		bool bCheater = F::PlayerUtils.HasTag(pTargetPos.second->entindex(), F::PlayerUtils.TagToIndex(CHEATER_TAG));
-		// if the closest spy is a cheater, assume auto stab is being used, otherwise don't do anything if target is in front
 		if (!bCheater)
 		{
 			auto fTargetIsBehind = [&]()
@@ -519,13 +514,13 @@ int CMisc::AntiBackstab(CTFPlayer* pLocal, CUserCmd* pCmd, bool bSendPacket)
 				if (flDist < flSqCompDist)
 					return true;
 
-				const float flExtra = 2.f * flCompDist / flDist; // account for origin compression
+				const float flExtra = 2.f * flCompDist / flDist;
 				float flPosVsTargetViewMinDot = 0.f - 0.0031f - flExtra;
 
 				Vec3 vTargetForward; Math::AngleVectors(pCmd->viewangles, &vTargetForward);
 				vTargetForward.Normalize2D();
 
-				const float flPosVsTargetViewDot = vToTarget.Dot(vTargetForward); // Behind?
+				const float flPosVsTargetViewDot = vToTarget.Dot(vTargetForward);
 
 				return flPosVsTargetViewDot > flPosVsTargetViewMinDot;
 			};
@@ -543,7 +538,6 @@ int CMisc::AntiBackstab(CTFPlayer* pLocal, CUserCmd* pCmd, bool bSendPacket)
 		{
 			pCmd->viewangles.x = 271.f;
 		}
-		// may slip up some auto backstabs depending on mode, though we are still able to be stabbed
 
 		return 2;
 	}
@@ -572,7 +566,7 @@ void CMisc::PingReducer()
 		}
 	}
 
-	static auto sv_maxupdaterate = H::ConVars.FindVar("sv_maxupdaterate"); // force highest cl_updaterate command possible
+	static auto sv_maxupdaterate = H::ConVars.FindVar("sv_maxupdaterate");
 	iTarget = sv_maxupdaterate->GetInt();
 	if (m_iWishUpdaterate != iTarget)
 	{

@@ -38,7 +38,8 @@ class COffscreenArrows
 {
 private:
 	std::unordered_map<CBaseEntity*, ArrowCache_t> m_mCache = {};
-	std::mutex m_mCacheMutex;
+	std::mutex m_mCacheMutex;	
+	std::mutex m_mPrepareMutex;
 	std::mutex m_mRenderMutex;
 	std::unordered_map<const CBaseEntity*, OffscreenArcStackHistory_t> m_mStackHistory;
 	std::uint64_t m_uNextStackOrder = 0;
@@ -47,6 +48,7 @@ private:
 public:
 	void Store();
 	void Prepare(CTFPlayer* pLocal);
+	void Reset();
 	void Draw();
 };
 
