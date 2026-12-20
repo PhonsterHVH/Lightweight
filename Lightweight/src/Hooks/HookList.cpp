@@ -109,6 +109,7 @@ MAKE_HOOK(CHLClient_CreateMove, U::Memory.GetVirtual(I::Client, 21), void,
 	I::Prediction->Update(I::ClientState->m_nDeltaTick, I::ClientState->m_nDeltaTick > 0, I::ClientState->last_command_ack, I::ClientState->lastoutgoingcommand + I::ClientState->chokedcommands);
 
 	UpdateInfo(pLocal, pWeapon, pCmd);
+	F::PacketManager.Begin(pSendPacket);
 		F::Spectate.CreateMove(pCmd);
 		F::Backtrack.CreateMove(pCmd);
 		F::Misc.RunPre(pLocal, pCmd);
@@ -127,6 +128,7 @@ MAKE_HOOK(CHLClient_CreateMove, U::Memory.GetVirtual(I::Client, 21), void,
 	F::EnginePrediction.End(pLocal, pCmd);
 		F::Resolver.CreateMove();
 		F::NoSpreadHitscan.AskForPlayerPerf();
+	F::PacketManager.End();
 	G::Choking = !*pSendPacket, G::LastUserCmd = pCmd;
 }
 
@@ -222,6 +224,8 @@ MAKE_HOOK(CViewRender_LevelInit, U::Memory.GetVirtual(I::ViewRender, 1), void,
 
 	F::Backtrack.Reset();
 	F::Ticks.Reset();
+	F::PacketManager.Reset();
+	F::HeadshotThreat.Reset();
 	F::NoSpreadHitscan.Reset();
 	F::CheatDetection.Reset();
 	F::Resolver.Reset();

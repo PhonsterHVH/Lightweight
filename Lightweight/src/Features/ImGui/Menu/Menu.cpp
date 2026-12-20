@@ -1162,7 +1162,7 @@ void CMenu::MenuHVH(int iTab)
 				{
 					FDropdown(Vars::Fakelag::Fakelag, FSliderEnum::Left);
 					FDropdown(Vars::Fakelag::Options, FDropdownEnum::Right);
-					PushTransparent(Vars::Fakelag::Fakelag.Value != Vars::Fakelag::FakelagEnum::Plain);
+					PushTransparent(Vars::Fakelag::Fakelag.Value != Vars::Fakelag::FakelagEnum::Plain && Vars::Fakelag::Fakelag.Value != Vars::Fakelag::FakelagEnum::Adaptive);
 					{
 						FSlider(Vars::Fakelag::PlainTicks, FSliderEnum::Left);
 					}
@@ -1172,6 +1172,7 @@ void CMenu::MenuHVH(int iTab)
 						FSlider(Vars::Fakelag::RandomTicks, FSliderEnum::Right);
 					}
 					PopTransparent();
+					FDropdown(Vars::Fakelag::Threat);
 					FToggle(Vars::Fakelag::UnchokeOnAttack, FToggleEnum::Left);
 					FToggle(Vars::Fakelag::RetainBlastJump, FToggleEnum::Right);
 				} EndSection();

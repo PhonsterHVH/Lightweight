@@ -9,9 +9,28 @@ private:
 	void PreserveBlastJump(CTFPlayer* pLocal);
 	void Unduck(CTFPlayer* pLocal, CUserCmd* pCmd);
 
+	bool CanFakelag(CTFPlayer* pLocal);
+	int TicksToBreakLC(CTFPlayer* pLocal);
+	void RecordOrigin(CTFPlayer* pLocal);
+	void AntiBacktrack(CTFPlayer* pLocal);
+	void PeekFakelag(CTFPlayer* pLocal);
+	void DesyncAnimations(CTFPlayer* pLocal);
+	void ResetSpecials();
+
 	Vec3 m_vLastPosition = {};
 	bool m_bPreservingBlast = false;
 	bool m_bUnducking = false;
+
+	struct SentOrigin_t { Vec3 m_vOrigin; int m_iTick; };
+	SentOrigin_t m_aSent[16] = {};
+	int m_iSentHead = 0, m_iSentCount = 0;
+
+	bool m_bSeen[MAX_PLAYERS + 1] = {};       
+	bool m_bAntiBTChoke = false;
+	bool m_bPeekChoke = false, m_bPeekStarted = false;
+	bool m_bDesyncActive = false;
+	int m_iLastSequence = -1;
+	bool m_bSpecial = false;         
 
 public:
 	void Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, bool* pSendPacket);

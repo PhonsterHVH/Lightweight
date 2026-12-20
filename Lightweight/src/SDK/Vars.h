@@ -460,9 +460,12 @@ NAMESPACE_BEGIN(Vars)
 			VA_LIST("Off", "Plain", "Random", "Adaptive"),
 			Off, Plain, Random, Adaptive);
 		CVarEnum(Options, VA_LIST("Options", "Fakelag options"), 0b000, DROPDOWN_MULTI, nullptr,
-			VA_LIST("Only moving", "On unduck", "Not airborne"),
-			OnlyMoving = 1 << 0, OnUnduck = 1 << 1, NotAirborne = 1 << 2);
-		CVar(PlainTicks, "Plain ticks", 12, SLIDER_CLAMP, 1, 22);
+			VA_LIST("Only moving", "On unduck", "Not airborne", "Anti backtrack", "Peek", "Desync animations"),
+			OnlyMoving = 1 << 0, OnUnduck = 1 << 1, NotAirborne = 1 << 2, AntiBacktrack = 1 << 3, Peek = 1 << 4, DesyncAnimations = 1 << 5);
+		CVarEnum(Threat, VA_LIST("Threat gate", "Fakelag threat gate"), 0, NONE, nullptr,
+			VA_LIST("Off", "Headshot threat", "Visible threat", "Cheater threat", "Visible cheater"),
+			Off, Any, AnyVisible, Cheaters, CheatersVisible);
+		CVar(PlainTicks, "Max ticks", 12, SLIDER_CLAMP, 1, 22);
 		CVar(RandomTicks, "Random ticks", IntRange_t(14, 18), SLIDER_CLAMP, 1, 22, 1, "%i - %i");
 		CVar(UnchokeOnAttack, "Unchoke on attack", true);
 		CVar(RetainBlastJump, "Retain blastjump", false);
