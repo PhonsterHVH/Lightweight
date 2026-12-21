@@ -3,13 +3,6 @@
 #include "FakeLag/FakeLag.h"
 #include "AntiAim/AntiAim.h"
 
-// Port of Rijin's c_base_packet_manager semantics on top of the pSendPacket pointer
-// CreateMove already gives us (Rijin's x64 build needs debug-register breakpoints for this).
-// Used by the new fakelag features only - stock Ticks (DT) and AntiAim still write
-// *pSendPacket directly, same as before; this never overrides them.
-//  - one place decides choke/send for the features that opt in: SetChoke()
-//  - Lock() freezes every change, ForceSend(false) = send this command, ForceSend(true) = next one
-//  - never choke while dead / taunting, never past the tick budget DT leaves us
 class CPacketManager
 {
 	bool* m_pSendPacket = nullptr;
@@ -20,7 +13,7 @@ public:
 	void End();
 	void Reset();
 
-	bool SetChoke(bool bChoke); // returns resulting send state
+	bool SetChoke(bool bChoke);     
 	void Lock(bool bLocked) { m_bLocked = bLocked; }
 	void ForceSend(bool bNextTick);
 	bool ForcedSend() const { return m_bForceNow; }
@@ -29,10 +22,6 @@ public:
 	bool AllowChoking(bool bPredicted = false) const;
 };
 
-// Port of Rijin's utils::get_headshot_threats: enemies holding a headshot weapon (snipers,
-// ambassador) and how many of them can see us. Candidates are collected once per tick and
-// the expensive visibility part only runs when a caller asks for it. Fully lazy: nothing
-// runs unless a feature with the threat gate on calls Get().
 class CHeadshotThreat
 {
 	struct Threat_t { CTFPlayer* m_pPlayer; bool m_bCheater; bool m_bSeen; };

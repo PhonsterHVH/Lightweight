@@ -438,7 +438,7 @@ void CVisuals::DrawHitboxes(int iStore)
 					tBox.m_tColorEdge = { 255, 255, 255, 255 };
 				s_vHitboxes.insert(s_vHitboxes.end(), vBoxes.begin(), vBoxes.end());
 			}
-			if (bLocalhost) // this ignores latency, beware!!
+			if (bLocalhost)     
 			{
 				s_bHitboxes = true;
 				if (auto pPlayer2 = S::UTIL_PlayerByIndex.Call<void*>(pPlayer->entindex()))
@@ -551,9 +551,6 @@ void CVisuals::ThirdPerson(CTFPlayer* pLocal, CViewSetup* pView)
 		return I::Input->CAM_ToFirstPerson();
 
 	const bool bForce = pLocal->IsTaunting() || pLocal->IsAGhost() || pLocal->InCond(TF_COND_HALLOWEEN_KART) || pLocal->InCond(TF_COND_STUNNED) && pLocal->m_iStunFlags() & (TF_STUN_CONTROLS | TF_STUN_LOSER_STATE);
-	//if (bForce)
-	//	return;
-
 	if (Vars::Visuals::Thirdperson::Enabled.Value && !SDK::CleanScreenshot() || bForce)
 		I::Input->CAM_ToThirdPerson();
 	else
@@ -564,7 +561,7 @@ void CVisuals::ThirdPerson(CTFPlayer* pLocal, CViewSetup* pView)
 	cam_ideallag->SetValue(0.f);
 
 	if (I::Input->CAM_IsThirdPerson())
-	{	// thirdperson offset
+	{	  
 		Vec3 vForward, vRight, vUp; Math::AngleVectors(pView->angles, &vForward, &vRight, &vUp);
 
 		Vec3 vOffset;
@@ -573,7 +570,7 @@ void CVisuals::ThirdPerson(CTFPlayer* pLocal, CViewSetup* pView)
 		vOffset += vUp * Vars::Visuals::Thirdperson::Up.Value * flScale;
 		vOffset -= vForward * Vars::Visuals::Thirdperson::Distance.Value * flScale;
 
-		Vec3 vOrigin = pLocal->GetEyePosition(); //pView->origin
+		Vec3 vOrigin = pLocal->GetEyePosition(); 
 		Vec3 vStart = vOrigin;
 		Vec3 vEnd = vOrigin + vOffset;
 
@@ -1026,18 +1023,12 @@ void CVisuals::CreateMove(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 #ifdef WORLD_DEBUG
 	if (auto pLocal = H::Entities.GetLocal(); Vars::World::Faces.Value && pLocal && I::Input->CAM_IsThirdPerson())
 	{
-		//float flRadius = 146.f + pLocal->GetSize().Length() / 2;
-		//Vec3 vOrigin = pLocal->GetCenter();
-		//Vec3 vMins = vOrigin - flRadius;
-		//Vec3 vMaxs = vOrigin + flRadius;
 		Vec3 vOrigin = pLocal->m_vecOrigin();
 		Vec3 vMins = vOrigin + pLocal->m_vecMins();
 		Vec3 vMaxs = vOrigin + pLocal->m_vecMaxs();
 
 		G::LineStorage.clear(); G::BoxStorage.clear(); G::TriangleStorage.clear();
 		G::BoxStorage.emplace_back(Vec3(), vMins, vMaxs, Vec3(), I::GlobalVars->curtime + 60.f, Color_t(255, 255, 255), Color_t(0, 0, 0, 0), true);
-		//G::BoxStorage.emplace_back(pLocal->m_vecOrigin(), pLocal->m_vecMins(), pLocal->m_vecMaxs(), Vec3(), I::GlobalVars->curtime + 60.f, Color_t(255, 255, 255), Color_t(0, 0, 0, 0), true);
-
 		CTraceFilterWorldAndPropsOnly filter = {};
 		std::vector<Face_t> vFaces = F::World.GetFacesInAABB(vMins, vMaxs, MASK_SOLID, &filter, Vars::World::Faces.Value);
 		SDK::Output("Faces", std::format("{}", vFaces.size()).c_str(), {}, OUTPUT_CONSOLE);
@@ -1053,17 +1044,6 @@ void CVisuals::CreateMove(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 
 				F::World.DrawFace(tFace, Vars::World::Draw.Value);
 
-				/*
-				for (int i = 0; ++i < tFace.m_vVertices.size() - 1;)
-				{
-					const Vec3& vVertex1 = tFace.m_vVertices[0], &vVertex2 = tFace.m_vVertices[i], &vVertex3 = tFace.m_vVertices[i + 1];
-
-					Vec3 vDir21 = vVertex2 - vVertex1, vDir31 = vVertex3 - vVertex1;
-					float flArea = vDir21.Cross(vDir31).Length() / 2;
-
-					SDK::Output("Area", std::format("{}", flArea).c_str());
-				}
-				*/
 			}
 		}
 	}
@@ -1085,23 +1065,9 @@ void CVisuals::LocalAnimations(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserC
 	I::GlobalVars->frametime = TICK_INTERVAL;
 	I::GlobalVars->curtime = TICKS_TO_TIME(pLocal->m_nTickBase());
 
-	// Stock TF2 only snaps feet/body yaw straight to eye yaw while moving; standing still, it's
-	// capped at 45 degrees per update unless this is set, which is why a real/fake yaw swap that's
-	// meant to be a full 180 shows up stuck sideways while standing. This is a plain per-entity
-	// flag on the anim state object, not engine-global state, so it carries none of the risk that
-	// touching I::GlobalVars->curtime did.
 	pAnimState->m_bForceAimYaw = true;
 	for (auto& vAngle : m_vAngles)
 	{
-		// AntiAim only ever writes the fake angle into pCmd on the tick that actually sends - every
-		// earlier (choked) entry already holds the real angle. Using the real angle here throughout
-		// instead keeps our own rendered body always facing where we're really looking, and does so
-		// by feeding Update() a consistent reference the whole way through rather than computing the
-		// real pose afterward and only swapping in the render angle - the pose parameters (walk
-		// cycle, torso lean) are relative to body yaw, so patching just the render angle on top of
-		// pose data computed for a different yaw is what caused the frozen/statue look before. This
-		// never touches what's networked (AntiAim already wrote the fake angle to pCmd itself) or
-		// the chams/hitbox snapshot (FakeAngle::Run, unchanged, still uses the fake angle).
 		Vec3 vUse = vAngle;
 		if (G::AntiAim)
 			vUse = { F::AntiAim.vRealAngles.x, F::AntiAim.vRealAngles.y, 0.f };
