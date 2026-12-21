@@ -20,6 +20,9 @@ static inline bool ValidEnemy(CBaseEntity* pEntity)
 	return pPlayer->IsAlive() && !pPlayer->IsDormant() && !pPlayer->IsAGhost();
 }
 
+/* ---- base conditions ---- */
+
+// Rijin: can_fakelag. Lightweight's DT stays as is, so "no fakelag while charged / shifting" is CTicks' own rule.
 bool CFakeLag::CanFakelag(CTFPlayer* pLocal)
 {
 	if (!pLocal->IsAlive() || pLocal->IsAGhost() || pLocal->IsTaunting() || pLocal->InCond(TF_COND_HALLOWEEN_KART))
@@ -36,7 +39,7 @@ bool CFakeLag::IsAllowed(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pC
 
 	if (m_bPreservingBlast)
 	{
-		G::PSilentAngles = true;     
+		G::PSilentAngles = true; // prevent unchoking while grounded
 		return true;
 	}
 
@@ -47,7 +50,7 @@ bool CFakeLag::IsAllowed(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pC
 
 	if (G::Attacking == 1 && Vars::Fakelag::UnchokeOnAttack.Value || F::AutoRocketJump.IsRunning()
 		|| Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::NotAirborne && !pLocal->m_hGroundEntity()
-		|| pWeapon && pWeapon->m_iItemDefinitionIndex() == Soldier_m_TheBeggarsBazooka && pCmd->buttons & IN_ATTACK && !(G::LastUserCmd->buttons & IN_ATTACK))     
+		|| pWeapon && pWeapon->m_iItemDefinitionIndex() == Soldier_m_TheBeggarsBazooka && pCmd->buttons & IN_ATTACK && !(G::LastUserCmd->buttons & IN_ATTACK)) // try to prevent issues
 		return false;
 
 	if (m_bUnducking)
@@ -56,6 +59,7 @@ bool CFakeLag::IsAllowed(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pC
 	if (pLocal->IsTaunting() || pLocal->InCond(TF_COND_HALLOWEEN_KART))
 		return false;
 
+	// Rijin's "movement" method: only while a movement key is held (original or current cmd)
 	if (Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::OnlyMoving && !((G::OriginalCmd.buttons | pCmd->buttons) & MOVE_BUTTONS))
 		return false;
 
@@ -71,6 +75,8 @@ bool CFakeLag::IsAllowed(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pC
 	return I::ClientState->chokedcommands < m_iGoal;
 }
 
+// Rijin: ticks_to_break_lc. Moving: enough ticks to travel past the lag compensation teleport distance (64u), plus a
+// random amount on top. Standing: the max. Never above the user's max ticks.
 int CFakeLag::TicksToBreakLC(CTFPlayer* pLocal)
 {
 	const int iMax = std::min(Vars::Fakelag::PlainTicks.Value, F::PacketManager.GetMaxChokeTicks());
@@ -86,6 +92,8 @@ int CFakeLag::TicksToBreakLC(CTFPlayer* pLocal)
 	return std::min(iTicks, iMax);
 }
 
+/* ---- special features: each owns the packet while it is active ---- */
+
 void CFakeLag::ResetSpecials()
 {
 	m_bAntiBTChoke = m_bPeekChoke = m_bPeekStarted = m_bDesyncActive = false;
@@ -94,6 +102,7 @@ void CFakeLag::ResetSpecials()
 
 void CFakeLag::RecordOrigin(CTFPlayer* pLocal)
 {
+	// a command with 0 choked commands means the previous packet was sent: our current origin is what the server has
 	if (I::ClientState->chokedcommands || !pLocal->IsAlive())
 		return;
 
@@ -102,13 +111,14 @@ void CFakeLag::RecordOrigin(CTFPlayer* pLocal)
 	m_iSentCount = std::min(m_iSentCount + 1, 16);
 }
 
+// Rijin: anti_backtrack. If an enemy can only see us through a backtracked position, choke until we have moved past
+// the lag compensation teleport distance so those records stop being usable.
 void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 {
 	if (!(Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::AntiBacktrack) || m_iSentCount < 2)
 		return;
 
 	const auto& tNewest = m_aSent[m_iSentHead];
-	const auto& tPrev = m_aSent[(m_iSentHead + 15) % 16];
 
 	if (m_bAntiBTChoke)
 	{
@@ -117,16 +127,26 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 		F::PacketManager.SetChoke(bChoking);
 		m_bSpecial = true;
 
-		const float flDelta = (tNewest.m_vOrigin - tPrev.m_vOrigin).Length2DSqr() / std::max(1, tNewest.m_iTick - tPrev.m_iTick);
-		if (flDelta > 4096.f || !bChoking)
+		// the server only sees our origin when we send: once the next packet would land more than the lag compensation
+		// teleport distance (64u) from the last one, the old records are unusable and there is no point choking further
+		const float flMoved = (pLocal->m_vecOrigin() - tNewest.m_vOrigin).Length2DSqr();
+		if (flMoved > 4096.f * 1.21f || !bChoking)
 		{
 			F::PacketManager.SetChoke(false);
 			F::PacketManager.ForceSend(false);
 			m_bAntiBTChoke = false;
+			m_iAntiBTCooldown = I::GlobalVars->tickcount + TIME_TO_TICKS(0.5f); // always leave a window to actually send
 		}
 		return;
 	}
 
+	// choking is only worth it if we can cover the teleport distance within the choke limit; standing or crawling
+	// would just freeze us for 21 ticks without breaking anything
+	if (I::GlobalVars->tickcount < m_iAntiBTCooldown
+		|| pLocal->m_vecVelocity().Length2D() * TICK_INTERVAL * (F::PacketManager.GetMaxChokeTicks() - 1) < 64.f)
+		return;
+
+	// oldest origin still inside the ~200ms backtrack window
 	const int iOldestTick = I::GlobalVars->tickcount - TIME_TO_TICKS(0.2f);
 	Vec3 vFurthest = tNewest.m_vOrigin;
 	for (int i = 0; i < m_iSentCount; i++)
@@ -147,7 +167,7 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 		auto pEnemy = pEntity->As<CTFPlayer>();
 		auto pWeapon = pEnemy->m_hActiveWeapon()->As<CTFWeaponBase>();
 		const EWeaponType eType = ValidEnemy(pEnemy) && pWeapon ? SDK::GetWeaponType(pWeapon) : EWeaponType::UNKNOWN;
-		if (eType != EWeaponType::HITSCAN && eType != EWeaponType::MELEE)       
+		if (eType != EWeaponType::HITSCAN && eType != EWeaponType::MELEE) // projectiles, flamethrower, medigun... aren't lag compensated
 		{
 			m_bSeen[iIndex] = false;
 			continue;
@@ -156,6 +176,7 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 		const Vec3 vEnemyShoot = pEnemy->GetShootPos();
 		if (eType == EWeaponType::MELEE)
 		{
+			// cheaper than walking their records: heading our way and inside swing range*4 of where we were or are
 			const float flRange = pWeapon->GetSwingRange() * 4.f;
 			const Vec3 vEnemyOrigin = pEnemy->m_vecOrigin();
 			const Vec3 vVelocity = pEnemy->m_vecVelocity();
@@ -172,11 +193,11 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 			{
 				m_bSeen[iIndex] = true;
 				if (bNow)
-					continue;         
+					continue; // they see us for real, nothing to break
 			}
 		}
 
-		if (m_bSeen[iIndex])      
+		if (m_bSeen[iIndex]) // saw us, no longer does
 		{
 			m_bAntiBTChoke = true;
 			break;
@@ -184,6 +205,8 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 	}
 }
 
+// Rijin: peek_fakelag. Predict where we will be after latency+4 ticks; if that spot sees an enemy we can't see
+// right now, choke until we have seen them (or ran out of ticks), then send.
 void CFakeLag::PeekFakelag(CTFPlayer* pLocal)
 {
 	if (!(Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::Peek) || m_bAntiBTChoke)
@@ -208,13 +231,20 @@ void CFakeLag::PeekFakelag(CTFPlayer* pLocal)
 		const bool bChoking = I::ClientState->chokedcommands + 1 < F::PacketManager.GetMaxChokeTicks();
 		F::PacketManager.SetChoke(bChoking);
 		if ((I::ClientState->chokedcommands > 0 || !bSeen) && !bChoking)
+		{
 			m_bPeekChoke = false;
+			m_iPeekCooldown = I::GlobalVars->tickcount + TIME_TO_TICKS(0.5f); // no back to back chokes while sliding along a wall
+		}
 		return;
 	}
+
+	if (I::GlobalVars->tickcount < m_iPeekCooldown)
+		return;
 
 	auto pNetChan = I::EngineClient->GetNetChannelInfo();
 	const float flDelay = (pNetChan ? pNetChan->GetLatency(FLOW_OUTGOING) + pNetChan->GetLatency(FLOW_INCOMING) : 0.f) + TICKS_TO_TIME(4);
 
+	// linear extrapolation, plus gravity while airborne - cheap and good enough for a few ticks
 	Vec3 vPredicted = pLocal->m_vecOrigin() + pLocal->m_vecVelocity() * flDelay;
 	if (!pLocal->m_hGroundEntity())
 		vPredicted.z -= 0.5f * 800.f * flDelay * flDelay;
@@ -234,6 +264,8 @@ void CFakeLag::PeekFakelag(CTFPlayer* pLocal)
 	}
 }
 
+// Rijin: desync_sequences. When our animation sequence changes, send immediately then choke a full batch so the
+// new animation state reaches other clients as one update.
 void CFakeLag::DesyncAnimations(CTFPlayer* pLocal)
 {
 	if (!(Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::DesyncAnimations) || m_bAntiBTChoke || m_bPeekChoke)
@@ -262,6 +294,8 @@ void CFakeLag::DesyncAnimations(CTFPlayer* pLocal)
 
 	m_iLastSequence = iSequence;
 }
+
+/* ---- blastjump / unduck (unchanged) ---- */
 
 void CFakeLag::PreserveBlastJump(CTFPlayer* pLocal)
 {
@@ -305,6 +339,8 @@ void CFakeLag::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, bo
 	RecordOrigin(pLocal);
 	Prediction(pLocal, pCmd);
 
+	// special features run regardless of the fakelag mode; they stay quiet while attacking (unchoke on attack) and
+	// while DT/warp needs the ticks
 	m_bSpecial = false;
 	constexpr int iSpecials = Vars::Fakelag::OptionsEnum::AntiBacktrack | Vars::Fakelag::OptionsEnum::Peek | Vars::Fakelag::OptionsEnum::DesyncAnimations;
 	if (Vars::Fakelag::Options.Value & iSpecials)

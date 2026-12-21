@@ -10,6 +10,7 @@
 #include "../CritHack/CritHack.h"
 #include "../Ticks/Ticks.h"
 #include "FakeAngle/FakeAngle.h"
+#include "../PacketManip/AntiAim/AntiAim.h"
 #include "../World/World.h"
 
 enum ECritBoostUpdateType { kCritBoost_Ignore, kCritBoost_ForceRefresh };
@@ -1083,11 +1084,31 @@ void CVisuals::LocalAnimations(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserC
 	float flOldCurtime = I::GlobalVars->curtime;
 	I::GlobalVars->frametime = TICK_INTERVAL;
 	I::GlobalVars->curtime = TICKS_TO_TIME(pLocal->m_nTickBase());
+
+	// Stock TF2 only snaps feet/body yaw straight to eye yaw while moving; standing still, it's
+	// capped at 45 degrees per update unless this is set, which is why a real/fake yaw swap that's
+	// meant to be a full 180 shows up stuck sideways while standing. This is a plain per-entity
+	// flag on the anim state object, not engine-global state, so it carries none of the risk that
+	// touching I::GlobalVars->curtime did.
+	pAnimState->m_bForceAimYaw = true;
 	for (auto& vAngle : m_vAngles)
 	{
+		// AntiAim only ever writes the fake angle into pCmd on the tick that actually sends - every
+		// earlier (choked) entry already holds the real angle. Using the real angle here throughout
+		// instead keeps our own rendered body always facing where we're really looking, and does so
+		// by feeding Update() a consistent reference the whole way through rather than computing the
+		// real pose afterward and only swapping in the render angle - the pose parameters (walk
+		// cycle, torso lean) are relative to body yaw, so patching just the render angle on top of
+		// pose data computed for a different yaw is what caused the frozen/statue look before. This
+		// never touches what's networked (AntiAim already wrote the fake angle to pCmd itself) or
+		// the chams/hitbox snapshot (FakeAngle::Run, unchanged, still uses the fake angle).
+		Vec3 vUse = vAngle;
+		if (G::AntiAim)
+			vUse = { F::AntiAim.vRealAngles.x, F::AntiAim.vRealAngles.y, 0.f };
+
 		if (pLocal->IsTaunting() && pLocal->m_bAllowMoveDuringTaunt())
-			pLocal->m_flTauntYaw() = vAngle.y;
-		pAnimState->Update(pAnimState->m_flEyeYaw = vAngle.y, vAngle.x);
+			pLocal->m_flTauntYaw() = vUse.y;
+		pAnimState->Update(pAnimState->m_flEyeYaw = vUse.y, vUse.x);
 		pLocal->FrameAdvance(TICK_INTERVAL);
 	}
 	I::GlobalVars->frametime = flOldFrametime;

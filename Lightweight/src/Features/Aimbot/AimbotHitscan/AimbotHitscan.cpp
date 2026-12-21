@@ -425,13 +425,7 @@ int CAimbotHitscan::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBase* 
 		}
 	}
 
-	// if we're doubletapping, we can't change viewangles so work around that -rei
-	// but we can still crit both shots, yet amalgam doesn't crit both, nooby rei smh -phonster
-	// not that far? -Itas
-	// LOL -brutale
-	// LMAO -esoterik
-	// AAAAAAAAAHHHHHHHHH -Screaming man
-	// questionmark?
+	// if we're doubletapping, we can't change viewangles so work around that
 	static int iTargetBone = 0;
 	Vec3* pHoldAngle = F::Ticks.GetShootAngle(); if (pHoldAngle && bPlayer && vRecords.size() > 1)
 	{

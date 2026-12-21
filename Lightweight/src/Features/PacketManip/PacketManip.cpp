@@ -4,6 +4,8 @@
 #include "../Ticks/Ticks.h"
 #include "../Players/PlayerUtils.h"
 
+/* ---- packet manager (new) ---- */
+
 void CPacketManager::Begin(bool* pSendPacket)
 {
 	m_pSendPacket = pSendPacket;
@@ -28,6 +30,8 @@ void CPacketManager::Reset()
 
 int CPacketManager::GetMaxChokeTicks() const
 {
+	// Rijin caps this at 3 while DT is charged. Lightweight's DT stays as is, so use its own
+	// budget: what is left of sv_maxusrcmdprocessticks after the stored charge (see CTicks::CanChoke).
 	return std::clamp(F::Ticks.m_iMaxUsrCmdProcessTicks - F::Ticks.m_iShiftedTicks, 1, 22);
 }
 
@@ -64,6 +68,8 @@ void CPacketManager::ForceSend(bool bNextTick)
 			*m_pSendPacket = true;
 	}
 }
+
+/* ---- headshot threat (new) ---- */
 
 static inline bool WorldVisible(const Vec3& vFrom, const Vec3& vTo)
 {
@@ -124,6 +130,8 @@ void CHeadshotThreat::UpdateVis(CTFPlayer* pLocal)
 {
 	m_bVisDone = true;
 
+	// Rijin's 10 candidate head positions: eye, eye+16 and four 64u probes around the view yaw at both heights.
+	// Built lazily, only if a threat is far enough to need a real check.
 	Vec3 vPositions[10];
 	bool bBuilt = false;
 
@@ -159,6 +167,7 @@ void CHeadshotThreat::UpdateVis(CTFPlayer* pLocal)
 		if (bSeen)
 			continue;
 
+		// 64u ring around their eye in 45 degree steps, traced once and tested against every position
 		for (float flAng = -180.f; flAng < 180.f && !bSeen; flAng += 45.f)
 		{
 			const Vec3 vPoint = WorldPoint(vEye, flAng, 64.f);
@@ -186,6 +195,8 @@ int CHeadshotThreat::Get(CTFPlayer* pLocal, bool bCheatersOnly, bool bVisCheck)
 	return iCount;
 }
 
+/* ---- run (stock, unchanged) ---- */
+
 static inline bool AntiAimCheck(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd)
 {
 	return F::AntiAim.YawOn() && F::AntiAim.ShouldRun(pLocal, pWeapon, pCmd) && !F::Ticks.m_bRecharge
@@ -198,6 +209,6 @@ void CPacketManip::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd
 
 	*pSendPacket = true;
 	F::FakeLag.Run(pLocal, pWeapon, pCmd, pSendPacket);
-	if (AntiAimCheck(pLocal, pWeapon, pCmd) && !F::PacketManager.ForcedSend())
+	if (AntiAimCheck(pLocal, pWeapon, pCmd))
 		*pSendPacket = false;
 }
