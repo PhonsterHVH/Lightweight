@@ -59,9 +59,9 @@ void BytePatch::Unload()
 bool CBytePatches::Initialize()
 {
 	m_vPatches = {
-		BytePatch("engine.dll", "0F 87 ? ? ? ? 4A 63 84 2F", 0x0, "90 90 90 90 90 90"), // skybox fix
-		//BytePatch("server.dll", "75 ? 44 38 A7 ? ? ? ? 75 ? 41 3B DD", 0x0, "EB"), // listen server speedhack
-		BytePatch("vguimatsurface.dll", "66 83 FE ? 0F 84", 0x0, "66 83 FE 00"), // include '&' in text size
+		BytePatch("engine.dll", "0F 87 ? ? ? ? 4A 63 84 2F", 0x0, "90 90 90 90 90 90"),  
+		 
+		BytePatch("vguimatsurface.dll", "66 83 FE ? 0F 84", 0x0, "66 83 FE 00"),  
 	};
 
 	for (auto& tPatch : m_vPatches)

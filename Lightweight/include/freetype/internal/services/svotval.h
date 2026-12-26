@@ -43,13 +43,13 @@ FT_BEGIN_HEADER
     otv_validate_func  validate;
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVOTVAL_H_ */
+#endif  
 
 
-/* END */
+ 

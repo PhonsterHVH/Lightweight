@@ -33,9 +33,9 @@ struct Group_t
 	Glow_t m_tGlow = {};
 
 	bool m_bOffscreenArrows = false;
-	int m_iOffscreenArrowsCenterDistance = 100; // Center distance from the screen center.
-	int m_iOffscreenArrowsArcLength = 12; // Angular length in degrees.
-	int m_iOffscreenArrowsThickness = 9; // Arc line thickness in pixels.
+	int m_iOffscreenArrowsCenterDistance = 100;  
+	int m_iOffscreenArrowsArcLength = 12;  
+	int m_iOffscreenArrowsThickness = 9;  
 	float m_flOffscreenArrowsMaxDistance = 1000.f;
 
 	bool m_bPickupTimer = false;
@@ -61,7 +61,7 @@ private:
 public:
 	void Store(CTFPlayer* pLocal);
 
-	bool GetGroup(CBaseEntity* pEntity, Group_t*& pGroup, bool bModels = true); // cached
+	bool GetGroup(CBaseEntity* pEntity, Group_t*& pGroup, bool bModels = true);  
 	const std::unordered_map<CBaseEntity*, Group_t*>& GetGroup(bool bModels = true);
 
 	bool GetGroup(CBaseEntity* pEntity, CTFPlayer* pLocal, Group_t*& pGroup, bool bModels = true);
@@ -75,7 +75,7 @@ public:
 	bool Insert(std::size_t iIndex, const Group_t& tGroup, bool bActive = true);
 	bool Remove(std::size_t iIndex);
 
-	std::vector<Group_t> m_vGroups = {}; // lower indices have higher priority; index 0 is checked first
+	std::vector<Group_t> m_vGroups = {};  
 };
 
 ADD_FEATURE(CGroups, Groups);

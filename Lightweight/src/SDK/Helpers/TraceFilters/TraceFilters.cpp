@@ -85,12 +85,12 @@ bool CTraceFilterCollideable::ShouldHitEntity(IHandleEntity* pHandleEntity, int 
 	case ETFClassID::CObjectSentrygun:
 	case ETFClassID::CObjectDispenser: return nContentsMask & CONTENTS_MOVEABLE && (iObject == OBJECT_ALL ? true : iObject == OBJECT_NONE ? false : pEntity->m_iTeamNum() != iTeam);
 	case ETFClassID::CObjectTeleporter: return nContentsMask & CONTENTS_MOVEABLE;
-	//case ETFClassID::CTFBaseBoss:
-	//case ETFClassID::CTFTankBoss:
-	//case ETFClassID::CMerasmus:
-	//case ETFClassID::CEyeballBoss:
-	//case ETFClassID::CHeadlessHatman:
-	//case ETFClassID::CZombie: return nContentsMask & CONTENTS_MONSTER && bMisc;
+	 
+	 
+	 
+	 
+	 
+	 
 	case ETFClassID::CTFGrenadePipebombProjectile: return nContentsMask & CONTENTS_MOVEABLE && bMisc && pEntity->As<CTFGrenadePipebombProjectile>()->m_iType() == TF_GL_MODE_REMOTE_DETONATE;
 	}
 
@@ -106,7 +106,7 @@ bool CTraceFilterWorldAndPropsOnly::ShouldHitEntity(IHandleEntity* pHandleEntity
 	if (!pHandleEntity || pHandleEntity == pSkip)
 		return false;
 	if (pHandleEntity->GetRefEHandle().GetSerialNumber() == (1 << 15))
-		return nContentsMask & CONTENTS_SOLID && pHandleEntity->GetRefEHandle().GetEntryIndex() != iTeam; // team variable since cliententitylist can give nullptrs
+		return nContentsMask & CONTENTS_SOLID && pHandleEntity->GetRefEHandle().GetEntryIndex() != iTeam;  
 
 	auto pEntity = reinterpret_cast<CBaseEntity*>(pHandleEntity);
 	if (iTeam == -1) iTeam = pSkip ? pSkip->m_iTeamNum() : 0;

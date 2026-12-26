@@ -38,13 +38,13 @@ FT_BEGIN_HEADER
     FT_WinFnt_GetHeaderFunc  get_header;
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVWINFNT_H_ */
+#endif  
 
 
-/* END */
+ 

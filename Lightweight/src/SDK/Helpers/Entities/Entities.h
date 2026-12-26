@@ -6,8 +6,8 @@
 Enum(Entity,
 	PlayerAll, PlayerEnemy, PlayerTeam,
 	BuildingAll, BuildingEnemy, BuildingTeam,
-	/*PickupHealth, PickupAmmo, PickupMoney, PickupPowerup, PickupSpellbook, PickupGargoyle,*/
-	WorldProjectile,  WorldNPC, WorldBomb, /*WorldObjective,*/
+	 
+	WorldProjectile,  WorldNPC, WorldBomb,  
 	LocalStickies, LocalFlares, SniperDots,
 	Invalid, GroupsMax
 )

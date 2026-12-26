@@ -4,7 +4,7 @@
 #include "../../Core/Core.h"
 #include <format>
 
-// One definition per signature, generated from SignatureList.inl.
+ 
 namespace S
 {
 #define SIG_OFS(name, dll, pattern, offset) CSignature name(dll, pattern, offset, #name);
@@ -26,7 +26,7 @@ bool CSignature::Initialize()
 
 bool CSignatures::Initialize()
 {
-	// Expand the list into one Initialize() call per signature (no short-circuit: report every failure).
+	 
 #define SIG_OFS(name, dll, pattern, offset) if (!S::name.Initialize()) m_bFailed = true;
 #include "SignatureList.inl"
 

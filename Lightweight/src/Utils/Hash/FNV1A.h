@@ -10,7 +10,7 @@ namespace FNV1A
 	inline constexpr uint64_t uHash64 = 0xcbf29ce484222325;
 	inline constexpr uint64_t uPrime64 = 0x100000001b3;
 
-	// compile-time hashes
+	 
 	constexpr uint32_t Hash32Const(const char* szString, const uint32_t uValue = uHash32) noexcept
 	{
 		return (szString[0] == '\0') ? uValue : Hash32Const(&szString[1], (uValue ^ uint32_t(szString[0])) * uPrime32);
@@ -20,7 +20,7 @@ namespace FNV1A
 		return (szString[0] == '\0') ? uValue : Hash64Const(&szString[1], (uValue ^ uint64_t(szString[0])) * uPrime64);
 	}
 
-	// runtime hashes
+	 
 	inline uint32_t Hash32(const char* szString)
 	{
 		uint32_t uHashed = uHash32;

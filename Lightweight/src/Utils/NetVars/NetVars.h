@@ -1,8 +1,8 @@
 #pragma once
 #include "../Macros/Macros.h"
 
-// Only pointers to these are used here, so no SDK include is needed. That also lets NetVars.h be included FIRST
-// (e.g. from NetVars.cpp) without dragging in entity classes that need the NETVAR macros defined below.
+ 
+ 
 class RecvTable;
 class RecvProp;
 

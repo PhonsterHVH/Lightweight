@@ -72,7 +72,7 @@ public:
 	int m_iTickCount = 0;
 	float m_flSentInterp = -1.f;
 
-	TickRecord m_tRecord = {}; // for temporary use
+	TickRecord m_tRecord = {};  
 };
 
 ADD_FEATURE(CBacktrack, Backtrack);

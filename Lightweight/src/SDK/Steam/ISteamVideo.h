@@ -1,8 +1,8 @@
 //====== Copyright © 1996-2014 Valve Corporation, All rights reserved. =======
-//
-// Purpose: interface to Steam Video
-//
-//=============================================================================
+ 
+ 
+ 
+ 
 
 #ifndef ISTEAMVIDEO_H
 #define ISTEAMVIDEO_H
@@ -12,7 +12,7 @@
 
 #include "Steam_API_Common.h"
 
-// callbacks
+ 
 #if defined( VALVE_CALLBACK_PACK_SMALL )
 #pragma pack( push, 4 )
 #elif defined( VALVE_CALLBACK_PACK_LARGE )
@@ -24,20 +24,20 @@
 
 
 
-//-----------------------------------------------------------------------------
-// Purpose: Steam Video API
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 class ISteamVideo
 {
 public:
 
-	// Get a URL suitable for streaming the given Video app ID's video
+	 
 	virtual void GetVideoURL( AppId_t unVideoAppID ) = 0;
 
-	// returns true if user is uploading a live broadcast
+	 
 	virtual bool IsBroadcasting( int *pnNumViewers ) = 0;
 
-	// Get the OPF Details for 360 Video Playback
+	 
 	STEAM_CALL_BACK( GetOPFSettingsResult_t )
 	virtual void GetOPFSettings( AppId_t unVideoAppID ) = 0;
 	virtual bool GetOPFStringForApp( AppId_t unVideoAppID, char *pchBuffer, int32 *pnBufferSize ) = 0;
@@ -45,7 +45,7 @@ public:
 
 #define STEAMVIDEO_INTERFACE_VERSION "STEAMVIDEO_INTERFACE_V002"
 
-// Global interface accessor
+ 
 inline ISteamVideo *SteamVideo();
 STEAM_DEFINE_USER_INTERFACE_ACCESSOR( ISteamVideo *, SteamVideo, STEAMVIDEO_INTERFACE_VERSION );
 
@@ -65,4 +65,4 @@ STEAM_CALLBACK_END(2)
 #pragma pack( pop )
 
 
-#endif // ISTEAMVIDEO_H
+#endif  

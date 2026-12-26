@@ -40,7 +40,7 @@ FT_BEGIN_HEADER
 
 FT_END_HEADER
 
-#endif /* SVGINTERFACE_H_ */
+#endif  
 
 
-/* END */
+ 

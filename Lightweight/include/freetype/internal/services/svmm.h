@@ -27,12 +27,12 @@
 FT_BEGIN_HEADER
 
 
-  /*
-   * A service used to manage multiple-masters data in a given face.
-   *
-   * See the related APIs in `ftmm.h' (FT_MULTIPLE_MASTERS_H).
-   *
-   */
+   
+
+
+
+
+
 
 #define FT_SERVICE_ID_MULTI_MASTERS  "multi-masters"
 
@@ -50,15 +50,15 @@ FT_BEGIN_HEADER
                             FT_UInt   num_coords,
                             FT_Long*  coords );
 
-  /* use return value -1 to indicate that the new coordinates  */
-  /* are equal to the current ones; no changes are thus needed */
+   
+   
   typedef FT_Error
   (*FT_Set_Var_Design_Func)( FT_Face    face,
                              FT_UInt    num_coords,
                              FT_Fixed*  coords );
 
-  /* use return value -1 to indicate that the new coordinates  */
-  /* are equal to the current ones; no changes are thus needed */
+   
+   
   typedef FT_Error
   (*FT_Set_MM_Blend_Func)( FT_Face    face,
                            FT_UInt    num_coords,
@@ -146,7 +146,7 @@ FT_BEGIN_HEADER
     FT_Set_MM_WeightVector_Func           set_mm_weightvector;
     FT_Get_MM_WeightVector_Func           get_mm_weightvector;
 
-    /* for internal use; only needed for code sharing between modules */
+     
     FT_Construct_PS_Name_Func             construct_ps_name;
     FT_Var_Load_Delta_Set_Idx_Map_Func    load_delta_set_idx_map;
     FT_Var_Load_Item_Var_Store_Func       load_item_var_store;
@@ -203,12 +203,12 @@ FT_BEGIN_HEADER
     done_blend_                                                         \
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
-#endif /* SVMM_H_ */
+#endif  
 
 
-/* END */
+ 

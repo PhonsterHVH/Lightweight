@@ -45,12 +45,12 @@ FT_BEGIN_HEADER
     get_location_                                             \
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
-#endif /* SVTTGLYF_H_ */
+#endif  
 
 
-/* END */
+ 

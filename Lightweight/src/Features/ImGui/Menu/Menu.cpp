@@ -648,7 +648,7 @@ void CMenu::MenuAimbot(int iTab)
 				} EndSection();
 				if (Section("Crit Hack", 8))
 				{
-					FToggle(Vars::CritHack::ForceCrits, FToggleEnum::Left);
+					FKeybind(Vars::CritHack::ForceCrits, FKeybindEnum::Left);
 					FToggle(Vars::CritHack::AvoidRandomCrits, FToggleEnum::Right);
 					FToggle(Vars::CritHack::AlwaysMeleeCrit, FToggleEnum::Left);
 					FToggle(Vars::CritHack::CritEffects, FToggleEnum::Right);
@@ -1074,73 +1074,77 @@ void CMenu::MenuHVH(int iTab)
 			{
 				if (Section("Antiaim", 8))
 				{
-					FToggle(Vars::AntiAim::Enabled, FToggleEnum::Left);
-					FToggle(Vars::AntiAim::HidePitchOnShot, FToggleEnum::Right);
-					FDropdown(Vars::AntiAim::PitchReal, FDropdownEnum::Left);
-					FDropdown(Vars::AntiAim::PitchFake, FDropdownEnum::Right);
-					FDropdown(Vars::AntiAim::YawReal, FDropdownEnum::Left);
-					FDropdown(Vars::AntiAim::YawFake, FDropdownEnum::Right);
-					FDropdown(Vars::AntiAim::RealYawBase, FDropdownEnum::Left);
-					FDropdown(Vars::AntiAim::FakeYawBase, FDropdownEnum::Right);
-					FSlider(Vars::AntiAim::RealYawOffset, FSliderEnum::Left);
-					FSlider(Vars::AntiAim::FakeYawOffset, FSliderEnum::Right);
-					PushTransparent(Vars::AntiAim::YawReal.Value != Vars::AntiAim::YawEnum::Edge && Vars::AntiAim::YawReal.Value != Vars::AntiAim::YawEnum::Jitter);
-					{
-						FSlider(Vars::AntiAim::RealYawValue, FSliderEnum::Left);
-					}
-					PopTransparent();
-					PushTransparent(Vars::AntiAim::YawFake.Value != Vars::AntiAim::YawEnum::Edge && Vars::AntiAim::YawFake.Value != Vars::AntiAim::YawEnum::Jitter);
-					{
-						FSlider(Vars::AntiAim::FakeYawValue, FSliderEnum::Right);
-					}
-					PopTransparent();
-					PushTransparent(Vars::AntiAim::YawFake.Value != Vars::AntiAim::YawEnum::Spin && Vars::AntiAim::YawReal.Value != Vars::AntiAim::YawEnum::Spin);
-					{
-						FSlider(Vars::AntiAim::SpinSpeed, FSliderEnum::Left);
-					}
-					PopTransparent();
-					SetCursorPos({ GetWindowWidth() / 2 + GetStyle().WindowPadding.x / 2, GetRowPos() + H::Draw.Scale(8) });
-					FToggle(Vars::AntiAim::MinWalk, FToggleEnum::Left);
-				} EndSection();
-				if (Vars::Debug::Options.Value)
-				{
-					if (Section("##Debug Antiaim"))
-					{
-						FText("Debug", { 5, 5 });
-						if (FPopupButton("Debug", { 0, -5 }))
+					FToggle(Vars::AntiAim::Enabled, FToggleEnum::Left, &Hovered); FTooltip("Fakes your view angle sent to the server (yaw/pitch) separately from what you actually see", Hovered);
+					FToggle(Vars::AntiAim::MinWalk, FToggleEnum::Right, &Hovered); FTooltip("While standing still, fakes a tiny bit of movement so resolvers that rely on your real velocity see a walking state instead", Hovered);
+						FToggle(Vars::AntiAim::HidePitchOnShot, FToggleEnum::Left, &Hovered); FTooltip("On a hitscan shot, briefly sends a nonsense pitch (same shot direction) so the pitch other clients see when you fire is useless", Hovered);
+						FToggle(Vars::AntiAim::AntiAimLines, FToggleEnum::Right, &Hovered); FTooltip("Shows the real and sent anti-aim directions around your player", Hovered);
+						FDropdown(Vars::AntiAim::Threat, FDropdownEnum::Left, 0, &Hovered); FTooltip("Only antiaim while an enemy is there or something", Hovered);
+						FDropdown(Vars::Visuals::Hitbox::LocalHitboxes, FDropdownEnum::Right, -20, &Hovered); FTooltip("Shows your hitboxes", Hovered);
+						 
+						const ImVec2 vNextRow = GetCursorPos();
+						const auto vRow = *pRowSizes;
+						FColorPicker(Vars::Visuals::Hitbox::LocalHitboxRealHeadColor, FColorPickerEnum::SameLine | FColorPickerEnum::NoTooltip, { 0, H::Draw.Scale(20) }, { H::Draw.Scale(10), H::Draw.Scale(20) }, {}, &Hovered); FTooltip("Color for the real-angle head hitbox overlay.", Hovered);
+						FColorPicker(Vars::Visuals::Hitbox::LocalHitboxRealBodyColor, FColorPickerEnum::SameLine | FColorPickerEnum::NoTooltip, { H::Draw.Scale(-10), H::Draw.Scale(-20) }, { H::Draw.Scale(10), H::Draw.Scale(20) }, {}, &Hovered); FTooltip("Color for the real-angle body hitbox overlay.", Hovered);
+						FColorPicker(Vars::Visuals::Hitbox::LocalHitboxFakeHeadColor, FColorPickerEnum::SameLine | FColorPickerEnum::NoTooltip, { 0, H::Draw.Scale(20) }, { H::Draw.Scale(10), H::Draw.Scale(20) }, {}, &Hovered); FTooltip("Color for the sent-angle head hitbox overlay.", Hovered);
+						FColorPicker(Vars::Visuals::Hitbox::LocalHitboxFakeBodyColor, FColorPickerEnum::SameLine | FColorPickerEnum::NoTooltip, { H::Draw.Scale(-10), H::Draw.Scale(-20) }, { H::Draw.Scale(10), H::Draw.Scale(20) }, {}, &Hovered); FTooltip("Color for the sent-angle body hitbox overlay.", Hovered);
+						*pRowSizes = vRow;
+						SetCursorPos(vNextRow); DebugDummy({});
+						FDropdown(Vars::AntiAim::PitchFake, FDropdownEnum::Left, 0, &Hovered); FTooltip("Pitch Other players see", Hovered);
+						FDropdown(Vars::AntiAim::PitchReal, FDropdownEnum::Right, 0, &Hovered); FTooltip("Pitch Other players see Auto uses a per-class/weapon known-good extreme pitch.", Hovered);
+						FDropdown(Vars::AntiAim::YawFake, FDropdownEnum::Left, 0, &Hovered); FTooltip("Yaw Other players see", Hovered);
+						FDropdown(Vars::AntiAim::YawReal, FDropdownEnum::Right, 0, &Hovered); FTooltip("Yaw Other players see Freestand builds a temporary pose for each candidate yaw at the pitch being sent, then checks visibility across sampled head, torso, arm and leg hitbox positions. It selects the least exposed candidate and falls back to Offset when there is no useful target or no meaningful cover difference.", Hovered);
+						FDropdown(Vars::AntiAim::FakeYawBase, FDropdownEnum::Left, 0, &Hovered); FTooltip("What the fake offset/value is measured from.", Hovered);
+						FDropdown(Vars::AntiAim::RealYawBase, FDropdownEnum::Right, 0, &Hovered); FTooltip("What the real offset/value is measured from: your view, the closest hitscan enemy, or the closest scoped sniper.", Hovered);
+						FSlider(Vars::AntiAim::FakeYawOffset, FSliderEnum::Left, nullptr, &Hovered); FTooltip("Added to the fake base yaw.", Hovered);
+						FSlider(Vars::AntiAim::RealYawOffset, FSliderEnum::Right, nullptr, &Hovered); FTooltip("Added to the real base yaw. 180 = facing directly away from it.", Hovered);
+						PushTransparent(Vars::AntiAim::YawFake.Value != Vars::AntiAim::YawEnum::Dynamic);
 						{
-							FToggle(Vars::AntiAim::AntiAimLines);
-
-							EndPopup();
+							FSlider(Vars::AntiAim::FakeYawValue, FSliderEnum::Left, nullptr, &Hovered); FTooltip("The second fake offset Dynamic alternates to.", Hovered);
 						}
-					} EndSection();
-				}
+						PopTransparent();
+						PushTransparent(Vars::AntiAim::YawReal.Value != Vars::AntiAim::YawEnum::Dynamic);
+						{
+							FSlider(Vars::AntiAim::RealYawValue, FSliderEnum::Right, nullptr, &Hovered); FTooltip("The second real offset Dynamic alternates to.", Hovered);
+						}
+						PopTransparent();
+						PushTransparent(Vars::AntiAim::YawFake.Value != Vars::AntiAim::YawEnum::Spin && Vars::AntiAim::YawReal.Value != Vars::AntiAim::YawEnum::Spin);
+						{
+							FSlider(Vars::AntiAim::SpinSpeed, FSliderEnum::Left, nullptr, &Hovered); FTooltip("Degrees per tick the Spin mode rotates at.", Hovered);
+						}
+						PopTransparent();
+						PushTransparent(Vars::AntiAim::YawFake.Value != Vars::AntiAim::YawEnum::Dynamic && Vars::AntiAim::YawReal.Value != Vars::AntiAim::YawEnum::Dynamic);
+						{
+							FSlider(Vars::AntiAim::DynamicRate, FSliderEnum::Right, nullptr, &Hovered); FTooltip("How often Dynamic swaps between its two offsets.", Hovered);
+						}
+						PopTransparent();
+					SameLine(); DebugDummy({ 0, H::Draw.Scale(48) });
+				} EndSection();
 				if (Section("Resolver", 8))
 				{
-					FToggle(Vars::Resolver::Enabled, FToggleEnum::Left);
+					FToggle(Vars::Resolver::Enabled, FToggleEnum::Left, &Hovered); FTooltip("Uses resolved yaw, pitch and minwalk values when building enemy backtrack records.", Hovered);
 					PushTransparent(!Vars::Resolver::Enabled.Value);
 					{
-						FToggle(Vars::Resolver::AutoResolve, FToggleEnum::Right);
+						FToggle(Vars::Resolver::AutoResolve, FToggleEnum::Right, &Hovered); FTooltip("After a shot gets no damage confirmation, adjusts the target's stored yaw or pitch guess.", Hovered);
 						PushTransparent(Transparent || !Vars::Resolver::AutoResolve.Value);
 						{
-							FToggle(Vars::Resolver::AutoResolveCheatersOnly, FToggleEnum::Left);
-							FToggle(Vars::Resolver::AutoResolveHeadshotOnly, FToggleEnum::Right);
+							FToggle(Vars::Resolver::AutoResolveCheatersOnly, FToggleEnum::Left, &Hovered); FTooltip("Limits automatic corrections to players marked with the Cheater tag.", Hovered);
+							FToggle(Vars::Resolver::AutoResolveHeadshotOnly, FToggleEnum::Right, &Hovered); FTooltip("Only updates after a headshot-eligible shot at the head.", Hovered);
 							PushTransparent(Transparent || !Vars::Resolver::AutoResolveYawAmount.Value);
 							{
-								FSlider(Vars::Resolver::AutoResolveYawAmount, FSliderEnum::Left);
+								FSlider(Vars::Resolver::AutoResolveYawAmount, FSliderEnum::Left, nullptr, &Hovered); FTooltip("Yaw adjustment added after an unconfirmed shot. 0 disables yaw correction.", Hovered);
 							}
 							PopTransparent();
 							PushTransparent(Transparent || !Vars::Resolver::AutoResolvePitchAmount.Value);
 							{
-								FSlider(Vars::Resolver::AutoResolvePitchAmount, FSliderEnum::Right);
+								FSlider(Vars::Resolver::AutoResolvePitchAmount, FSliderEnum::Right, nullptr, &Hovered); FTooltip("Pitch adjustment added after an unconfirmed shot. 0 disables pitch correction.", Hovered);
 							}
 							PopTransparent();
 						}
 						PopTransparent();
-						FSlider(Vars::Resolver::CycleYaw, FSliderEnum::Left);
-						FSlider(Vars::Resolver::CyclePitch, FSliderEnum::Right);
-						FToggle(Vars::Resolver::CycleView, FToggleEnum::Left);
-						FToggle(Vars::Resolver::CycleMinwalk, FToggleEnum::Right);
+						FSlider(Vars::Resolver::CycleYaw, FSliderEnum::Left, nullptr, &Hovered); FTooltip("Degrees added to the closest-to-crosshair target's yaw guess every 0.5 seconds; 0 disables cycling.", Hovered);
+						FSlider(Vars::Resolver::CyclePitch, FSliderEnum::Right, nullptr, &Hovered); FTooltip("Degrees added to the closest target's out-of-bounds pitch guess every 0.5 seconds; sniper dots override it.", Hovered);
+						FToggle(Vars::Resolver::CycleView, FToggleEnum::Left, &Hovered); FTooltip("Alternates the yaw reference between the target's sent angle and the direction toward you.", Hovered);
+						FToggle(Vars::Resolver::CycleMinwalk, FToggleEnum::Right, &Hovered); FTooltip("Alternates whether the target is treated as minwalking.", Hovered);
 					}
 					PopTransparent();
 				} EndSection();
@@ -1149,32 +1153,32 @@ void CMenu::MenuHVH(int iTab)
 			{
 				if (Section("Doubletap", 8))
 				{
-					FToggle(Vars::Doubletap::Doubletap, FToggleEnum::Left);
-					FToggle(Vars::Doubletap::Warp, FToggleEnum::Right);
-					FToggle(Vars::Doubletap::RechargeTicks, FToggleEnum::Left);
-					FToggle(Vars::Doubletap::AntiWarp, FToggleEnum::Right);
-					FSlider(Vars::Doubletap::TickLimit, FSliderEnum::Left);
-					FSlider(Vars::Doubletap::WarpRate, FSliderEnum::Right);
-					FSlider(Vars::Doubletap::RechargeLimit, FSliderEnum::Left);
-					FSlider(Vars::Doubletap::PassiveRecharge, FSliderEnum::Right);
+					FToggle(Vars::Doubletap::Doubletap, FToggleEnum::Left, &Hovered); FTooltip("Uses stored ticks to send an eligible attack with multiple command ticks.", Hovered);
+					FToggle(Vars::Doubletap::Warp, FToggleEnum::Right, &Hovered); FTooltip("Uses stored ticks to advance commands in a burst, attacks force a packet send.", Hovered);
+					FToggle(Vars::Doubletap::RechargeTicks, FToggleEnum::Left, &Hovered); FTooltip("Rebuilds stored ticks automatically whenever recharge is available.", Hovered);
+					FToggle(Vars::Doubletap::AntiWarp, FToggleEnum::Right, &Hovered); FTooltip("Counters movement during a shifted attack to keep its starting position more consistent.", Hovered);
+					FSlider(Vars::Doubletap::TickLimit, FSliderEnum::Left, nullptr, &Hovered); FTooltip("Stored ticks required before Doubletap can trigger, also sets its shift size.", Hovered);
+					FSlider(Vars::Doubletap::WarpRate, FSliderEnum::Right, nullptr, &Hovered); FTooltip("How many stored ticks Warp spends per activation.", Hovered);
+					FSlider(Vars::Doubletap::RechargeLimit, FSliderEnum::Left, nullptr, &Hovered); FTooltip("Maximum number of shifted ticks kept available for use.", Hovered);
+					FSlider(Vars::Doubletap::PassiveRecharge, FSliderEnum::Right, nullptr, &Hovered); FTooltip("Passive recharge rate in ticks per second. 0 disables it; it works without Recharge ticks.", Hovered);
 				} EndSection();
 				if (Section("Fakelag"))
 				{
-					FDropdown(Vars::Fakelag::Fakelag, FSliderEnum::Left);
-					FDropdown(Vars::Fakelag::Options, FDropdownEnum::Right);
+					FDropdown(Vars::Fakelag::Fakelag, FDropdownEnum::Left, 0, &Hovered); FTooltip("Off sends normally; Plain holds a fixed count; Random samples a range; Adaptive scales with movement.", Hovered);
+					FDropdown(Vars::Fakelag::Options, FDropdownEnum::Right, 0, &Hovered); FTooltip("Only moving needs input, On unduck chokes the stand-up transition, Not airborne skips air, Anti backtrack waits out old records, Peek checks predicted visibility, Desync batches animation changes.", Hovered);
 					PushTransparent(Vars::Fakelag::Fakelag.Value != Vars::Fakelag::FakelagEnum::Plain && Vars::Fakelag::Fakelag.Value != Vars::Fakelag::FakelagEnum::Adaptive);
 					{
-						FSlider(Vars::Fakelag::PlainTicks, FSliderEnum::Left);
+						FSlider(Vars::Fakelag::PlainTicks, FSliderEnum::Left, nullptr, &Hovered); FTooltip("Maximum commands held in Plain mode, server limits can reduce the actual count.", Hovered);
 					}
 					PopTransparent();
 					PushTransparent(Vars::Fakelag::Fakelag.Value != Vars::Fakelag::FakelagEnum::Random);
 					{
-						FSlider(Vars::Fakelag::RandomTicks, FSliderEnum::Right);
+						FSlider(Vars::Fakelag::RandomTicks, FSliderEnum::Right, nullptr, &Hovered); FTooltip("Lower and upper bounds sampled for each Random cycle.", Hovered);
 					}
 					PopTransparent();
-					FDropdown(Vars::Fakelag::Threat);
-					FToggle(Vars::Fakelag::UnchokeOnAttack, FToggleEnum::Left);
-					FToggle(Vars::Fakelag::RetainBlastJump, FToggleEnum::Right);
+					FDropdown(Vars::Fakelag::Threat, FDropdownEnum::None, 0, &Hovered); FTooltip("Waits for a headshot threat, visible enemy, or tagged cheater, the selected mode decides which qualifies", Hovered);
+					FToggle(Vars::Fakelag::UnchokeOnAttack, FToggleEnum::Left, &Hovered); FTooltip("Sends a packet when you attack instead of delaying it with fakelag", Hovered);
+					FToggle(Vars::Fakelag::RetainBlastJump, FToggleEnum::Right, &Hovered); FTooltip("Keeps the blastjump landing transition choked instead of sending it immediately", Hovered);
 				} EndSection();
 				if (Vars::Debug::Options.Value)
 				{
@@ -1183,7 +1187,7 @@ void CMenu::MenuHVH(int iTab)
 						FText("Debug", { 5, 5 });
 						if (FPopupButton("Debug", { 0, -5 }))
 						{
-							FToggle(Vars::Fakelag::RetainSoldierOnly);
+							FToggle(Vars::Fakelag::RetainSoldierOnly, FToggleEnum::None, &Hovered); FTooltip("Limits blastjump retention to Soldier.", Hovered);
 
 							EndPopup();
 						}
@@ -1191,13 +1195,13 @@ void CMenu::MenuHVH(int iTab)
 				}
 				if (Section("Auto Peek", 8))
 				{
-					FToggle(Vars::AutoPeek::Enabled);
+					FKeybind(Vars::AutoPeek::Enabled, FKeybindEnum::None, &Hovered); FTooltip("Walks you back on-shot", Hovered);
 				} EndSection();
 				if (Section("Speedhack", 8))
 				{
 					PushTransparent(Vars::Speedhack::Scale.Value == 1);
 					{
-						FSlider(Vars::Speedhack::Scale);
+						FSlider(Vars::Speedhack::Scale, FSliderEnum::None, nullptr, &Hovered); FTooltip("Command ticks processed per engine move. 1 leaves normal timing unchanged", Hovered);
 					}
 					PopTransparent();
 				} EndSection();
@@ -1420,7 +1424,7 @@ void CMenu::MenuVisuals(int iTab)
 				} EndSection();
 				if (Section("Thirdperson", 8))
 				{
-					FToggle(Vars::Visuals::Thirdperson::Enabled, FToggleEnum::Left);
+					FKeybind(Vars::Visuals::Thirdperson::Enabled, FKeybindEnum::Left);
 					FToggle(Vars::Visuals::Thirdperson::Crosshair, FToggleEnum::Right);
 					FSlider(Vars::Visuals::Thirdperson::Distance);
 					FSlider(Vars::Visuals::Thirdperson::Right);
@@ -1514,8 +1518,8 @@ void CMenu::MenuVisuals(int iTab)
 
 					FSDropdown(Vars::Menu::CheatTitle, FDropdownEnum::Left);
 					FSDropdown(Vars::Menu::CheatTag, FDropdownEnum::Right);
-					FKeybind(Vars::Menu::PrimaryKey, FButtonEnum::Left, { Vars::Menu::SecondaryKey[DEFAULT_BIND], VK_LBUTTON, VK_RBUTTON });
-					FKeybind(Vars::Menu::SecondaryKey, FButtonEnum::Right | FButtonEnum::SameLine, { Vars::Menu::PrimaryKey[DEFAULT_BIND], VK_LBUTTON, VK_RBUTTON });
+					FKeybind(Vars::Menu::PrimaryKey, FKeybindEnum::Left, { Vars::Menu::SecondaryKey[DEFAULT_BIND], VK_LBUTTON, VK_RBUTTON });
+					FKeybind(Vars::Menu::SecondaryKey, FKeybindEnum::Right, { Vars::Menu::PrimaryKey[DEFAULT_BIND], VK_LBUTTON, VK_RBUTTON });
 				} EndSection();
 			}
 			TableNextColumn();
@@ -2995,7 +2999,6 @@ void CMenu::MenuSettings(int iTab)
 				FDropdown("Type", &tBind.m_iType, { "Key", "Class", "Weapon type", "Item slot", "Misc" }, {}, FDropdownEnum::Left);
 				switch (tBind.m_iType)
 				{
-				case BindEnum::Key: FDropdown("Behavior", &tBind.m_iInfo, { "Hold", "Toggle", "Double click" }, {}, FDropdownEnum::Right); break;
 				case BindEnum::Class: FDropdown("Class", &tBind.m_iInfo, { "Scout", "Soldier", "Pyro", "Demoman", "Heavy", "Engineer", "Medic", "Sniper", "Spy" }, {}, FDropdownEnum::Right); break;
 				case BindEnum::WeaponType: FDropdown("Weapon type", &tBind.m_iInfo, { "Hitscan", "Projectile", "Melee", "Throwable" }, {}, FDropdownEnum::Right); break;
 				case BindEnum::ItemSlot: FDropdown("Item slot", &tBind.m_iInfo, { "1", "2", "3", "4", "5", "6", "7", "8", "9" }, {}, FDropdownEnum::Right); break;
@@ -3010,14 +3013,14 @@ void CMenu::MenuSettings(int iTab)
 				tBind.m_bNot = iNot;
 				FDropdown("Visibility", &tBind.m_iVisibility, { "Always", "While active", "Hidden" }, {}, FDropdownEnum::Right);
 				if (tBind.m_iType == 0)
-					FKeybind("Key", tBind.m_iKey, FButtonEnum::None, { Vars::Menu::PrimaryKey[DEFAULT_BIND], Vars::Menu::SecondaryKey[DEFAULT_BIND] }, { 0, 40 }, -96);
+					FKeybind("Key", tBind, FKeybindEnum::Left);
 
 				bool bCreate = false, bClear = false, bParent = true;
 				if (tBind.m_iParent != DEFAULT_BIND)
 					bParent = F::Binds.m_vBinds.size() > tBind.m_iParent;
 
 				SetCursorPos({ GetWindowWidth() - H::Draw.Scale(96), H::Draw.Scale(48) });
-				PushDisabled(!bParent || !(tBind.m_iType == BindEnum::Key ? tBind.m_iKey : true));
+				PushDisabled(!bParent || !(tBind.m_iType == BindEnum::Key ? tBind.m_iKey || tBind.m_iInfo == BindEnum::KeyEnum::Always : true));
 				{
 					bool bMatch = iBind != DEFAULT_BIND && F::Binds.m_vBinds.size() > iBind;
 					bCreate = FButton(bMatch ? ICON_MD_SETTINGS : ICON_MD_ADD, FButtonEnum::None, { 40, 40 }, 0, F::Render.IconFont);
@@ -3114,6 +3117,7 @@ void CMenu::MenuSettings(int iTab)
 						case BindEnum::KeyEnum::Hold: { sType = "hold"; break; }
 						case BindEnum::KeyEnum::Toggle: { sType = "toggle"; break; }
 						case BindEnum::KeyEnum::DoubleClick: { sType = "double"; break; }
+						case BindEnum::KeyEnum::Always: { sType = "always"; break; }
 						}
 						sInfo = U::KeyHandler.String(_tBind.m_iKey);
 						break;
@@ -3295,14 +3299,13 @@ void CMenu::MenuSettings(int iTab)
 						FDropdown("Type", &_tBind.m_iType, { "Key", "Class", "Weapon type", "Item slot", "Misc" }, {}, FDropdownEnum::Left);
 						switch (_tBind.m_iType)
 						{
-						case BindEnum::Key: FDropdown("Behavior", &_tBind.m_iInfo, { "Hold", "Toggle", "Double click" }, {}, FDropdownEnum::Right); break;
 						case BindEnum::Class: FDropdown("Class", &_tBind.m_iInfo, { "Scout", "Soldier", "Pyro", "Demoman", "Heavy", "Engineer", "Medic", "Sniper", "Spy" }, {}, FDropdownEnum::Right); break;
 						case BindEnum::WeaponType: FDropdown("Weapon type", &_tBind.m_iInfo, { "Hitscan", "Projectile", "Melee", "Throwable" }, {}, FDropdownEnum::Right); break;
 						case BindEnum::ItemSlot: FDropdown("Item slot", &_tBind.m_iInfo, { "1", "2", "3", "4", "5", "6", "7", "8", "9" }, {}, FDropdownEnum::Right); break;
 						case BindEnum::Misc: FDropdown("Misc", &_tBind.m_iInfo, { "Spectated", "Spectated 1st", "Spectated 3rd", "##Divider", "Zoomed", "Aiming" }, {}, FDropdownEnum::Right); break;
 						}
 						if (_tBind.m_iType == BindEnum::Key)
-							FKeybind("Key", _tBind.m_iKey);
+							FKeybind("Key", _tBind);
 
 						PopStyleVar();
 						EndPopup();
@@ -3785,7 +3788,10 @@ void CMenu::MenuSearch(std::string sSearch)
 	{
 		int iWidgetEnum = WidgetEnum::Invalid, iTypeEnum = WidgetEnum::Invalid;
 		if (auto pVar = pBase->As<bool>())
-			iWidgetEnum = iTypeEnum = WidgetEnum::FToggle;
+		{
+			iWidgetEnum = pVar->m_iFlags & KEYBIND ? int(WidgetEnum::FKeybind) : int(WidgetEnum::FToggle);
+			iTypeEnum = WidgetEnum::FToggle;
+		}
 		else if (auto pVar = pBase->As<int>())
 		{
 			if (!pVar->m_vValues.empty()
@@ -3794,7 +3800,7 @@ void CMenu::MenuSearch(std::string sSearch)
 			else if (pVar->m_sExtra)
 				iWidgetEnum = WidgetEnum::FISlider, iTypeEnum = WidgetEnum::FSlider;
 			else
-				iWidgetEnum = iTypeEnum = WidgetEnum::FKeybind;
+				iWidgetEnum = WidgetEnum::FKeybind, iTypeEnum = WidgetEnum::FToggle;
 		}
 		else if (auto pVar = pBase->As<float>())
 			iWidgetEnum = WidgetEnum::FFSlider, iTypeEnum = WidgetEnum::FSlider;
@@ -3831,6 +3837,7 @@ void CMenu::MenuSearch(std::string sSearch)
 				switch (iWidgetEnum)
 				{
 				case WidgetEnum::FToggle:
+				case WidgetEnum::FKeybind:
 				case WidgetEnum::FISlider:
 				case WidgetEnum::FFSlider:
 				case WidgetEnum::FIRSlider:
@@ -3948,8 +3955,15 @@ void CMenu::MenuSearch(std::string sSearch)
 		}
 		case WidgetEnum::FKeybind:
 		{
+			const int iSide = !(i % 2) ? FKeybindEnum::Left : FKeybindEnum::Right;
+			if (auto pVar = pBase->As<bool>())
+			{
+				FKeybind(*pVar, iSide);
+				break;
+			}
+
 			auto pVar = pBase->As<int>();
-			std::vector<int> vIgnore;
+			std::vector<int> vIgnore = { Vars::Menu::PrimaryKey[DEFAULT_BIND], Vars::Menu::SecondaryKey[DEFAULT_BIND] };
 			switch (FNV1A::Hash32(pVar->Name()))
 			{
 			case FNV1A::Hash32Const("Vars::Menu::PrimaryKey"):
@@ -3957,11 +3971,8 @@ void CMenu::MenuSearch(std::string sSearch)
 				break;
 			case FNV1A::Hash32Const("Vars::Menu::SecondaryKey"):
 				vIgnore = { Vars::Menu::PrimaryKey[DEFAULT_BIND], VK_LBUTTON, VK_RBUTTON };
-				break;
-			default:
-				vIgnore = { Vars::Menu::PrimaryKey[DEFAULT_BIND], Vars::Menu::SecondaryKey[DEFAULT_BIND] };
 			}
-			FKeybind(iOverride != -1 ? pVar->m_vNames[iOverride] : pVar->m_vNames.front(), pVar->Map[DEFAULT_BIND], !(i % 2) ? FButtonEnum::Left : FButtonEnum::Right | FButtonEnum::SameLine, vIgnore);
+			FKeybind(*pVar, iSide, vIgnore);
 			break;
 		}
 		}
@@ -4089,12 +4100,67 @@ void CMenu::AddResizableDraggable(const char* sLabel, ConfigVar<WindowBox_t>& tV
 struct BindInfo_t
 {
 	const char* sName;
-	std::string sInfo;
-	std::string sState;
+	std::string sType;
+	std::string sKey;
+	std::string sValue;
 
 	int iBind;
 	Bind_t& tBind;
 };
+ 
+static std::string BindValue(const Bind_t& tBind)
+{
+	if (tBind.m_vVars.empty())
+		return tBind.m_bActive ? "on" : "off";
+
+	BaseVar* pBase = tBind.m_vVars.front();
+	auto fNumber = [](const char* sFormat, auto tValue)
+	{
+		char sBuffer[64] = {};
+		snprintf(sBuffer, sizeof(sBuffer), sFormat, tValue);
+		return std::string(sBuffer);
+	};
+
+	std::string sValue = tBind.m_bActive ? "on" : "off";  
+	if (auto pVar = pBase->As<bool>())
+		sValue = pVar->Value ? "on" : "off";
+	else if (auto pVar = pBase->As<int>())
+	{
+		if (!pVar->m_vValues.empty())
+		{
+			const bool bMulti = pVar->m_iFlags & DROPDOWN_MULTI;
+			std::string sEntries;
+			int i = 0; for (auto sEntry : pVar->m_vValues)
+			{
+				if (FNV1A::Hash32(sEntry) == FNV1A::Hash32Const("##Divider"))
+					continue;
+
+				if (bMulti ? i < 32 && pVar->Value & (1u << i) : pVar->Value == i)
+					sEntries += (sEntries.empty() ? "" : ", ") + ImGui::StripDoubleHash(sEntry);
+				i++;
+			}
+			sValue = sEntries.empty() ? "none" : sEntries;
+		}
+		else if (pVar->m_sExtra)
+			sValue = fNumber(pVar->m_sExtra, pVar->Value);
+		else
+			sValue = std::to_string(pVar->Value);
+	}
+	else if (auto pVar = pBase->As<float>())
+		sValue = fNumber(pVar->m_sExtra ? pVar->m_sExtra : "%g", pVar->Value);
+	else if (auto pVar = pBase->As<IntRange_t>())
+		sValue = std::format("{} - {}", pVar->Value.Min, pVar->Value.Max);
+	else if (auto pVar = pBase->As<FloatRange_t>())
+		sValue = std::format("{:g} - {:g}", pVar->Value.Min, pVar->Value.Max);
+	else if (auto pVar = pBase->As<std::string>())
+		sValue = pVar->Value;
+
+	sValue = ImGui::TruncateText(sValue, int(H::Draw.Scale(140)));
+	if (tBind.m_vVars.size() > 1)
+		sValue += std::format(" +{}", tBind.m_vVars.size() - 1);
+	return sValue;
+}
+
 void CMenu::DrawBinds()
 {
 	using namespace ImGui;
@@ -4111,6 +4177,9 @@ void CMenu::DrawBinds()
 			if (iParent != tBind.m_iParent || !tBind.m_bEnabled && !m_bIsOpen)
 				continue;
 
+			if (tBind.m_iType == BindEnum::Key && !tBind.m_iKey && tBind.m_iInfo != BindEnum::KeyEnum::Always && !m_bIsOpen)
+				continue;  
+
 			if (tBind.m_iVisibility == BindVisibilityEnum::Always || tBind.m_iVisibility == BindVisibilityEnum::WhileActive && tBind.m_bActive || m_bIsOpen)
 			{
 				std::string sType; std::string sInfo;
@@ -4122,8 +4191,9 @@ void CMenu::DrawBinds()
 					case BindEnum::KeyEnum::Hold: { sType = "hold"; break; }
 					case BindEnum::KeyEnum::Toggle: { sType = "toggle"; break; }
 					case BindEnum::KeyEnum::DoubleClick: { sType = "double"; break; }
+					case BindEnum::KeyEnum::Always: { sType = "always"; break; }
 					}
-					sInfo = U::KeyHandler.String(tBind.m_iKey);
+					sInfo = tBind.m_iInfo == BindEnum::KeyEnum::Always ? "" : KeybindName(tBind.m_iKey);
 					break;
 				case BindEnum::Class:
 					sType = "class";
@@ -4183,7 +4253,7 @@ void CMenu::DrawBinds()
 				if (tBind.m_bNot && (tBind.m_iType != BindEnum::Key || tBind.m_iInfo == BindEnum::KeyEnum::Hold))
 					sInfo = std::format("not {}", sInfo);
 
-				vInfo.emplace_back(tBind.m_sName.c_str(), sType, sInfo, iBind, tBind);
+				vInfo.emplace_back(tBind.m_sName.c_str(), sType, sInfo, BindValue(tBind), iBind, tBind);
 			}
 
 			if (tBind.m_bActive || m_bIsOpen)
@@ -4199,29 +4269,27 @@ void CMenu::DrawBinds()
 	if (tDragBox != tOld)
 		SetNextWindowPos({ float(tDragBox.x), float(tDragBox.y) }, ImGuiCond_Always);
 
-	float flNameWidth = 0, flInfoWidth = 0, flStateWidth = 0;
+	float flTypeWidth = 0, flKeyWidth = 0, flNameWidth = 0, flValueWidth = 0;
 	PushFont(F::Render.FontSmall);
-	for (auto& [sName, sInfo, sState, iBind, tBind] : vInfo)
+	for (auto& [sName, sType, sKey, sValue, iBind, tBind] : vInfo)
 	{
+		flTypeWidth = std::max(flTypeWidth, FCalcTextSize(sType.c_str()).x);
+		flKeyWidth = std::max(flKeyWidth, FCalcTextSize(sKey.c_str()).x);
 		flNameWidth = std::max(flNameWidth, FCalcTextSize(sName).x);
-		flInfoWidth = std::max(flInfoWidth, FCalcTextSize(sInfo.c_str()).x);
-		flStateWidth = std::max(flStateWidth, FCalcTextSize(sState.c_str()).x);
+		flValueWidth = std::max(flValueWidth, FCalcTextSize(sValue.c_str()).x);
 	}
 	PopFont();
-	flNameWidth += H::Draw.Scale(9), flInfoWidth += H::Draw.Scale(9), flStateWidth += H::Draw.Scale(9);
+	flTypeWidth += H::Draw.Scale(9), flKeyWidth += H::Draw.Scale(9), flNameWidth += H::Draw.Scale(9), flValueWidth += H::Draw.Scale(9);
 
-	float flWidth = flNameWidth + flInfoWidth + flStateWidth + (m_bIsOpen ? H::Draw.Scale(113) : H::Draw.Scale(14));
-	float flHeight = H::Draw.Scale(18 * vInfo.size() + (Vars::Menu::BindWindowTitle.Value ? 42 : 12));
+	float flWidth = flTypeWidth + flKeyWidth + flNameWidth + flValueWidth + (m_bIsOpen ? H::Draw.Scale(113) : H::Draw.Scale(14));
+	float flHeight = H::Draw.Scale(18 * vInfo.size() + (Vars::Menu::BindWindowTitle.Value ? 40 : 12));
 	SetNextWindowSize({ flWidth, flHeight }, ImGuiCond_Always);
 	PushStyleVar(ImGuiStyleVar_WindowMinSize, { H::Draw.Scale(40), H::Draw.Scale(40) });
 	if (Begin("Binds", nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoSavedSettings))
 	{
 		ImVec2 vWindowPos = GetWindowPos();
 
-		if (Vars::Menu::BindWindowTitle.Value)
-			RenderTwoToneBackground(H::Draw.Scale(28), F::Render.Background0, F::Render.Background0p5, F::Render.Background2);
-		else
-			RenderBackground(F::Render.Background0p5, F::Render.Background2);
+		RenderBackground(F::Render.Background0p5, F::Render.Background2);
 
 		tDragBox.x = vWindowPos.x; tDragBox.y = vWindowPos.y; tOld = tDragBox;
 		if (m_bIsOpen)
@@ -4230,36 +4298,39 @@ void CMenu::DrawBinds()
 		int iListStart = 8;
 		if (Vars::Menu::BindWindowTitle.Value)
 		{
-			SetCursorPos({ H::Draw.Scale(8), H::Draw.Scale(6) });
-			IconImage(ICON_MD_KEYBOARD, F::Render.Accent);
 			PushFont(F::Render.FontLarge);
-			SetCursorPos({ H::Draw.Scale(30), H::Draw.Scale(7) });
+			SetCursorPos({ H::Draw.Scale(11), H::Draw.Scale(7) });
 			FText("Binds");
 			PopFont();
+			GetWindowDrawList()->AddRectFilled(
+				{ vWindowPos.x + H::Draw.Scale(8), vWindowPos.y + H::Draw.Scale(27) },
+				{ vWindowPos.x + flWidth - H::Draw.Scale(8), vWindowPos.y + H::Draw.Scale(28) },
+				F::Render.Accent);
 
-			iListStart = 36;
+			iListStart = 34;
 		}
 
 		PushFont(F::Render.FontSmall);
-		int i = 0; for (auto& [sName, sInfo, sState, iBind, tBind] : vInfo)
+		int i = 0; for (auto& [sName, sType, sKey, sValue, iBind, tBind] : vInfo)
 		{
-			float flPosX = 0;
+			float flPosX = H::Draw.Scale(12);
+			const float flPosY = H::Draw.Scale(iListStart + 18 * i);
 
 			if (m_bIsOpen)
 				PushTransparent(!F::Binds.WillBeEnabled(iBind), true);
 
-			SetCursorPos({ flPosX += H::Draw.Scale(12), H::Draw.Scale(iListStart + 18 * i) });
-			PushStyleColor(ImGuiCol_Text, tBind.m_bActive ? F::Render.Accent.Value : F::Render.Inactive.Value);
-			FText(sName);
-			PopStyleColor();
-
-			SetCursorPos({ flPosX += flNameWidth, H::Draw.Scale(iListStart + 18 * i) });
-			PushStyleColor(ImGuiCol_Text, tBind.m_bActive ? F::Render.Active.Value : F::Render.Inactive.Value);
-			FText(sInfo.c_str());
-
-			SetCursorPos({ flPosX += flInfoWidth, H::Draw.Scale(iListStart + 18 * i) });
-			FText(sState.c_str());
-			PopStyleColor();
+			auto fColumn = [&](const char* sText, const ImVec4& tActive, float flWidth)
+			{
+				SetCursorPos({ flPosX, flPosY });
+				PushStyleColor(ImGuiCol_Text, tBind.m_bActive ? tActive : F::Render.Inactive.Value);
+				FText(sText);
+				PopStyleColor();
+				flPosX += flWidth;
+			};
+			fColumn(sType.c_str(), F::Render.Accent.Value, flTypeWidth);
+			fColumn(sKey.c_str(), F::Render.Active.Value, flKeyWidth);
+			fColumn(sName, F::Render.Active.Value, flNameWidth);
+			fColumn(sValue.c_str(), F::Render.Accent.Value, flValueWidth);
 
 			if (m_bIsOpen)
 			{
@@ -4340,6 +4411,7 @@ void CMenu::Render()
 	if (!(GetIO().DisplaySize.x > 160.f && GetIO().DisplaySize.y > 28.f))
 		return;
 
+	const bool bWasInKeybind = m_bInKeybind;
 	m_bInKeybind = false;
 	if (m_bIsOpen)
 	{
@@ -4351,7 +4423,7 @@ void CMenu::Render()
 		U::KeyHandler.StoreKey(Vars::Menu::PrimaryKey.Value);
 		U::KeyHandler.StoreKey(Vars::Menu::SecondaryKey.Value);
 	}
-	if (U::KeyHandler.Pressed(Vars::Menu::PrimaryKey.Value) || U::KeyHandler.Pressed(Vars::Menu::SecondaryKey.Value))
+	if (!bWasInKeybind && (U::KeyHandler.Pressed(Vars::Menu::PrimaryKey.Value) || U::KeyHandler.Pressed(Vars::Menu::SecondaryKey.Value)))
 		I::MatSystemSurface->SetCursorAlwaysVisible(m_bIsOpen = !m_bIsOpen);
 
 	PushFont(F::Render.FontRegular);

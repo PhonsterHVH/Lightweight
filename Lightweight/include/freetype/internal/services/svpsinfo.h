@@ -74,13 +74,13 @@ FT_BEGIN_HEADER
     get_font_private_, get_font_value_                           \
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVPSINFO_H_ */
+#endif  
 
 
-/* END */
+ 

@@ -84,7 +84,7 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 				{
 					std::sort(vTags.begin(), vTags.end(), [&](const auto a, const auto b) -> bool
 					{
-						// sort by priority if unequal
+						 
 						if (std::get<2>(a) != std::get<2>(b))
 							return std::get<2>(a) > std::get<2>(b);
 
@@ -157,7 +157,7 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 		}
 	}
 
-	// Buffs
+	 
 	if (pGroup->m_iESP & ESPEnum::Buffs)
 	{
 		if (pPlayer->InCond(TF_COND_INVULNERABLE) ||
@@ -184,7 +184,7 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 		else if (bMiniCrits)
 			tCache.m_vText.emplace_back(ALIGN_TOPRIGHT, "Mini-crits", Vars::Colors::IndicatorTextBad.Value, Vars::Menu::Theme::Background.Value);
 
-		/* vaccinator effects */
+		 
 		if (pPlayer->InCond(TF_COND_MEDIGUN_UBER_BULLET_RESIST) || pPlayer->InCond(TF_COND_BULLET_IMMUNE))
 			tCache.m_vText.emplace_back(ALIGN_TOPRIGHT, "Bullet+", Vars::Colors::IndicatorTextBad.Value, Vars::Menu::Theme::Background.Value);
 		else if (pPlayer->InCond(TF_COND_MEDIGUN_SMALL_BULLET_RESIST))
@@ -269,11 +269,11 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 		else if (pPlayer->InCond(TF_COND_HEALTH_OVERHEALED))
 			tCache.m_vText.emplace_back(ALIGN_TOPRIGHT, "HP+", Vars::Colors::IndicatorTextGood.Value, Vars::Menu::Theme::Background.Value);
 
-		//if (pPlayer->InCond(TF_COND_BLASTJUMPING))
-		//	tCache.m_vText.emplace_back(ALIGN_TOPRIGHT, "Blastjump", Vars::Colors::IndicatorTextMid.Value, Vars::Menu::Theme::Background.Value);
+		 
+		 
 	}
 
-	// Debuffs
+	 
 	if (pGroup->m_iESP & ESPEnum::Debuffs)
 	{
 		if (pPlayer->InCond(TF_COND_MARKEDFORDEATH)
@@ -297,7 +297,7 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 			tCache.m_vText.emplace_back(ALIGN_TOPRIGHT, "Bleed", Vars::Menu::Theme::Active.Value, Vars::Menu::Theme::Background.Value);
 	}
 
-	// Misc
+	 
 	if (pGroup->m_iESP & ESPEnum::Flags)
 	{
 		if (pPlayer->m_bFeignDeathReady())
@@ -367,7 +367,7 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 		if (Vars::Visuals::Removals::Taunts.Value && pPlayer->InCond(TF_COND_TAUNTING))
 			tCache.m_vText.emplace_back(ALIGN_TOPRIGHT, "Taunt", Vars::Menu::Theme::Active.Value, Vars::Menu::Theme::Background.Value);
 
-		if (Vars::Debug::Info.Value && !bLocal /*&& !pPlayer->IsDormant()*/)
+		if (Vars::Debug::Info.Value && !bLocal  )
 		{
 			int iAverage = TIME_TO_TICKS(F::MoveSim.GetPredictedDelta(pPlayer));
 			int iCurrent = H::Entities.GetChoke(iIndex);

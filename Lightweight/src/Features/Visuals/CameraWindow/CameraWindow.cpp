@@ -2,7 +2,7 @@
 
 #include "../../Visuals/Materials/Materials.h"
 
-// Draws camera to the screen
+ 
 void CCameraWindow::Draw()
 {
 	if (!m_pCameraMaterial || !m_bShouldDraw || !I::EngineClient->IsInGame())
@@ -10,7 +10,7 @@ void CCameraWindow::Draw()
 
 	auto& tWindowBox = Vars::Visuals::Simulation::ProjectileWindow.Value;
 
-	// Draw to screen
+	 
 	auto pRenderContext = I::MaterialSystem->GetRenderContext();
 	pRenderContext->DrawScreenSpaceRectangle(
 		m_pCameraMaterial,
@@ -22,7 +22,7 @@ void CCameraWindow::Draw()
 	pRenderContext->Release();
 }
 
-// Renders another view onto a texture
+ 
 void CCameraWindow::RenderView(void* rcx, const CViewSetup& pViewSetup)
 {
 	if (!m_bShouldDraw || !m_pCameraTexture)

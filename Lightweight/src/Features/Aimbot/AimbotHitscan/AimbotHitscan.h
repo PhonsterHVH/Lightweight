@@ -5,9 +5,9 @@
 
 struct HitscanHitbox_t
 {
-	const mstudiobbox_t* m_pBox = nullptr; // bone
-	std::optional<Vec3> m_vPos = std::nullopt; // custom position
-	// otherwise use entity transform
+	const mstudiobbox_t* m_pBox = nullptr;  
+	std::optional<Vec3> m_vPos = std::nullopt;  
+	 
 
 	int m_iHitbox = 0;
 };

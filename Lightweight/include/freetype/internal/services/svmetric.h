@@ -25,15 +25,15 @@
 FT_BEGIN_HEADER
 
 
-  /*
-   * A service to manage the `HVAR, `MVAR', and `VVAR' OpenType tables.
-   *
-   */
+   
+
+
+
 
 #define FT_SERVICE_ID_METRICS_VARIATIONS  "metrics-variations"
 
 
-  /* HVAR */
+   
 
   typedef FT_Error
   (*FT_HAdvance_Adjust_Func)( FT_Face  face,
@@ -50,7 +50,7 @@ FT_BEGIN_HEADER
                          FT_UInt  gindex,
                          FT_Int  *avalue );
 
-  /* VVAR */
+   
 
   typedef FT_Error
   (*FT_VAdvance_Adjust_Func)( FT_Face  face,
@@ -72,7 +72,7 @@ FT_BEGIN_HEADER
                           FT_UInt  gindex,
                           FT_Int  *avalue );
 
-  /* MVAR */
+   
 
   typedef void
   (*FT_Metrics_Adjust_Func)( FT_Face  face );
@@ -120,12 +120,12 @@ FT_BEGIN_HEADER
     size_reset_                                                    \
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
-#endif /* SVMETRIC_H_ */
+#endif  
 
 
-/* END */
+ 

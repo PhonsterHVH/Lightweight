@@ -27,8 +27,8 @@ InterfaceInit_t::InterfaceInit_t(void** pPtr, const char* sDLL, const char* sNam
 
 namespace
 {
-	// A pointer returned by an interface/signature lookup must refer to a committed,
-	// readable region before the initializer attempts to dereference it.
+	 
+	 
 	bool IsReadableAddress(uintptr_t uAddress, size_t iSize)
 	{
 		if (!uAddress || !iSize || uAddress > UINTPTR_MAX - (iSize - 1))
@@ -208,11 +208,11 @@ bool CInterfaces::Initialize()
 		}
 	}
 
-	// Do not run dependent Steam/null-interface initialization when a required
-	// interface failed above; those routines dereference I::SteamClient and others.
+	 
+	 
 	if (m_bFailed)
 		return false;
 
-	m_bFailed = !H::Interfaces.Initialize(); // initialize any null interfaces
+	m_bFailed = !H::Interfaces.Initialize();  
 	return !m_bFailed;
 }

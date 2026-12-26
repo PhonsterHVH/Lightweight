@@ -16,13 +16,13 @@
  *
  */
 
-/****************************************************************************
- *
- * gxvalid is derived from both gxlayout module and otvalid module.
- * Development of gxlayout is supported by the Information-technology
- * Promotion Agency(IPA), Japan.
- *
- */
+ 
+
+
+
+
+
+
 
 
 #ifndef SVGXVAL_H_
@@ -60,13 +60,13 @@ FT_BEGIN_HEADER
     ckern_validate_func  validate;
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVGXVAL_H_ */
+#endif  
 
 
-/* END */
+ 

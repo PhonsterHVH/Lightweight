@@ -155,7 +155,7 @@ template <> void CConfigs::LoadJson(const boost::property_tree::ptree& t, const 
 		}
 	}
 
-	// remove invalid/duplicate materials
+	 
 	for (auto it = v.begin(); it != v.end();)
 	{
 		auto uHash = FNV1A::Hash32(it->first.c_str());
@@ -353,7 +353,7 @@ CConfigs::CConfigs()
 	std::filesystem::create_directories(tNewConfigPath, ec);
 	if (!ec)
 	{
-		// Migrate legacy configs without deleting the old directory or overwriting newer files.
+		 
 		std::error_code legacyError;
 		if (std::filesystem::exists(tLegacyConfigPath, legacyError) && !legacyError)
 		{
@@ -369,7 +369,7 @@ CConfigs::CConfigs()
 	}
 	else
 	{
-		// If the new folder cannot be created, keep the old location usable rather than losing access to configs.
+		 
 		ec.clear();
 		std::filesystem::create_directories(tLegacyConfigPath, ec);
 		m_sConfigPath = tLegacyConfigPath.string() + "\\";
@@ -421,6 +421,12 @@ static inline void LoadMain(BaseVar*& pBase, boost::property_tree::ptree& tTree)
 	}
 	else if (!(pVar->m_iFlags & NOSAVE))
 		SDK::Output("Lightweight", std::format("{} not found", pVar->Name()).c_str(), ERROR_COLOR, OUTPUT_CONSOLE | OUTPUT_TOAST | OUTPUT_MENU | OUTPUT_DEBUG, ICON_MD_CANCEL);
+
+	if constexpr (std::is_same_v<T, int>)
+	{	 
+		if (pVar->m_iFlags & NOUNBIND && (pVar->Map[DEFAULT_BIND] <= 0 || pVar->Map[DEFAULT_BIND] >= 255))
+			pVar->Map[DEFAULT_BIND] = pVar->Default;
+	}
 }
 #define Load(t, j) if (IsType(t)) LoadMain<t>(pBase, j);
 
@@ -561,7 +567,7 @@ bool CConfigs::LoadConfig(const std::string& sConfigName, bool bNotify)
 				LoadJson(tChild, "Active", tBind.m_bActive);
 				LoadJson(tChild, "Parent", tBind.m_iParent);
 				if (F::Binds.m_vBinds.size() == tBind.m_iParent)
-					tBind.m_iParent = DEFAULT_BIND - 1; // prevent infinite loop
+					tBind.m_iParent = DEFAULT_BIND - 1;  
 
 				F::Binds.m_vBinds.push_back(tBind);
 			}
@@ -834,7 +840,11 @@ static inline void ResetMain(BaseVar*& pBase)
 {
 	auto pVar = pBase->As<T>();
 
-	pVar->Map = { { DEFAULT_BIND, pVar->Default } };
+	 
+	if (pVar->m_iFlags & KEYBIND && !F::Binds.m_vBinds.empty())
+		pVar->Map[DEFAULT_BIND] = pVar->Default;
+	else
+		pVar->Map = { { DEFAULT_BIND, pVar->Default } };
 }
 #define Reset(t) if (IsType(t)) ResetMain<t>(pBase);
 

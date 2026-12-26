@@ -15,8 +15,8 @@ struct ArrowCache_t
 	float m_flMaxDistance = 0.f;
 };
 
-// Plain screen-space data only. This snapshot is the only off-screen-arrow
-// state consumed by the D3D9 Present hook; it contains no engine entity pointers.
+ 
+ 
 struct OffscreenArcStackHistory_t
 {
 	std::uint64_t m_uStableOrder = 0;

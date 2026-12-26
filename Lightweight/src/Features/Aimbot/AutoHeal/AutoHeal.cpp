@@ -17,7 +17,7 @@ static bool ShouldIgnore(CBaseEntity* pEntity, CTFPlayer* pLocal, CTFWeaponBase*
 }
 
 void CAutoHeal::AutoHeal(CUserCmd* pCmd)
-{	// manage lagcomp
+{	 
 	if (!Vars::Aimbot::Healing::AutoHeal.Value)
 		return;
 
@@ -235,7 +235,7 @@ static inline float GetMult(CBaseEntity* pProjectile, CTFWeaponBase* pWeapon, CT
 		break;
 	case ETFClassID::CTFProjectile_EnergyBall:
 		if (pProjectile->As<CTFProjectile_EnergyBall>()->m_bChargedShot())
-			flReturn = 2.f; // whatever
+			flReturn = 2.f;  
 		else if (pProjectile->As<CTFBaseRocket>()->m_iDeflected())
 			flReturn = 1.36f;
 		break;
@@ -274,7 +274,7 @@ void CAutoHeal::GetDangers(CTFPlayer* pTarget, bool bVaccinator, float& flBullet
 		auto pWeapon = pPlayer->m_hActiveWeapon()->As<CTFWeaponBase>();
 		int nWeaponID = pWeapon ? pWeapon->GetWeaponID() : 0;
 		auto eWeaponType = SDK::GetWeaponType(pWeapon);
-		if (eWeaponType == EWeaponType::UNKNOWN || eWeaponType == EWeaponType::MELEE // if we ever want to port this over to auto uber or something, handle melee
+		if (eWeaponType == EWeaponType::UNKNOWN || eWeaponType == EWeaponType::MELEE  
 			|| nWeaponID == TF_WEAPON_DRG_POMSON || nWeaponID == TF_WEAPON_PIPEBOMBLAUNCHER
 			|| nWeaponID == TF_WEAPON_MINIGUN && !pPlayer->InCond(TF_COND_AIMING))
 			continue;
@@ -354,11 +354,11 @@ void CAutoHeal::GetDangers(CTFPlayer* pTarget, bool bVaccinator, float& flBullet
 			float flDamageInLatency = flDamage * flMappedCount * iShotsWithinTime;
 			float flDamageDanger = flDamageInLatency / iPlayerHealth;
 			float flDistanceDanger = Math::RemapVal(flDistance, 100, 100 / flSpread, 1.f, 0.001f);
-			if (bCheater) // may use seed pred +/ crits
+			if (bCheater)  
 				flDistanceDanger = std::max(flDistanceDanger, bCrits ? 1.f : 0.34f);
 
 #ifdef DEBUG_VACCINATOR
-			//SDK::Output("Hitscan", std::format("{}, {}, {}, {}, {}", flDamage, flSpread, flDamageInLatency, flDamageDanger, flDistanceDanger).c_str(), { 255, 200, 200 }, Vars::Debug::Logging.Value);
+			 
 #endif
 			flBulletDanger += flDamageDanger * flDistanceDanger;
 			break;
@@ -377,7 +377,7 @@ void CAutoHeal::GetDangers(CTFPlayer* pTarget, bool bVaccinator, float& flBullet
 			case TF_WEAPON_SHOTGUN_BUILDING_RESCUE:
 			case TF_WEAPON_SYRINGEGUN_MEDIC:
 			case TF_WEAPON_RAYGUN: iType = MEDIGUN_BULLET_RESIST; break;
-			case TF_WEAPON_FLAMETHROWER: // maybe just test full range?
+			case TF_WEAPON_FLAMETHROWER:  
 			case TF_WEAPON_FLAME_BALL:
 			case TF_WEAPON_FLAREGUN:
 			case TF_WEAPON_FLAREGUN_REVENGE: iType = MEDIGUN_FIRE_RESIST; break;
@@ -433,7 +433,7 @@ void CAutoHeal::GetDangers(CTFPlayer* pTarget, bool bVaccinator, float& flBullet
 		default:
 			flFireRate = pSentry->m_bPlayerControlled() ? 0.09f : 0.135f;
 		}
-		int iShotsWithinTime = GetShotsWithinTime(0, flFireRate, 1.f /*flLatency*/);
+		int iShotsWithinTime = GetShotsWithinTime(0, flFireRate, 1.f  );
 		flMult = flBulletResist > 0.f ? 1.f - flBulletResist : flMult + flBulletResist;
 		flDamage *= flMult;
 
@@ -544,7 +544,7 @@ void CAutoHeal::GetDangers(CTFPlayer* pTarget, bool bVaccinator, float& flBullet
 		}
 	}
 
-	// ignore resistances we are already charged with, else scale
+	 
 	if (flBulletResist >= (bVaccinator ? 0.75f : 1.f))
 		flBulletDanger = 0.f;
 	else
@@ -654,9 +654,9 @@ void CAutoHeal::Event(IGameEvent* pEvent, uint32_t uHash)
 		if (!Vars::Aimbot::Healing::AutoVaccinator.Value)
 			return;
 
-		//auto pLocal = H::Entities.GetLocal();
+		 
 		auto pWeapon = H::Entities.GetWeapon()->As<CWeaponMedigun>();
-		if (/*!pLocal ||*/ !pWeapon || pWeapon->GetWeaponID() != TF_WEAPON_MEDIGUN || pWeapon->GetMedigunType() != MEDIGUN_RESIST)
+		if (  !pWeapon || pWeapon->GetWeaponID() != TF_WEAPON_MEDIGUN || pWeapon->GetMedigunType() != MEDIGUN_RESIST)
 			return;
 
 		int iVictim = I::EngineClient->GetPlayerForUserID(pEvent->GetInt("userid"));
@@ -674,7 +674,7 @@ void CAutoHeal::Event(IGameEvent* pEvent, uint32_t uHash)
 			return;
 
 		auto pEntity = I::ClientEntityList->GetClientEntity(iAttacker)->As<CTFPlayer>();
-		if (!pEntity || !pEntity->IsPlayer() /*|| ShouldIgnore(pEntity, pLocal, pWeapon)*/)
+		if (!pEntity || !pEntity->IsPlayer()  )
 			return;
 
 		auto pWeapon2 = pEntity->m_hActiveWeapon()->As<CTFWeaponBase>();
@@ -702,7 +702,7 @@ void CAutoHeal::Event(IGameEvent* pEvent, uint32_t uHash)
 					else
 						m_flDamagedDPS = 80.f * flMult * (bCrit ? 3.f : bMinicrit ? 1.36f : 1.f);
 				}
-				else // better way to assume reflect?
+				else  
 				{
 					m_iDamagedType = MEDIGUN_BLAST_RESIST;
 					m_flDamagedDPS = iDamage;

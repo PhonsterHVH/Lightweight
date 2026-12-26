@@ -44,11 +44,11 @@ int CNoSpreadHitscan::GetSeed(CUserCmd* pCmd)
 
 float CNoSpreadHitscan::CalcMantissaStep(float flV)
 {
-	// calculate the delta to the next representable value
+	 
 	float flNextValue = std::nextafter(flV, std::numeric_limits<float>::infinity());
 	float flMantissaStep = (flNextValue - flV) * 1000;
 
-	// get the closest mantissa (next power of 2)
+	 
 	return powf(2, ceilf(logf(flMantissaStep) / logf(2)));
 }
 
@@ -95,7 +95,7 @@ bool CNoSpreadHitscan::ParsePlayerPerf(const std::string& sMsg)
 	{
 		m_bWaitingForPlayerPerf = false;
 
-		// credits to kgb for idea
+		 
 		float flNewServerTime = std::stof(tMatch[1].str());
 		if (flNewServerTime < m_flServerTime)
 			return true;
@@ -143,7 +143,7 @@ void CNoSpreadHitscan::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* 
 	if (!m_bSynced)
 		return;
 
-	// credits to cathook for average spread stuff
+	 
 	float flSpread = pWeapon->GetWeaponSpread();
 	int iBulletsPerShot = pWeapon->GetBulletsPerShot();
 	float flFireRate = std::ceilf(pWeapon->GetFireRate() / TICK_INTERVAL) * TICK_INTERVAL;
@@ -154,9 +154,9 @@ void CNoSpreadHitscan::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* 
 	{
 		SDK::RandomSeed(m_iSeed + iBullet);
 
-		if (!iBullet) // check if we'll get a guaranteed perfect shot
+		if (!iBullet)  
 		{
-			// if we are doubletapping and firerate is fast enough, prioritize later bullets
+			 
 			int iTicks = F::Ticks.GetTicks();
 			if (!iTicks || iTicks < TIME_TO_TICKS(flFireRate) * 2)
 			{

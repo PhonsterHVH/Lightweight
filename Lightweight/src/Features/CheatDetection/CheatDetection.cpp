@@ -5,7 +5,7 @@
 
 bool CCheatDetection::ShouldScan()
 {
-	if (!Vars::CheatDetection::Methods.Value /*|| I::EngineClient->IsPlayingDemo()*/)
+	if (!Vars::CheatDetection::Methods.Value  )
 		return false;
 
 	static int iStaticTickcount = I::GlobalVars->tickcount;
@@ -34,7 +34,7 @@ bool CCheatDetection::IsChoking(CTFPlayer* pEntity)
 	return Vars::CheatDetection::Methods.Value & Vars::CheatDetection::MethodsEnum::PacketChoking && bReturn;
 }
 
-bool CCheatDetection::IsFlicking(CTFPlayer* pEntity) // awful
+bool CCheatDetection::IsFlicking(CTFPlayer* pEntity)  
 {
 	auto& vAngles = mData[pEntity].m_AimFlicking.m_vAngles;
 	if (!(Vars::CheatDetection::Methods.Value & Vars::CheatDetection::MethodsEnum::AimFlicking))
@@ -146,7 +146,7 @@ void CCheatDetection::ReportChoke(CTFPlayer* pEntity, int iChoke)
 		mData[pEntity].m_PacketChoking.m_vChokes.push_back(iChoke);
 		if (mData[pEntity].m_PacketChoking.m_vChokes.size() == 3)
 		{
-			mData[pEntity].m_PacketChoking.m_bInfract = true; // check for last 3 choke amounts
+			mData[pEntity].m_PacketChoking.m_bInfract = true;  
 			for (auto& iChoke : mData[pEntity].m_PacketChoking.m_vChokes)
 			{
 				if (iChoke < Vars::CheatDetection::MinChoking.Value)

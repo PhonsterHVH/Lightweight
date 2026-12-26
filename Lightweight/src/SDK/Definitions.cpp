@@ -1,8 +1,8 @@
-// ====================================================================================================
-// Definitions.cpp - out-of-line implementations for the SDK classes in Definitions.h
-//
-// Entity classes, KeyValues, net messages and the interface sanity check.
-// ====================================================================================================
+ 
+ 
+ 
+ 
+ 
 
 #include "SDK.h"
 #include "../Core/Core.h"
@@ -10,10 +10,10 @@
 #include <format>
 #include <algorithm>
 
-// ====================================================================================================
-//  CBaseAnimating member functions (animation / bone helpers)
-//  (was Main/CBaseAnimating.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 mstudiohitboxset_t* CBaseAnimating::GetHitboxSet()
 {
@@ -93,10 +93,10 @@ void CBaseAnimating::GetHitboxInfo(matrix3x4* aBones, int nHitbox, Vec3* pCenter
 		memcpy(*pMatrix, aBones[pBox->bone], sizeof(matrix3x4));
 }
 
-// ====================================================================================================
-//  CBaseCombatCharacter member functions
-//  (was Main/CBaseCombatCharacter.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 CHandle<CTFWeaponBase>(&CBaseCombatCharacter::m_hMyWeapons())[MAX_WEAPONS]
 {
@@ -111,10 +111,10 @@ CTFWeaponBase* CBaseCombatCharacter::GetWeaponFromSlot(int nSlot)
 	return m_hMyWeapons()[nSlot].Get();
 }
 
-// ====================================================================================================
-//  CBaseEntity member functions (the base class of every game entity)
-//  (was Main/CBaseEntity.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 int CBaseEntity::GetIntermediateDataSize()
 {
@@ -182,7 +182,7 @@ int CBaseEntity::SolidMask()
 }
 
 #pragma region Model hitboxes
-// stupid, we shouldn't need to do this
+ 
 
 int CBaseEntity::GetHitboxToBase(int nHitbox)
 {
@@ -644,10 +644,10 @@ int CBaseEntity::GetBaseToHitbox(int nHitbox)
 }
 #pragma endregion
 
-// ====================================================================================================
-//  CBaseObject member functions (engineer buildings)
-//  (was Main/CBaseObject.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 bool CBaseObject::IsDisabled()
 {
@@ -674,10 +674,10 @@ void CObjectSentrygun::GetAmmoCount(int& iShells, int& iMaxShells, int& iRockets
 	iMaxRockets = (bIsMini || m_iUpgradeLevel() < 3) ? 0 : 20;
 }
 
-// ====================================================================================================
-//  CBasePlayer member functions
-//  (was Main/CBasePlayer.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 bool CBasePlayer::IsAlive()
 {
@@ -709,10 +709,10 @@ bool CBasePlayer::IsUnderwater()
 	return m_nWaterLevel() > 2;
 }
 
-// ====================================================================================================
-//  CBaseProjectile member functions
-//  (was Main/CBaseProjectile.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 bool CTFProjectile_Arrow::CanHeadshot()
 {
@@ -724,10 +724,10 @@ bool CTFGrenadePipebombProjectile::HasStickyEffects()
 	return m_iType() == TF_GL_MODE_REMOTE_DETONATE || m_iType() == TF_GL_MODE_REMOTE_DETONATE_PRACTICE;
 }
 
-// ====================================================================================================
-//  CTFPlayer member functions (the TF2 player class)
-//  (was Main/CTFPlayer.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 Vec3 CTFPlayer::GetEyeAngles()
 {
@@ -865,7 +865,7 @@ bool CTFPlayer::IsMiniCritBoosted()
 	return InCond(TF_COND_OFFENSEBUFF)
 		|| InCond(TF_COND_ENERGY_BUFF)
 		|| InCond(TF_COND_NOHEALINGDAMAGEBUFF)
-		/*|| InCond(TF_COND_CRITBOOSTED_DEMO_CHARGE)*/;
+		 ;
 }
 
 bool CTFPlayer::IsMarked()
@@ -928,10 +928,10 @@ float CTFPlayer::GetCritMult()
 	return Math::RemapVal(m_iCritMult(), 0.f, 255.f, 1.f, 4.f);
 }
 
-// ====================================================================================================
-//  CTFWeaponBase member functions (weapon queries, names, icons)
-//  (was Main/CTFWeaponBase.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 bool CTFWeaponBase::HasPrimaryAmmoForShot()
 {
@@ -993,7 +993,7 @@ bool CTFWeaponBase::IsInReload()
 	return m_bInReload() || m_iReloadMode() != 0;
 }
 
-//#define WEAPONDATA_USES_WEAPONMODE // would probably just be better to have a mode override
+ 
 
 float CTFWeaponBase::GetDamage(bool bAttribHookValue)
 {
@@ -1102,7 +1102,7 @@ const wchar_t* CTFWeaponBase::GetWeaponName()
 }
 
 #define ReturnTexture(string) { static CHudTexture* pTexture = H::Draw.GetIcon(string); return pTexture; }
-CHudTexture* CTFWeaponBase::GetWeaponIcon() // wow this is stupid
+CHudTexture* CTFWeaponBase::GetWeaponIcon()  
 {
 	switch (m_iItemDefinitionIndex())
 	{
@@ -1154,7 +1154,7 @@ CHudTexture* CTFWeaponBase::GetWeaponIcon() // wow this is stupid
 	case Engi_s_BrainCandy:
 	case Engi_s_DressedToKill: ReturnTexture("d_pistol");
 	case Scout_s_BonkAtomicPunch:
-	case Scout_s_FestiveBonk: ReturnTexture("d_taunt_scout"); // Bonk has no icon but there is a taunt kill that says bonk so we'll use that
+	case Scout_s_FestiveBonk: ReturnTexture("d_taunt_scout");  
 	case Scout_s_Lugermorph:
 	case Scout_s_VintageLugermorph: ReturnTexture("d_maxgun");
 	case Scout_s_TheWinger: ReturnTexture("d_the_winger");
@@ -1198,7 +1198,7 @@ CHudTexture* CTFWeaponBase::GetWeaponIcon() // wow this is stupid
 	case Soldier_m_Autumn:
 	case Soldier_m_BlueMew:
 	case Soldier_m_BrainCandy:
-	case Soldier_m_CoffinNail: // shared with Soldier_m_CoffinNail
+	case Soldier_m_CoffinNail:  
 	case Soldier_m_HighRollers:
 	case Soldier_m_Warhawk: ReturnTexture("d_tf_projectile_rocket");
 	case Soldier_m_TheDirectHit: ReturnTexture("d_rocketlauncher_directhit");
@@ -1493,12 +1493,12 @@ CHudTexture* CTFWeaponBase::GetWeaponIcon() // wow this is stupid
 	case Spy_m_OldCountry:
 	case Spy_m_Mayor:
 	case Spy_m_DeadReckoner:
-	//case Spy_m_Boneyard: // shared with Spy_t_Boneyard
+	 
 	case Spy_m_Wildwood:
 	case Spy_m_MacabreWeb:
 	case Spy_m_FlowerPower:
 	case Spy_m_TopShelf:
-	//case Spy_m_CoffinNail: // shared with Soldier_m_CoffinNail
+	 
 	case Spy_m_Blitzkrieg: ReturnTexture("d_revolver");
 	case Spy_m_TheAmbassador:
 	case Spy_m_FestiveAmbassador: ReturnTexture("d_ambassador");
@@ -1648,10 +1648,10 @@ int CTFFlareGun::GetFlareGunType()
 
 #undef ReturnTexture
 
-// ====================================================================================================
-//  Network message classes (CLC_* / NET_*): ToString and bit (de)serialization
-//  (was Main/INetMessage.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 #define NETMSG_TYPE_BITS 6
 #define NUM_NEW_COMMAND_BITS 4
@@ -1731,10 +1731,10 @@ bool NET_SignonState::WriteToBuffer(bf_write& buffer)
 
 bool NET_SignonState::ReadFromBuffer(bf_read& buffer)
 {
-    /*
-    m_nSignonState = buffer.ReadByte();
-    m_nSpawnCount = buffer.ReadLong();
-    */
+     
+
+
+
     return true;
 }
 
@@ -1778,14 +1778,14 @@ bool CLC_VoiceData::WriteToBuffer(bf_write& buffer)
 {
     buffer.WriteUBitLong(GetType(), NETMSG_TYPE_BITS);
     m_nLength = m_DataOut.GetNumBitsWritten();
-    buffer.WriteWord(m_nLength); // length in bits
+    buffer.WriteWord(m_nLength);  
 
     return buffer.WriteBits(m_DataOut.GetBasePointer(), m_nLength);
 }
 
 bool CLC_VoiceData::ReadFromBuffer(bf_read& buffer)
 {
-    m_nLength = buffer.ReadWord(); // length in bits
+    m_nLength = buffer.ReadWord();  
     m_DataIn = buffer;
 
     return buffer.SeekRelative(m_nLength);
@@ -1817,10 +1817,10 @@ const char* CLC_BaselineAck::ToString(void) const
 #undef NUM_BACKUP_COMMAND_BITS
 #undef NET_TICK_SCALEUP
 
-// ====================================================================================================
-//  KeyValues - Valve's text key/value tree
-//  (was Main/KeyValues.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 #define Q_ARRAYSIZE(A) (sizeof(A)/sizeof((A)[0]))
 
@@ -2088,18 +2088,18 @@ void* KeyValues::GetPtr(const char* keyName, void* defaultValue)
 	return defaultValue;
 }
 
-bool KeyValues::GetBool(const char* keyName, bool defaultValue /*, bool* optGotDefault*/)
+bool KeyValues::GetBool(const char* keyName, bool defaultValue  )
 {
 	if (FindKey(keyName))
 	{
-		/*if (optGotDefault)
-			(*optGotDefault) = false;*/
+		 
+
 
 		return 0 != GetInt(keyName, 0);
 	}
 
-	/*if (optGotDefault)
-		(*optGotDefault) = true;*/
+	 
+
 
 	return defaultValue;
 }
@@ -2282,10 +2282,10 @@ void KeyValues::DeleteThis()
 
 #undef Q_ARRAYSIZE
 
-// ====================================================================================================
-//  CNullInterfaces::Initialize - checks that every interface/pointer resolved at startup
-//  (was NullInterfaces.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 #define Validate(x) if (!x) { U::Core.AppendFailText("CNullInterfaces::Initialize() failed to initialize "#x); m_bFailed = true; }
 #define ValidateNonLethal(x) if (!x) { const char* sMessage = "CNullInterfaces::Initialize() failed to initialize "#x; MessageBox(nullptr, sMessage, "Warning", MB_OK | MB_ICONERROR); U::Core.AppendFailText(sMessage); }

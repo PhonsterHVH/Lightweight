@@ -64,14 +64,14 @@ void CNoSpreadProjectile::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCm
 			}
 
 			if (SDK::AttribHookValue(0.f, "projectile_spread_angle", pWeapon) > 0.f)
-			{	// angular spread weapons draw 3 extra values from the stream before the pill jitter
+			{	 
 				for (int i = 0; i < 3; ++i)
 					SDK::RandomInt(0, 0x7FFF);
 			}
 
 			Vec3 vForward, vRight, vUp; Math::AngleVectors(pCmd->viewangles, &vForward, &vRight, &vUp);
 			Vec3 vVelocity = vForward * flSpeed + vUp * 200.f;
-			float flJitterUp = SDK::RandomFloat(-10.f, 10.f); // draw order matters: up first, then right
+			float flJitterUp = SDK::RandomFloat(-10.f, 10.f);  
 			float flJitterRight = SDK::RandomFloat(-10.f, 10.f);
 			Vec3 vAdjusted = vVelocity + vUp * flJitterUp + vRight * flJitterRight;
 
@@ -90,17 +90,17 @@ void CNoSpreadProjectile::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCm
 	}
 }
 
-// ---- no pill rotation -----------------------------------------------------------------------------
+ 
 bool CNoSpreadProjectile::WantsPillSpin(CTFWeaponBase* pWeapon)
 {
 	return Vars::Aimbot::General::NoPillRotation.Value && pWeapon
 		&& pWeapon->GetWeaponID() == TF_WEAPON_GRENADELAUNCHER
-		&& !SDK::AttribHookValue(0, "grenade_no_spin", pWeapon); // some launchers never spin their pills
+		&& !SDK::AttribHookValue(0, "grenade_no_spin", pWeapon);  
 }
 
 int CNoSpreadProjectile::PillSpinFor(int iCommandNumber, bool bAngular)
 {
-	// same random stream the game walks when it launches a pill for this command number
+	 
 	SDK::RandomSeed(SDK::SeedFileLineHash(MD5_PseudoRandom(iCommandNumber) & 0x7FFFFFFF, "SelectWeightedSequence", 0));
 	for (int i = 0; i < 6; ++i)
 		SDK::RandomFloat();
@@ -109,9 +109,9 @@ int CNoSpreadProjectile::PillSpinFor(int iCommandNumber, bool bAngular)
 		for (int i = 0; i < 3; ++i)
 			SDK::RandomInt(0, 0x7FFF);
 	}
-	SDK::RandomFloat(-10.f, 10.f); // up jitter
-	SDK::RandomFloat(-10.f, 10.f); // right jitter
-	return SDK::RandomInt(-1200, 1200); // spin
+	SDK::RandomFloat(-10.f, 10.f);  
+	SDK::RandomFloat(-10.f, 10.f);  
+	return SDK::RandomInt(-1200, 1200);  
 }
 
 bool CNoSpreadProjectile::AllowsPillSpin(int iCommandNumber, const void* pContext)

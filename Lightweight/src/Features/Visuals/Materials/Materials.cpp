@@ -75,7 +75,7 @@ static inline void RemoveVars(Material_t& tMaterial)
 
 static inline void ModifyKeyValues(KeyValues* pKV)
 {
-	pKV->SetString("$model", "1"); // prevent wacko chams
+	pKV->SetString("$model", "1");  
 
 	if (!pKV->FindKey("$cloakfactor"))
 	{
@@ -93,8 +93,8 @@ static inline void ModifyKeyValues(KeyValues* pKV)
 
 void CMaterials::LoadMaterials()
 {
-	// default materials
-	StoreStruct( // hacky
+	 
+	StoreStruct(  
 		"None",
 			"\"UnlitGeneric\""
 			"\n{"
@@ -162,10 +162,10 @@ void CMaterials::LoadMaterials()
 			"\n\t$selfillumtint \"[0 0 0]\""
 			"\n}",
 		true);
-	// user materials
+	 
 	for (auto& tEntry : std::filesystem::directory_iterator(F::Configs.m_sMaterialsPath))
 	{
-		// Ignore all non-material files
+		 
 		if (!tEntry.is_regular_file() || tEntry.path().extension() != std::string(".vmt"))
 			continue;
 
@@ -183,7 +183,7 @@ void CMaterials::LoadMaterials()
 
 		StoreStruct(sName, sVMT);
 	}
-	// create materials
+	 
 	for (auto& tMaterial : m_mMaterials | std::views::values)
 	{
 		KeyValues* kv = new KeyValues(tMaterial.m_sName.c_str());
@@ -192,7 +192,7 @@ void CMaterials::LoadMaterials()
 
 		ModifyKeyValues(kv);
 		tMaterial.m_pMaterial = Create(tMaterial.m_sName.c_str(), kv);
-		//StoreVars(tMaterial);
+		 
 	}
 
 	F::Glow.Initialize();
@@ -316,7 +316,7 @@ void CMaterials::AddMaterial(const char* sName)
 
 	ModifyKeyValues(kv);
 	tMaterial.m_pMaterial = Create(sName, kv);
-	//StoreVars(tMaterial);
+	 
 
 	std::ofstream outStream(F::Configs.m_sMaterialsPath + sName + ".vmt");
 	outStream << tMaterial.m_sVMT;
@@ -345,7 +345,7 @@ void CMaterials::EditMaterial(const char* sName, const char* sVMT)
 
 		ModifyKeyValues(kv);
 		tMaterial.m_pMaterial = Create(sName, kv);
-		//StoreVars(tMaterial);
+		 
 
 		std::ofstream outStream(F::Configs.m_sMaterialsPath + sName + ".vmt");
 		outStream << sVMT;

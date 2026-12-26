@@ -8,9 +8,9 @@
 
 #include "Steam_API_Common.h"
 
-//-----------------------------------------------------------------------------
-// Purpose: 
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 enum AudioPlayback_Status
 {
 	AudioPlayback_Undefined = 0, 
@@ -20,9 +20,9 @@ enum AudioPlayback_Status
 };
 
 
-//-----------------------------------------------------------------------------
-// Purpose: Functions to control music playback in the steam client
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 class ISteamMusic
 {
 public:
@@ -36,7 +36,7 @@ public:
 	virtual void PlayPrevious() = 0;
 	virtual void PlayNext() = 0;
 
-	// volume is between 0.0 and 1.0
+	 
 	virtual void SetVolume( float flVolume ) = 0;
 	virtual float GetVolume() = 0;
 	
@@ -44,11 +44,11 @@ public:
 
 #define STEAMMUSIC_INTERFACE_VERSION "STEAMMUSIC_INTERFACE_VERSION001"
 
-// Global interface accessor
+ 
 inline ISteamMusic *SteamMusic();
 STEAM_DEFINE_USER_INTERFACE_ACCESSOR( ISteamMusic *, SteamMusic, STEAMMUSIC_INTERFACE_VERSION );
 
-// callbacks
+ 
 #if defined( VALVE_CALLBACK_PACK_SMALL )
 #pragma pack( push, 4 )
 #elif defined( VALVE_CALLBACK_PACK_LARGE )
@@ -68,4 +68,4 @@ STEAM_CALLBACK_END(1)
 #pragma pack( pop )
 
 
-#endif // #define ISTEAMMUSIC_H
+#endif  

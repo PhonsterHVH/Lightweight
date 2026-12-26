@@ -8,7 +8,7 @@ void CAntiCheatCompatibility::CreateMove(CUserCmd* pCmd, bool* pSendPacket)
 	if (!Active())
 		return;
 
-	Math::ClampAngles(pCmd->viewangles); // shouldn't happen, but failsafe
+	Math::ClampAngles(pCmd->viewangles);  
 
 	m_vHistory.emplace_front(pCmd->viewangles, pCmd->buttons & IN_ATTACK, pCmd->buttons & IN_ATTACK2, *pSendPacket);
 	if (m_vHistory.size() > 5)
@@ -16,16 +16,16 @@ void CAntiCheatCompatibility::CreateMove(CUserCmd* pCmd, bool* pSendPacket)
 	if (m_vHistory.size() < 3)
 		return;
 
-	// prevent trigger checks, though this shouldn't happen ordinarily
+	 
 	if (!m_vHistory[0].m_bAttack1 && m_vHistory[1].m_bAttack1 && !m_vHistory[2].m_bAttack1)
 		pCmd->buttons |= IN_ATTACK;
 	if (!m_vHistory[0].m_bAttack2 && m_vHistory[1].m_bAttack2 && !m_vHistory[2].m_bAttack2)
 		pCmd->buttons |= IN_ATTACK2;
 
-	// don't care if we are actually attacking or not, a miss is less important than a detection
+	 
 	if (m_vHistory[0].m_bAttack1 || m_vHistory[1].m_bAttack1 || m_vHistory[2].m_bAttack1)
 	{
-		// prevent silent aim checks
+		 
 		if (Math::CalcFov(m_vHistory[0].m_vAngle, m_vHistory[1].m_vAngle) > PSILENT_EPSILON
 			&& Math::CalcFov(m_vHistory[0].m_vAngle, m_vHistory[2].m_vAngle) < REAL_EPSILON)
 		{
@@ -36,7 +36,7 @@ void CAntiCheatCompatibility::CreateMove(CUserCmd* pCmd, bool* pSendPacket)
 			m_vHistory[0].m_bSendingPacket = *pSendPacket = m_vHistory[1].m_bSendingPacket;
 		}
 
-		// prevent aim snap checks
+		 
 		if (m_vHistory.size() == 5)
 		{
 			float flDelta01 = Math::CalcFov(m_vHistory[0].m_vAngle, m_vHistory[1].m_vAngle);
@@ -109,7 +109,7 @@ void CAntiCheatCompatibility::BunnyHop(CUserCmd* pCmd, bool bCurrValid, bool bLa
 	if (!Active())
 		return;
 
-	// prevent more than 9 bhops occurring. if a server has this under that threshold they're retarded anyways
+	 
 	if (bCurrValid)
 	{
 		if (!bLastValid && pCmd->buttons & IN_JUMP && !(G::LastUserCmd->buttons & IN_JUMP))

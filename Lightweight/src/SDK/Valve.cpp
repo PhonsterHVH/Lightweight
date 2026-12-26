@@ -1,9 +1,9 @@
-// ====================================================================================================
-// Valve.cpp - Valve-derived library code (self-contained, no game logic)
-//
-// Hashing, checksums, buffers and bit streams ported from the Source SDK. Kept apart from Definitions.cpp so
-// the two compile in parallel and this code's macros (F1..F4, COORD_*, ...) stay away from the game classes.
-// ====================================================================================================
+ 
+ 
+ 
+ 
+ 
+ 
 
 #include "Definitions.h"
 
@@ -13,10 +13,10 @@
 #include <stdint.h>
 #include <intrin.h>
 
-// ====================================================================================================
-//  MD5 hashing
-//  (was Main/MD5.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 #define F1(x, y, z) (z ^ (x & (y ^ z)))
 #define F2(x, y, z) F1(z, x, y)
@@ -29,7 +29,7 @@
 
 static void MD5Transform(unsigned int buf[4], unsigned int const in[16])
 {
-	/*register*/ unsigned int a, b, c, d;
+	  unsigned int a, b, c, d;
 
 	a = buf[0];
 	b = buf[1];
@@ -222,10 +222,10 @@ void MD5Value_t::Zero()
 #undef F4
 #undef MD5STEP
 
-// ====================================================================================================
-//  CRC32 checksum
-//  (was Misc/ChecksumCRC.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 #define CRC32_INIT_VALUE 0xFFFFFFFFUL
 #define CRC32_XOR_VALUE  0xFFFFFFFFUL
@@ -360,12 +360,12 @@ JustAfew:
         return;
     }
 
-    // We may need to do some alignment work up front, and at the end, so that
-    // the main loop is aligned and only has to worry about 8 byte at a time.
-    //
-    // The low-order two bits of pb and nBuffer in total control the
-    // upfront work.
-    //
+     
+     
+     
+     
+     
+     
     nFront = uintptr_t(pb) & 3;
     nBuffer -= nFront;
     switch (nFront)
@@ -403,14 +403,14 @@ JustAfew:
 #undef LittleLong
 #undef NUM_BYTES
 
-// ====================================================================================================
-//  Byte swapping (endianness) helpers
-//  (was Misc/CByteSwap.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
-//-----------------------------------------------------------------------------
-// Copy a single field from the input buffer to the output buffer, swapping the bytes if necessary
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CByteswap::SwapFieldToTargetEndian(void* pOutputBuffer, void* pData, typedescription_t* pField)
 {
 	switch (pField->fieldType)
@@ -462,17 +462,17 @@ void CByteswap::SwapFieldToTargetEndian(void* pOutputBuffer, void* pData, typede
 	}
 	break;
 
-	//default:
-		//assert(0);
+	 
+		 
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Write a block of fields. Works a bit like the saverestore code.  
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CByteswap::SwapFieldsToTargetEndian(void* pOutputBuffer, void* pBaseData, datamap_t* pDataMap)
 {
-	// deal with base class first
+	 
 	if (pDataMap->baseMap)
 	{
 		SwapFieldsToTargetEndian(pOutputBuffer, pBaseData, pDataMap->baseMap);
@@ -489,16 +489,16 @@ void CByteswap::SwapFieldsToTargetEndian(void* pOutputBuffer, void* pBaseData, d
 	}
 }
 
-// ====================================================================================================
-//  Escape-sequence conversion tables used by CUtlBuffer text mode
-//  (was Misc/CUtlCharConversion.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 #pragma warning (disable:4267)
 
-//-----------------------------------------------------------------------------
-// Constructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 CUtlCharConversion::CUtlCharConversion(char nEscapeChar, const char* pDelimiter, int nCount, ConversionArray_t* pArray)
 {
 	m_nEscapeChar = nEscapeChar;
@@ -513,7 +513,7 @@ CUtlCharConversion::CUtlCharConversion(char nEscapeChar, const char* pDelimiter,
 	{
 		m_pList[i] = pArray[i].m_nActualChar;
 		ConversionInfo_t& info = m_pReplacements[(unsigned char)m_pList[i]];
-		//Assert(info.m_pReplacementString == 0);
+		 
 		info.m_pReplacementString = pArray[i].m_pReplacementString;
 		info.m_nLength = strlen(info.m_pReplacementString);
 		if (info.m_nLength > m_nMaxConversionLength)
@@ -524,9 +524,9 @@ CUtlCharConversion::CUtlCharConversion(char nEscapeChar, const char* pDelimiter,
 }
 
 
-//-----------------------------------------------------------------------------
-// Escape character + delimiter
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 char CUtlCharConversion::GetEscapeChar() const
 {
 	return m_nEscapeChar;
@@ -543,9 +543,9 @@ int CUtlCharConversion::GetDelimiterLength() const
 }
 
 
-//-----------------------------------------------------------------------------
-// Constructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 const char* CUtlCharConversion::GetConversionString(char c) const
 {
 	return m_pReplacements[(unsigned char)c].m_pReplacementString;
@@ -562,9 +562,9 @@ int CUtlCharConversion::MaxConversionLength() const
 }
 
 
-//-----------------------------------------------------------------------------
-// Finds a conversion for the passed-in string, returns length
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 char CUtlCharConversion::FindConversion(const char* pString, int* pLength)
 {
 	for (int i = 0; i < m_nCount; ++i)
@@ -580,10 +580,10 @@ char CUtlCharConversion::FindConversion(const char* pString, int* pLength)
 	return '\0';
 }
 
-// ====================================================================================================
-//  CUtlBuffer - Valve's growable binary/text buffer
-//  (was Misc/CUtlBuffer.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 #pragma warning (disable:4267)
 
@@ -592,7 +592,7 @@ static int FastToLower(char c)
 	int i = (unsigned char)c;
 	if (i < 0x80)
 	{
-		// Brutally fast branchless ASCII tolower():
+		 
 		i += (((('A' - 1) - i) & (i - ('Z' + 1))) >> 26) & 0x20;
 	}
 	else
@@ -604,26 +604,26 @@ static int FastToLower(char c)
 
 static char const* strnistr(char const* pStr, char const* pSearch, int n)
 {
-	//AssertValidStringPtr(pStr);
-	//AssertValidStringPtr(pSearch);
+	 
+	 
 
 	if (!pStr || !pSearch)
 		return 0;
 
 	char const* pLetter = pStr;
 
-	// Check the entire string
+	 
 	while (*pLetter != 0)
 	{
 		if (n <= 0)
 			return 0;
 
-		// Skip over non-matches
+		 
 		if (FastToLower(*pLetter) == FastToLower(*pSearch))
 		{
 			int n1 = n - 1;
 
-			// Check for match
+			 
 			char const* pMatch = pLetter + 1;
 			char const* pTest = pSearch + 1;
 			while (*pTest != 0)
@@ -631,7 +631,7 @@ static char const* strnistr(char const* pStr, char const* pSearch, int n)
 				if (n1 <= 0)
 					return 0;
 
-				// We've run off the end; don't bother.
+				 
 				if (*pMatch == 0)
 					return 0;
 
@@ -643,7 +643,7 @@ static char const* strnistr(char const* pStr, char const* pSearch, int n)
 				--n1;
 			}
 
-			// Found a match!
+			 
 			if (*pTest == 0)
 				return pLetter;
 		}
@@ -660,7 +660,7 @@ static const char* strnchr(const char* pStr, char c, int n)
 	char const* pLetter = pStr;
 	char const* pLast = pStr + n;
 
-	// Check the entire string
+	 
 	while ((pLetter < pLast) && (*pLetter != 0))
 	{
 		if (*pLetter == c)
@@ -670,9 +670,9 @@ static const char* strnchr(const char* pStr, char c, int n)
 	return NULL;
 }
 
-//-----------------------------------------------------------------------------
-// constructors
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 CUtlBuffer::CUtlBuffer(int growSize, int initSize, int nFlags) :
 	m_Error(0)
 {
@@ -697,7 +697,7 @@ CUtlBuffer::CUtlBuffer(int growSize, int initSize, int nFlags) :
 CUtlBuffer::CUtlBuffer(const void* pBuffer, int nSize, int nFlags) :
 	m_Memory((unsigned char*)pBuffer, nSize), m_Error(0)
 {
-	//Assert(nSize != 0);
+	 
 
 	m_Get = 0;
 	m_Put = 0;
@@ -717,31 +717,31 @@ CUtlBuffer::CUtlBuffer(const void* pBuffer, int nSize, int nFlags) :
 }
 
 
-//-----------------------------------------------------------------------------
-// Modifies the buffer to be binary or text; Blows away the buffer and the CONTAINS_CRLF value. 
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::SetBufferType(bool bIsText, bool bContainsCRLF)
 {
 #ifdef _DEBUG
-	// If the buffer is empty, there is no opportunity for this stuff to fail
+	 
 	if (TellMaxPut() != 0)
 	{
 		if (IsText())
 		{
 			if (bIsText)
 			{
-				//Assert(ContainsCRLF() == bContainsCRLF);
+				 
 			}
 			else
 			{
-				//Assert(ContainsCRLF());
+				 
 			}
 		}
 		else
 		{
 			if (bIsText)
 			{
-				//Assert(bContainsCRLF);
+				 
 			}
 		}
 	}
@@ -766,14 +766,14 @@ void CUtlBuffer::SetBufferType(bool bIsText, bool bContainsCRLF)
 }
 
 
-//-----------------------------------------------------------------------------
-// Attaches the buffer to external memory....
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::SetExternalBuffer(void* pMemory, int nSize, int nInitialPut, int nFlags)
 {
 	m_Memory.SetExternalBuffer((unsigned char*)pMemory, nSize);
 
-	// Reset all indices; we just changed memory
+	 
 	m_Get = 0;
 	m_Put = nInitialPut;
 	m_nTab = 0;
@@ -784,14 +784,14 @@ void CUtlBuffer::SetExternalBuffer(void* pMemory, int nSize, int nInitialPut, in
 	AddNullTermination();
 }
 
-//-----------------------------------------------------------------------------
-// Assumes an external buffer but manages its deletion
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::AssumeMemory(void* pMemory, int nSize, int nInitialPut, int nFlags)
 {
 	m_Memory.AssumeMemory((unsigned char*)pMemory, nSize);
 
-	// Reset all indices; we just changed memory
+	 
 	m_Get = 0;
 	m_Put = nInitialPut;
 	m_nTab = 0;
@@ -802,12 +802,12 @@ void CUtlBuffer::AssumeMemory(void* pMemory, int nSize, int nInitialPut, int nFl
 	AddNullTermination();
 }
 
-//-----------------------------------------------------------------------------
-// Makes sure we've got at least this much memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::EnsureCapacity(int num)
 {
-	// Add one extra for the null termination
+	 
 	num += 1;
 	if (m_Memory.IsExternallyAllocated())
 	{
@@ -825,15 +825,15 @@ void CUtlBuffer::EnsureCapacity(int num)
 }
 
 
-//-----------------------------------------------------------------------------
-// Base get method from which all others derive
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::Get(void* pMem, int size)
 {
 	if (size > 0 && CheckGet(size))
 	{
 		int Index = m_Get - m_nOffset;
-		//Assert(m_Memory.IsIdxValid(Index) && m_Memory.IsIdxValid(Index + size - 1));
+		 
 
 		memcpy(pMem, &m_Memory[Index], size);
 		m_Get += size;
@@ -841,16 +841,16 @@ void CUtlBuffer::Get(void* pMem, int size)
 }
 
 
-//-----------------------------------------------------------------------------
-// This will get at least 1 byte and up to nSize bytes. 
-// It will return the number of bytes actually read.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 int CUtlBuffer::GetUpTo(void* pMem, int nSize)
 {
 	if (CheckArbitraryPeekGet(0, nSize))
 	{
 		int Index = m_Get - m_nOffset;
-		//Assert(m_Memory.IsIdxValid(Index) && m_Memory.IsIdxValid(Index + nSize - 1));
+		 
 
 		memcpy(pMem, &m_Memory[Index], nSize);
 		m_Get += nSize;
@@ -860,9 +860,9 @@ int CUtlBuffer::GetUpTo(void* pMem, int nSize)
 }
 
 
-//-----------------------------------------------------------------------------
-// Eats whitespace
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::EatWhiteSpace()
 {
 	if (IsText() && IsValid())
@@ -877,22 +877,22 @@ void CUtlBuffer::EatWhiteSpace()
 }
 
 
-//-----------------------------------------------------------------------------
-// Eats C++ style comments
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 bool CUtlBuffer::EatCPPComment()
 {
 	if (IsText() && IsValid())
 	{
-		// If we don't have a a c++ style comment next, we're done
+		 
 		const char* pPeek = (const char*)PeekGet(2 * sizeof(char), 0);
 		if (!pPeek || (pPeek[0] != '/') || (pPeek[1] != '/'))
 			return false;
 
-		// Deal with c++ style comments
+		 
 		m_Get += 2;
 
-		// read complete line
+		 
 		for (char c = GetChar(); IsValid(); c = GetChar())
 		{
 			if (c == '\n')
@@ -904,9 +904,9 @@ bool CUtlBuffer::EatCPPComment()
 }
 
 
-//-----------------------------------------------------------------------------
-// Peeks how much whitespace to eat
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 int CUtlBuffer::PeekWhiteSpace(int nOffset)
 {
 	if (!IsText() || !IsValid())
@@ -923,15 +923,15 @@ int CUtlBuffer::PeekWhiteSpace(int nOffset)
 }
 
 
-//-----------------------------------------------------------------------------
-// Peek size of sting to come, check memory bound
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 int	CUtlBuffer::PeekStringLength()
 {
 	if (!IsValid())
 		return 0;
 
-	// Eat preceeding whitespace
+	 
 	int nOffset = 0;
 	if (IsText())
 	{
@@ -944,7 +944,7 @@ int	CUtlBuffer::PeekStringLength()
 	{
 		int nPeekAmount = 128;
 
-		// NOTE: Add 1 for the terminating zero!
+		 
 		if (!CheckArbitraryPeekGet(nOffset, nPeekAmount))
 		{
 			if (nOffset == nStartingOffset)
@@ -958,7 +958,7 @@ int	CUtlBuffer::PeekStringLength()
 		{
 			for (int i = 0; i < nPeekAmount; ++i)
 			{
-				// The +1 here is so we eat the terminating 0
+				 
 				if (pTest[i] == 0)
 					return (i + nOffset - nStartingOffset + 1);
 			}
@@ -967,7 +967,7 @@ int	CUtlBuffer::PeekStringLength()
 		{
 			for (int i = 0; i < nPeekAmount; ++i)
 			{
-				// The +1 here is so we eat the terminating 0
+				 
 				if (isspace((unsigned char)pTest[i]) || (pTest[i] == 0))
 					return (i + nOffset - nStartingOffset + 1);
 			}
@@ -979,9 +979,9 @@ int	CUtlBuffer::PeekStringLength()
 }
 
 
-//-----------------------------------------------------------------------------
-// Peek size of line to come, check memory bound
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 int	CUtlBuffer::PeekLineLength()
 {
 	if (!IsValid())
@@ -994,7 +994,7 @@ int	CUtlBuffer::PeekLineLength()
 	{
 		int nPeekAmount = 128;
 
-		// NOTE: Add 1 for the terminating zero!
+		 
 		if (!CheckArbitraryPeekGet(nOffset, nPeekAmount))
 		{
 			if (nOffset == nStartingOffset)
@@ -1006,10 +1006,10 @@ int	CUtlBuffer::PeekLineLength()
 
 		for (int i = 0; i < nPeekAmount; ++i)
 		{
-			// The +2 here is so we eat the terminating '\n' and 0
+			 
 			if (pTest[i] == '\n' || pTest[i] == '\r')
 				return (i + nOffset - nStartingOffset + 2);
-			// The +1 here is so we eat the terminating 0
+			 
 			if (pTest[i] == 0)
 				return (i + nOffset - nStartingOffset + 1);
 		}
@@ -1020,9 +1020,9 @@ int	CUtlBuffer::PeekLineLength()
 }
 
 
-//-----------------------------------------------------------------------------
-// Does the next bytes of the buffer match a pattern?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 bool CUtlBuffer::PeekStringMatch(int nOffset, const char* pString, int nLen)
 {
 	if (!CheckPeekGet(nOffset, nLen))
@@ -1031,16 +1031,16 @@ bool CUtlBuffer::PeekStringMatch(int nOffset, const char* pString, int nLen)
 }
 
 
-//-----------------------------------------------------------------------------
-// This version of PeekStringLength converts \" to \\ and " to \, etc.
-// It also reads a " at the beginning and end of the string
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 int CUtlBuffer::PeekDelimitedStringLength(CUtlCharConversion* pConv, bool bActualSize)
 {
 	if (!IsText() || !pConv)
 		return PeekStringLength();
 
-	// Eat preceeding whitespace
+	 
 	int nOffset = 0;
 	if (IsText())
 	{
@@ -1050,10 +1050,10 @@ int CUtlBuffer::PeekDelimitedStringLength(CUtlCharConversion* pConv, bool bActua
 	if (!PeekStringMatch(nOffset, pConv->GetDelimiter(), pConv->GetDelimiterLength()))
 		return 0;
 
-	// Try to read ending ", but don't accept \"
+	 
 	int nActualStart = nOffset;
 	nOffset += pConv->GetDelimiterLength();
-	int nLen = 1;	// Starts at 1 for the '\0' termination
+	int nLen = 1;	 
 
 	do
 	{
@@ -1081,9 +1081,9 @@ int CUtlBuffer::PeekDelimitedStringLength(CUtlCharConversion* pConv, bool bActua
 }
 
 
-//-----------------------------------------------------------------------------
-// Reads a null-terminated string
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::GetStringInternal(char* pString, size_t maxLenInChars)
 {
 	if (!IsValid())
@@ -1092,17 +1092,17 @@ void CUtlBuffer::GetStringInternal(char* pString, size_t maxLenInChars)
 		return;
 	}
 
-	// This can legitimately be zero if we were told that the buffer is zero length, and
-	// we're asking to duplicate the buffer, so let that pass, too.
-	//Assert(maxLenInChars != 0 || PeekStringLength() == 0);
+	 
+	 
+	 
 
 	if (maxLenInChars == 0)
 	{
 		return;
 	}
 
-	// Remember, this *includes* the null character
-	// It will be 0, however, if the buffer is empty.
+	 
+	 
 	int nLen = PeekStringLength();
 
 	if (IsText())
@@ -1127,20 +1127,20 @@ void CUtlBuffer::GetStringInternal(char* pString, size_t maxLenInChars)
 		SeekGet(SEEK_CURRENT, nLen - (nCharsToRead + 1));
 	}
 
-	// Read the terminating NULL in binary formats
+	 
 	if (!IsText())
 	{
-		//VerifyEquals(GetChar(), 0);
+		 
 	}
 }
 
 
-//-----------------------------------------------------------------------------
-// Reads up to and including the first \n
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::GetLine(char* pLine, int nMaxChars)
 {
-	//Assert(IsText() && !ContainsCRLF());
+	 
 
 	if (!IsValid())
 	{
@@ -1153,8 +1153,8 @@ void CUtlBuffer::GetLine(char* pLine, int nMaxChars)
 		nMaxChars = INT_MAX;
 	}
 
-	// Remember, this *includes* the null character
-	// It will be 0, however, if the buffer is empty.
+	 
+	 
 	int nLen = PeekLineLength();
 	if (nLen == 0)
 	{
@@ -1163,7 +1163,7 @@ void CUtlBuffer::GetLine(char* pLine, int nMaxChars)
 		return;
 	}
 
-	// Strip off the terminating NULL
+	 
 	if (nLen <= nMaxChars)
 	{
 		Get(pLine, nLen - 1);
@@ -1178,10 +1178,10 @@ void CUtlBuffer::GetLine(char* pLine, int nMaxChars)
 }
 
 
-//-----------------------------------------------------------------------------
-// This version of GetString converts \ to \\ and " to \", etc.
-// It also places " at the beginning and end of the string
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 char CUtlBuffer::GetDelimitedCharInternal(CUtlCharConversion* pConv)
 {
 	char c = GetChar();
@@ -1228,7 +1228,7 @@ void CUtlBuffer::GetDelimitedString(CUtlCharConversion* pConv, char* pString, in
 	if (!PeekStringMatch(0, pConv->GetDelimiter(), pConv->GetDelimiterLength()))
 		return;
 
-	// Pull off the starting delimiter
+	 
 	SeekGet(SEEK_CURRENT, pConv->GetDelimiterLength());
 
 	int nRead = 0;
@@ -1257,9 +1257,9 @@ void CUtlBuffer::GetDelimitedString(CUtlCharConversion* pConv, char* pString, in
 }
 
 
-//-----------------------------------------------------------------------------
-// Checks if a get is ok
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 bool CUtlBuffer::CheckGet(int nSize)
 {
 	if (m_Error & GET_OVERFLOW)
@@ -1284,25 +1284,25 @@ bool CUtlBuffer::CheckGet(int nSize)
 }
 
 
-//-----------------------------------------------------------------------------
-// Checks if a peek get is ok
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 bool CUtlBuffer::CheckPeekGet(int nOffset, int nSize)
 {
 	if (m_Error & GET_OVERFLOW)
 		return false;
 
-	// Checking for peek can't set the overflow flag
+	 
 	bool bOk = CheckGet(nOffset + nSize);
 	m_Error &= ~GET_OVERFLOW;
 	return bOk;
 }
 
 
-//-----------------------------------------------------------------------------
-// Call this to peek arbitrarily long into memory. It doesn't fail unless
-// it can't read *anything* new
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 bool CUtlBuffer::CheckArbitraryPeekGet(int nOffset, int& nIncrement)
 {
 	if (TellGet() + nOffset >= TellMaxPut())
@@ -1316,8 +1316,8 @@ bool CUtlBuffer::CheckArbitraryPeekGet(int nOffset, int& nIncrement)
 		nIncrement = TellMaxPut() - TellGet() - nOffset;
 	}
 
-	// NOTE: CheckPeekGet could modify TellMaxPut for streaming files
-	// We have to call TellMaxPut again here
+	 
+	 
 	CheckPeekGet(nOffset, nIncrement);
 	int nMaxGet = TellMaxPut() - TellGet();
 	if (nMaxGet < nIncrement)
@@ -1328,24 +1328,24 @@ bool CUtlBuffer::CheckArbitraryPeekGet(int nOffset, int& nIncrement)
 }
 
 
-//-----------------------------------------------------------------------------
-// Peek part of the butt
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 const void* CUtlBuffer::PeekGet(int nMaxSize, int nOffset)
 {
 	if (!CheckPeekGet(nOffset, nMaxSize))
 		return NULL;
 
 	int Index = m_Get + nOffset - m_nOffset;
-	//Assert(m_Memory.IsIdxValid(Index) && m_Memory.IsIdxValid(Index + nMaxSize - 1));
+	 
 
 	return &m_Memory[Index];
 }
 
 
-//-----------------------------------------------------------------------------
-// Change where I'm reading
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::SeekGet(SeekType_t type, int offset)
 {
 	switch (type)
@@ -1378,15 +1378,15 @@ void CUtlBuffer::SeekGet(SeekType_t type, int offset)
 }
 
 
-//-----------------------------------------------------------------------------
-// Parse...
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 #pragma warning ( disable : 4706 )
 
 int CUtlBuffer::VaScanf(const char* pFmt, va_list list)
 {
-	//Assert(pFmt);
+	 
 	if (m_Error || !IsText())
 		return 0;
 
@@ -1396,7 +1396,7 @@ int CUtlBuffer::VaScanf(const char* pFmt, va_list list)
 	char* pEnd;
 	while ((c = *pFmt++))
 	{
-		// Stop if we hit the end of the buffer
+		 
 		if (m_Get >= TellMaxPut())
 		{
 			m_Error |= GET_OVERFLOW;
@@ -1406,13 +1406,13 @@ int CUtlBuffer::VaScanf(const char* pFmt, va_list list)
 		switch (c)
 		{
 		case ' ':
-			// eat all whitespace
+			 
 			EatWhiteSpace();
 			break;
 
 		case '%':
 		{
-			// Conversion character... try to convert baby!
+			 
 			char type = *pFmt++;
 			if (type == 0)
 				return numScanned;
@@ -1440,7 +1440,7 @@ int CUtlBuffer::VaScanf(const char* pFmt, va_list list)
 			{
 				int* i = va_arg(list, int*);
 
-				// NOTE: This is not bullet-proof; it assumes numbers are < 128 characters
+				 
 				nLength = 128;
 				if (!CheckArbitraryPeekGet(0, nLength))
 				{
@@ -1460,7 +1460,7 @@ int CUtlBuffer::VaScanf(const char* pFmt, va_list list)
 			{
 				int* i = va_arg(list, int*);
 
-				// NOTE: This is not bullet-proof; it assumes numbers are < 128 characters
+				 
 				nLength = 128;
 				if (!CheckArbitraryPeekGet(0, nLength))
 				{
@@ -1480,7 +1480,7 @@ int CUtlBuffer::VaScanf(const char* pFmt, va_list list)
 			{
 				unsigned int* u = va_arg(list, unsigned int*);
 
-				// NOTE: This is not bullet-proof; it assumes numbers are < 128 characters
+				 
 				nLength = 128;
 				if (!CheckArbitraryPeekGet(0, nLength))
 				{
@@ -1500,7 +1500,7 @@ int CUtlBuffer::VaScanf(const char* pFmt, va_list list)
 			{
 				float* f = va_arg(list, float*);
 
-				// NOTE: This is not bullet-proof; it assumes numbers are < 128 characters
+				 
 				nLength = 128;
 				if (!CheckArbitraryPeekGet(0, nLength))
 				{
@@ -1525,8 +1525,8 @@ int CUtlBuffer::VaScanf(const char* pFmt, va_list list)
 
 			default:
 			{
-				// unimplemented scanf type
-				//Assert(0);
+				 
+				 
 				return numScanned;
 			}
 			break;
@@ -1538,8 +1538,8 @@ int CUtlBuffer::VaScanf(const char* pFmt, va_list list)
 
 		default:
 		{
-			// Here we have to match the format string character
-			// against what's in the buffer or we're done.
+			 
+			 
 			if (!CheckPeekGet(0, sizeof(char)))
 				return numScanned;
 
@@ -1566,15 +1566,15 @@ int CUtlBuffer::Scanf(const char* pFmt, ...)
 	return count;
 }
 
-//-----------------------------------------------------------------------------
-// Advance the get index until after the particular string is found
-// Do not eat whitespace before starting. Return false if it failed
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 bool CUtlBuffer::GetToken(const char* pToken)
 {
-	//Assert(pToken);
+	 
 
-	// Look for the token
+	 
 	int nLen = strlen(pToken);
 
 	int nSizeToCheck = Size() - TellGet() - m_nOffset;
@@ -1612,15 +1612,15 @@ bool CUtlBuffer::GetToken(const char* pToken)
 }
 
 
-//-----------------------------------------------------------------------------
-// (For text buffers only)
-// Parse a token from the buffer:
-// Grab all text that lies between a starting delimiter + ending delimiter
-// (skipping whitespace that leads + trails both delimiters).
-// Note the delimiter checks are case-insensitive.
-// If successful, the get index is advanced and the function returns true,
-// otherwise the index is not advanced and the function returns false.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 bool CUtlBuffer::ParseToken(const char* pStartingDelim, const char* pEndingDelim, char* pString, int nMaxLen)
 {
 	int nCharsToCopy = 0;
@@ -1628,15 +1628,15 @@ bool CUtlBuffer::ParseToken(const char* pStartingDelim, const char* pEndingDelim
 
 	size_t nEndingDelimLen;
 
-	// Starting delimiter is optional
+	 
 	char emptyBuf = '\0';
 	if (!pStartingDelim)
 	{
 		pStartingDelim = &emptyBuf;
 	}
 
-	// Ending delimiter is not
-	//Assert(pEndingDelim && pEndingDelim[0]);
+	 
+	 
 	nEndingDelimLen = strlen(pEndingDelim);
 
 	int nStartGet = TellGet();
@@ -1676,7 +1676,7 @@ bool CUtlBuffer::ParseToken(const char* pStartingDelim, const char* pEndingDelim
 		if (!IsValid())
 			goto parseFailed;
 
-		// Eat trailing whitespace
+		 
 		for (; nCharsToCopy > 0; --nCharsToCopy)
 		{
 			if (!isspace((unsigned char)pString[nCharsToCopy - 1]))
@@ -1685,27 +1685,27 @@ bool CUtlBuffer::ParseToken(const char* pStartingDelim, const char* pEndingDelim
 	}
 	pString[nCharsToCopy] = '\0';
 
-	// Advance the Get index
+	 
 	SeekGet(CUtlBuffer::SEEK_HEAD, nCurrentGet);
 	return true;
 
 parseFailed:
-	// Revert the get index
+	 
 	SeekGet(SEEK_HEAD, nStartGet);
 	pString[0] = '\0';
 	return false;
 }
 
 
-//-----------------------------------------------------------------------------
-// Parses the next token, given a set of character breaks to stop at
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 int CUtlBuffer::ParseToken(characterset_t* pBreaks, char* pTokenBuf, int nMaxLen, bool bParseComments)
 {
-	//Assert(nMaxLen > 0);
+	 
 	pTokenBuf[0] = 0;
 
-	// skip whitespace + comments
+	 
 	while (true)
 	{
 		if (!IsValid())
@@ -1724,11 +1724,11 @@ int CUtlBuffer::ParseToken(characterset_t* pBreaks, char* pTokenBuf, int nMaxLen
 
 	char c = GetChar();
 
-	// End of buffer
+	 
 	if (c == 0)
 		return -1;
 
-	// handle quoted strings specially
+	 
 	if (c == '\"')
 	{
 		int nLen = 0;
@@ -1748,12 +1748,12 @@ int CUtlBuffer::ParseToken(characterset_t* pBreaks, char* pTokenBuf, int nMaxLen
 			}
 		}
 
-		// In this case, we hit the end of the buffer before hitting the end qoute
+		 
 		pTokenBuf[nLen] = 0;
 		return nLen;
 	}
 
-	// parse single characters
+	 
 	if (IN_CHARACTERSET(*pBreaks, c))
 	{
 		pTokenBuf[0] = c;
@@ -1761,7 +1761,7 @@ int CUtlBuffer::ParseToken(characterset_t* pBreaks, char* pTokenBuf, int nMaxLen
 		return 1;
 	}
 
-	// parse a regular word
+	 
 	int nLen = 0;
 	while (true)
 	{
@@ -1788,15 +1788,15 @@ int CUtlBuffer::ParseToken(characterset_t* pBreaks, char* pTokenBuf, int nMaxLen
 
 
 
-//-----------------------------------------------------------------------------
-// Serialization
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::Put(const void* pMem, int size)
 {
 	if (size && CheckPut(size))
 	{
 		int Index = m_Put - m_nOffset;
-		//Assert(m_Memory.IsIdxValid(Index) && m_Memory.IsIdxValid(Index + size - 1));
+		 
 		if (Index >= 0)
 		{
 			memcpy(&m_Memory[Index], pMem, size);
@@ -1808,16 +1808,16 @@ void CUtlBuffer::Put(const void* pMem, int size)
 }
 
 
-//-----------------------------------------------------------------------------
-// Writes a null-terminated string
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::PutString(const char* pString)
 {
 	if (!IsText())
 	{
 		if (pString)
 		{
-			// Not text? append a null at the end.
+			 
 			size_t nLen = strlen(pString) + 1;
 			Put(pString, nLen * sizeof(char));
 			return;
@@ -1863,10 +1863,10 @@ void CUtlBuffer::PutString(const char* pString)
 }
 
 
-//-----------------------------------------------------------------------------
-// This version of PutString converts \ to \\ and " to \", etc.
-// It also places " at the beginning and end of the string
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 inline void CUtlBuffer::PutDelimitedCharInternal(CUtlCharConversion* pConv, char c)
 {
 	int l = pConv->GetConversionLength(c);
@@ -1927,7 +1927,7 @@ void CUtlBuffer::VaPrintf(const char* pFmt, va_list list)
 	int nLen =
 #endif
 		vsnprintf(temp, sizeof(temp), pFmt, list);
-	//Assert(nLen < 2048);
+	 
 	PutString(temp);
 }
 
@@ -1941,9 +1941,9 @@ void CUtlBuffer::Printf(const char* pFmt, ...)
 }
 
 
-//-----------------------------------------------------------------------------
-// Calls the overflow functions
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::SetOverflowFuncs(UtlBufferOverflowFunc_t getFunc, UtlBufferOverflowFunc_t putFunc)
 {
 	m_GetOverflowFunc = getFunc;
@@ -1951,9 +1951,9 @@ void CUtlBuffer::SetOverflowFuncs(UtlBufferOverflowFunc_t getFunc, UtlBufferOver
 }
 
 
-//-----------------------------------------------------------------------------
-// Calls the overflow functions
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 bool CUtlBuffer::OnPutOverflow(int nSize)
 {
 	return (this->*m_PutOverflowFunc)(nSize);
@@ -1965,9 +1965,9 @@ bool CUtlBuffer::OnGetOverflow(int nSize)
 }
 
 
-//-----------------------------------------------------------------------------
-// Checks if a put is ok
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 bool CUtlBuffer::PutOverflow(int nSize)
 {
 	if (m_Memory.IsExternallyAllocated())
@@ -1992,9 +1992,9 @@ bool CUtlBuffer::GetOverflow(int nSize)
 }
 
 
-//-----------------------------------------------------------------------------
-// Checks if a put is ok
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 bool CUtlBuffer::CheckPut(int nSize)
 {
 	if ((m_Error & PUT_OVERFLOW) || IsReadOnly())
@@ -2029,11 +2029,11 @@ void CUtlBuffer::SeekPut(SeekType_t type, int offset)
 		break;
 	}
 
-	// Force a write of the data
-	// FIXME: We could make this more optimal potentially by writing out
-	// the entire buffer if you seek outside the current range
+	 
+	 
+	 
 
-	// NOTE: This call will write and will also seek the file to nNextPut.
+	 
 	OnPutOverflow(-nNextPut - 1);
 	m_Put = nNextPut;
 
@@ -2057,20 +2057,20 @@ bool CUtlBuffer::IsBigEndian(void)
 }
 
 
-//-----------------------------------------------------------------------------
-// null terminate the buffer
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::AddNullTermination(void)
 {
 	if (m_Put > m_nMaxPut)
 	{
 		if (!IsReadOnly() && ((m_Error & PUT_OVERFLOW) == 0))
 		{
-			// Add null termination value
+			 
 			if (CheckPut(1))
 			{
 				int Index = m_Put - m_nOffset;
-				//Assert(m_Memory.IsIdxValid(Index));
+				 
 				if (Index >= 0)
 				{
 					m_Memory[Index] = 0;
@@ -2078,7 +2078,7 @@ void CUtlBuffer::AddNullTermination(void)
 			}
 			else
 			{
-				// Restore the overflow state, it was valid before...
+				 
 				m_Error &= ~PUT_OVERFLOW;
 			}
 		}
@@ -2087,11 +2087,11 @@ void CUtlBuffer::AddNullTermination(void)
 }
 
 
-//-----------------------------------------------------------------------------
-// Converts a buffer from a CRLF buffer to a CR buffer (and back)
-// Returns false if no conversion was necessary (and outBuf is left untouched)
-// If the conversion occurs, outBuf will be cleared.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 bool CUtlBuffer::ConvertCRLF(CUtlBuffer& outBuf)
 {
 	if (!IsText() || !outBuf.IsText())
@@ -2107,7 +2107,7 @@ bool CUtlBuffer::ConvertCRLF(CUtlBuffer& outBuf)
 
 	bool bFromCRLF = ContainsCRLF();
 
-	// Start reading from the beginning
+	 
 	int nGet = TellGet();
 	int nPut = TellPut();
 	int nGetDelta = 0;
@@ -2165,7 +2165,7 @@ bool CUtlBuffer::ConvertCRLF(CUtlBuffer& outBuf)
 		}
 	}
 
-	//Assert(nPut + nPutDelta <= outBuf.TellMaxPut());
+	 
 
 	outBuf.SeekGet(SEEK_HEAD, nGet + nGetDelta);
 	outBuf.SeekPut(SEEK_HEAD, nPut + nPutDelta);
@@ -2173,9 +2173,9 @@ bool CUtlBuffer::ConvertCRLF(CUtlBuffer& outBuf)
 	return true;
 }
 
-//-----------------------------------------------------------------------------
-// Fast swap
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::Swap(CUtlBuffer& buf)
 {
 	std::swap(m_Get, buf.m_Get);
@@ -2186,9 +2186,9 @@ void CUtlBuffer::Swap(CUtlBuffer& buf)
 }
 
 
-//-----------------------------------------------------------------------------
-// Fast swap w/ a CUtlMemory.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 void CUtlBuffer::Swap(CUtlMemory<uint8>& mem)
 {
 	m_Get = 0;
@@ -2198,18 +2198,18 @@ void CUtlBuffer::Swap(CUtlMemory<uint8>& mem)
 	m_Memory.Swap(mem);
 }
 
-//---------------------------------------------------------------------------
-// Implementation of CUtlInplaceBuffer
-//---------------------------------------------------------------------------
+ 
+ 
+ 
 
-CUtlInplaceBuffer::CUtlInplaceBuffer(int growSize /* = 0 */, int initSize /* = 0 */, int nFlags /* = 0 */) :
+CUtlInplaceBuffer::CUtlInplaceBuffer(int growSize  , int initSize  , int nFlags  ) :
 	CUtlBuffer(growSize, initSize, nFlags)
 {
 }
 
 bool CUtlInplaceBuffer::InplaceGetLinePtr(char** ppszInBufferPtr, int* pnLineLength)
 {
-	//Assert(IsText() && !ContainsCRLF());
+	 
 
 	int nLineLen = PeekLineLength();
 	if (nLineLen <= 1)
@@ -2218,12 +2218,12 @@ bool CUtlInplaceBuffer::InplaceGetLinePtr(char** ppszInBufferPtr, int* pnLineLen
 		return false;
 	}
 
-	--nLineLen; // because it accounts for putting a terminating null-character
+	--nLineLen;  
 
 	char* pszLine = (char*) const_cast<void*>(PeekGet());
 	SeekGet(SEEK_CURRENT, nLineLen);
 
-	// Set the out args
+	 
 	if (ppszInBufferPtr)
 		*ppszInBufferPtr = pszLine;
 
@@ -2240,7 +2240,7 @@ char* CUtlInplaceBuffer::InplaceGetLinePtr(void)
 
 	if (InplaceGetLinePtr(&pszLine, &nLineLen))
 	{
-		//Assert(nLineLen >= 1);
+		 
 
 		switch (pszLine[nLineLen - 1])
 		{
@@ -2260,7 +2260,7 @@ char* CUtlInplaceBuffer::InplaceGetLinePtr(void)
 			break;
 
 		default:
-			//Assert(pszLine[nLineLen] == 0);
+			 
 			break;
 		}
 	}
@@ -2268,10 +2268,10 @@ char* CUtlInplaceBuffer::InplaceGetLinePtr(void)
 	return pszLine;
 }
 
-// ====================================================================================================
-//  bf_write / bf_read - bit-level network message writer and reader
-//  (was Misc/bitbuf.cpp)
-// ====================================================================================================
+ 
+ 
+ 
+ 
 
 inline void Q_memcpy(void* dest, const void* src, int count)
 {
@@ -2289,13 +2289,13 @@ inline void Q_memcpy(void* dest, const void* src, int count)
 	}
 }
 
-// (GetBitForBitnum comes from Definitions.h - bitvec.h)
+ 
 
 void bf_write::StartWriting(void* pData, int nBytes, int iStartBit, int nBits)
 {
-	//using fn = int(__fastcall *)(bf_write *, void *, int, int, int);
-	//static fn FN = reinterpret_cast<fn>(g_Pattern.Find(_(L"engine.dll"), _(L"55 8B EC 8B 45 08 8B 55 0C 83 E2 FC 89 01 8B 45 14")));
-	//return FN(this, pData, nBytes, iStartBit, nBits);
+	 
+	 
+	 
 	if (!(nBytes % 4 == 0))
 		return;
 
@@ -2316,17 +2316,17 @@ void bf_write::StartWriting(void* pData, int nBytes, int iStartBit, int nBits)
 	m_bOverflow = false;
 }
 
-// FIXME: Can't use this until we get multithreaded allocations in tier0 working for tools
-// This is used by VVIS and fails to link
-// NOTE: This must be the last file included!!!
-//#include "tier0/memdbgon.h"
+ 
+ 
+ 
+ 
 
 #define	COORD_INTEGER_BITS			14
 #define COORD_FRACTIONAL_BITS		5
 #define COORD_DENOMINATOR			(1<<(COORD_FRACTIONAL_BITS))
 #define COORD_RESOLUTION			(1.0/(COORD_DENOMINATOR))
 
-// Special threshold for networking multiplayer origins
+ 
 #define COORD_INTEGER_BITS_MP		11
 #define COORD_FRACTIONAL_BITS_MP_LOWPRECISION 3
 #define COORD_DENOMINATOR_LOWPRECISION			(1<<(COORD_FRACTIONAL_BITS_MP_LOWPRECISION))
@@ -2336,10 +2336,10 @@ void bf_write::StartWriting(void* pData, int nBytes, int iStartBit, int nBits)
 #define NORMAL_DENOMINATOR			( (1<<(NORMAL_FRACTIONAL_BITS)) - 1 )
 #define NORMAL_RESOLUTION			(1.0/(NORMAL_DENOMINATOR))
 
-// this is limited by the network fractional bits used for coords
-// because net coords will be only be accurate to 5 bits fractional
-// Standard collision test epsilon
-// 1/32nd inch collision epsilon
+ 
+ 
+ 
+ 
 
 
 #define FAST_BIT_SCAN 1
@@ -2381,15 +2381,15 @@ void SetBitBufErrorHandler(BitBufErrorHandler fn)
 }
 
 
-// #define BB_PROFILING
+ 
 
 unsigned long g_LittleBits[32];
 
-// Precalculated bit masks for WriteUBitLong. Using these tables instead of 
-// doing the calculations gives a 33% speedup in WriteUBitLong.
+ 
+ 
 unsigned long g_BitWriteMasks[32][33];
 
-// (1 << i) - 1
+ 
 unsigned long g_ExtraMasks[33];
 
 class CBitWriteMasksInit
@@ -2419,15 +2419,15 @@ public:
 static CBitWriteMasksInit g_BitWriteMasksInit;
 
 
-// ---------------------------------------------------------------------------------------- //
-// bf_write
-// ---------------------------------------------------------------------------------------- //
+ 
+ 
+ 
 
 bf_write::bf_write()
 {
 	m_pData = NULL;
 	m_nDataBytes = 0;
-	m_nDataBits = -1; // set to -1 so we generate overflow on any operation
+	m_nDataBits = -1;  
 	m_iCurBit = 0;
 	m_bOverflow = false;
 	m_bAssertOnOverflow = true;
@@ -2480,10 +2480,10 @@ void bf_write::SeekToBit(int bitPos)
 }
 
 
-// Sign bit comes first
+ 
 void bf_write::WriteSBitLong(int data, int numbits)
 {
-	// Force the sign-extension bit to be correct even in the case of overflow.
+	 
 	int nValue = data;
 	int nPreserveBits = (0x7FFFFFFF >> (32 - numbits));
 	int nSignExtension = (nValue >> 31) & ~nPreserveBits;
@@ -2497,7 +2497,7 @@ void bf_write::WriteSBitLong(int data, int numbits)
 
 void bf_write::WriteVarInt32(uint32_t data)
 {
-	// Check if align and we have room, slow path if not
+	 
 	if ((m_iCurBit & 7) == 0 && (m_iCurBit + bitbuf::kMaxVarint32Bytes * 8) <= m_nDataBits)
 	{
 		uint8_t* target = ((uint8_t*)m_pData) + (m_iCurBit >> 3);
@@ -2546,7 +2546,7 @@ void bf_write::WriteVarInt32(uint32_t data)
 			return;
 		}
 	}
-	else // Slow path
+	else  
 	{
 		while (data > 0x7F)
 		{
@@ -2559,26 +2559,26 @@ void bf_write::WriteVarInt32(uint32_t data)
 
 void bf_write::WriteVarInt64(uint64_t data)
 {
-	// Check if align and we have room, slow path if not
+	 
 	if ((m_iCurBit & 7) == 0 && (m_iCurBit + bitbuf::kMaxVarintBytes * 8) <= m_nDataBits)
 	{
 		uint8_t* target = ((uint8_t*)m_pData) + (m_iCurBit >> 3);
 
-		// Splitting into 32-bit pieces gives better performance on 32-bit
-		// processors.
+		 
+		 
 		uint32_t part0 = static_cast<uint32_t>(data);
 		uint32_t part1 = static_cast<uint32_t>(data >> 28);
 		uint32_t part2 = static_cast<uint32_t>(data >> 56);
 
 		int size;
 
-		// Here we can't really optimize for small numbers, since the data is
-		// split into three parts.  Cheking for numbers < 128, for instance,
-		// would require three comparisons, since you'd have to make sure part1
-		// and part2 are zero.  However, if the caller is using 64-bit integers,
-		// it is likely that they expect the numbers to often be very large, so
-		// we probably don't want to optimize for small numbers anyway.  Thus,
-		// we end up with a hardcoded binary search tree...
+		 
+		 
+		 
+		 
+		 
+		 
+		 
 		if (part2 == 0)
 		{
 			if (part1 == 0)
@@ -2660,7 +2660,7 @@ void bf_write::WriteVarInt64(uint64_t data)
 		target[size - 1] &= 0x7F;
 		m_iCurBit += size * 8;
 	}
-	else // slow path
+	else  
 	{
 		while (data > 0x7F)
 		{
@@ -2703,15 +2703,15 @@ int	bf_write::ByteSizeVarInt64(uint64_t data)
 	return size;
 }
 
-//int bf_write::ByteSizeSignedVarInt32(int32_t data)
-//{
-//	return ByteSizeVarInt32(bitbuf::ZigZagEncode32(data));
-//}
-//
-//int bf_write::ByteSizeSignedVarInt64(int64_t data)
-//{
-//	return ByteSizeVarInt64(bitbuf::ZigZagEncode64(data));
-//}
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
 void bf_write::WriteBitLong(unsigned int data, int numbits, bool bSigned)
 {
@@ -2732,7 +2732,7 @@ bool bf_write::WriteBits(const void* pInData, int nBits)
 	unsigned char* pOut = (unsigned char*)pInData;
 	int nBitsLeft = nBits;
 
-	// Bounds checking..
+	 
 	if ((m_iCurBit + nBits) > m_nDataBits)
 	{
 		SetOverflowFlag();
@@ -2740,7 +2740,7 @@ bool bf_write::WriteBits(const void* pInData, int nBits)
 		return false;
 	}
 
-	// Align output to dword boundary
+	 
 	while ((uintptr_t(pOut) & 3) != 0 && nBitsLeft >= 8)
 	{
 
@@ -2751,7 +2751,7 @@ bool bf_write::WriteBits(const void* pInData, int nBits)
 
 	if ((nBitsLeft >= 32) && (m_iCurBit & 7) == 0)
 	{
-		// current bit is char aligned, do block copy
+		 
 		int numbytes = nBitsLeft >> 3;
 		int numbits = numbytes << 3;
 
@@ -2761,7 +2761,7 @@ bool bf_write::WriteBits(const void* pInData, int nBits)
 		m_iCurBit += numbits;
 	}
 
-	// X360TBD: Can't write dwords in WriteBits because they'll get swapped
+	 
 	if (nBitsLeft >= 32)
 	{
 		unsigned long iBitsRight = (m_iCurBit & 31);
@@ -2771,7 +2771,7 @@ bool bf_write::WriteBits(const void* pInData, int nBits)
 
 		unsigned long* pData = &m_pData[m_iCurBit >> 5];
 
-		// Read dwords.
+		 
 		while (nBitsLeft >= 32)
 		{
 			unsigned long curData = *(unsigned long*)pOut;
@@ -2795,7 +2795,7 @@ bool bf_write::WriteBits(const void* pInData, int nBits)
 	}
 
 
-	// write remaining bytes
+	 
 	while (nBitsLeft >= 8)
 	{
 		WriteUBitLong(*pOut, 8, false);
@@ -2803,7 +2803,7 @@ bool bf_write::WriteBits(const void* pInData, int nBits)
 		nBitsLeft -= 8;
 	}
 
-	// write remaining bits
+	 
 	if (nBitsLeft)
 	{
 		WriteUBitLong(*pOut, nBitsLeft, false);
@@ -2815,7 +2815,7 @@ bool bf_write::WriteBits(const void* pInData, int nBits)
 
 bool bf_write::WriteBitsFromBuffer(bf_read* pIn, int nBits)
 {
-	// This could be optimized a little by
+	 
 	while (nBits > 32)
 	{
 		WriteUBitLong(pIn->ReadUBitLong(32), 32);
@@ -2859,10 +2859,10 @@ void bf_write::WriteBitCoordMP(const float f, bool bIntegral, bool bLowPrecision
 
 	if (bIntegral)
 	{
-		// Integer encoding: in-bounds bit, nonzero bit, optional sign bit + integer value bits
+		 
 		if (intval)
 		{
-			// Adjust the integers from [1..MAX_COORD_VALUE] to [0..MAX_COORD_VALUE-1]
+			 
 			--intval;
 			bits = intval * 8 + signbit * 4 + 2 + bInBounds;
 			numbits = 3 + (bInBounds ? COORD_INTEGER_BITS_MP : COORD_INTEGER_BITS);
@@ -2875,10 +2875,10 @@ void bf_write::WriteBitCoordMP(const float f, bool bIntegral, bool bLowPrecision
 	}
 	else
 	{
-		// Float encoding: in-bounds bit, integer bit, sign bit, fraction value bits, optional integer value bits
+		 
 		if (intval)
 		{
-			// Adjust the integers from [1..MAX_COORD_VALUE] to [0..MAX_COORD_VALUE-1]
+			 
 			--intval;
 			bits = intval * 8 + signbit * 4 + 2 + bInBounds;
 			bits += bInBounds ? (fractval << (3 + COORD_INTEGER_BITS_MP)) : (fractval << (3 + COORD_INTEGER_BITS));
@@ -2905,24 +2905,24 @@ void bf_write::WriteBitCoord(const float f)
 	int		fractval = abs((int)(f * COORD_DENOMINATOR)) & (COORD_DENOMINATOR - 1);
 
 
-	// Send the bit flags that indicate whether we have an integer part and/or a fraction part.
+	 
 	WriteOneBit(intval);
 	WriteOneBit(fractval);
 
 	if (intval || fractval)
 	{
-		// Send the sign bit
+		 
 		WriteOneBit(signbit);
 
-		// Send the integer if we have one.
+		 
 		if (intval)
 		{
-			// Adjust the integers from [1..MAX_COORD_VALUE] to [0..MAX_COORD_VALUE-1]
+			 
 			intval--;
 			WriteUBitLong((unsigned int)intval, COORD_INTEGER_BITS);
 		}
 
-		// Send the fraction if we have one
+		 
 		if (fractval)
 		{
 			WriteUBitLong((unsigned int)fractval, COORD_FRACTIONAL_BITS);
@@ -2954,17 +2954,17 @@ void bf_write::WriteBitNormal(float f)
 {
 	int	signbit = (f <= -NORMAL_RESOLUTION);
 
-	// NOTE: Since +/-1 are valid values for a normal, I'm going to encode that as all ones
+	 
 	unsigned int fractval = abs((int)(f * NORMAL_DENOMINATOR));
 
-	// clamp..
+	 
 	if (fractval > NORMAL_DENOMINATOR)
 		fractval = NORMAL_DENOMINATOR;
 
-	// Send the sign bit
+	 
 	WriteOneBit(signbit);
 
-	// Send the fractional component
+	 
 	WriteUBitLong(fractval, NORMAL_FRACTIONAL_BITS);
 }
 
@@ -2983,14 +2983,14 @@ void bf_write::WriteBitVec3Normal(const Vec3& fa)
 	if (yflag)
 		WriteBitNormal(fa[1]);
 
-	// Write z sign bit
+	 
 	int	signbit = (fa[2] <= -NORMAL_RESOLUTION);
 	WriteOneBit(signbit);
 }
 
 void bf_write::WriteBitAngles(const Vec3& fa)
 {
-	// FIXME:
+	 
 	Vec3 tmp(fa.x, fa.y, fa.z);
 	WriteBitVec3Coord(tmp);
 }
@@ -3024,7 +3024,7 @@ void bf_write::WriteLongLong(int64_t val)
 {
 	unsigned int* pLongs = (unsigned int*)&val;
 
-	// Insert the two DWORDS according to network endian
+	 
 	const short endianIndex = 0x0100;
 	char* idx = (char*)&endianIndex;
 	WriteUBitLong(pLongs[*idx++], sizeof(long) << 3);
@@ -3033,7 +3033,7 @@ void bf_write::WriteLongLong(int64_t val)
 
 void bf_write::WriteFloat(float val)
 {
-	// Pre-swap the float, since WriteBits writes raw data
+	 
 	LittleFloat(&val, &val);
 
 	WriteBits(&val, sizeof(val) << 3);
@@ -3062,15 +3062,15 @@ bool bf_write::WriteString(const char* pStr)
 	return !IsOverflowed();
 }
 
-// ---------------------------------------------------------------------------------------- //
-// bf_read
-// ---------------------------------------------------------------------------------------- //
+ 
+ 
+ 
 
 bf_read::bf_read()
 {
 	m_pData = NULL;
 	m_nDataBytes = 0;
-	m_nDataBits = -1; // set to -1 so we overflow on any operation
+	m_nDataBits = -1;  
 	m_iCurBit = 0;
 	m_bOverflow = false;
 	m_bAssertOnOverflow = true;
@@ -3092,7 +3092,7 @@ bf_read::bf_read(const char* pDebugName, const void* pData, int nBytes, int nBit
 
 void bf_read::StartReading(const void* pData, int nBytes, int iStartBit, int nBits)
 {
-	// Make sure we're dword aligned.
+	 
 	nullAssert(((size_t)pData & 3) == 0);
 
 	m_pData = (unsigned long*)pData;
@@ -3139,7 +3139,7 @@ void bf_read::SetOverflowFlag()
 
 unsigned int bf_read::CheckReadUBitLong(int numbits)
 {
-	// Ok, just read bits out.
+	 
 	int i, nBitValue;
 	unsigned int r = 0;
 
@@ -3163,7 +3163,7 @@ void bf_read::ReadBits(void* pOutData, int nBits)
 	int nBitsLeft = nBits;
 
 
-	// align output to dword boundary
+	 
 	while (((size_t)pOut & 3) != 0 && nBitsLeft >= 8)
 	{
 		*pOut = (unsigned char)ReadUBitLong(8);
@@ -3171,7 +3171,7 @@ void bf_read::ReadBits(void* pOutData, int nBits)
 		nBitsLeft -= 8;
 	}
 
-	// read dwords
+	 
 	while (nBitsLeft >= 32)
 	{
 		*((unsigned long*)pOut) = ReadUBitLong(32);
@@ -3179,7 +3179,7 @@ void bf_read::ReadBits(void* pOutData, int nBits)
 		nBitsLeft -= 32;
 	}
 
-	// read remaining bytes
+	 
 	while (nBitsLeft >= 8)
 	{
 		*pOut = ReadUBitLong(8);
@@ -3187,7 +3187,7 @@ void bf_read::ReadBits(void* pOutData, int nBits)
 		nBitsLeft -= 8;
 	}
 
-	// read remaining bits
+	 
 	if (nBitsLeft)
 	{
 		*pOut = ReadUBitLong(nBitsLeft);
@@ -3202,21 +3202,21 @@ int bf_read::ReadBitsClamped_ptr(void* pOutData, size_t outSizeBytes, size_t nBi
 	int skippedBits = 0;
 	if (readSizeBits > outSizeBits)
 	{
-		// Should we print a message when we clamp the data being read? Only
-		// in debug builds I think.
+		 
+		 
 		nullAssert(0, "Oversized network packet received, and clamped.");
 		readSizeBits = outSizeBits;
 		skippedBits = (int)(nBits - outSizeBits);
-		// What should we do in this case, which should only happen if nBits
-		// is negative for some reason?
-		//if ( skippedBits < 0 )
-		//	return 0;
+		 
+		 
+		 
+		 
 	}
 
 	ReadBits(pOutData, int(readSizeBits));
 	SeekRelative(skippedBits);
 
-	// Return the number of bits actually read.
+	 
 	return int(readSizeBits);
 }
 
@@ -3244,14 +3244,14 @@ unsigned int bf_read::PeekUBitLong(int numbits)
 
 	bf_read savebf;
 
-	savebf = *this;  // Save current state info
+	savebf = *this;   
 
 	r = 0;
 	for (i = 0; i < numbits; i++)
 	{
 		nBitValue = ReadOneBit();
 
-		// Append to current stream
+		 
 		if (nBitValue)
 		{
 			r |= BitForBitnum(i);
@@ -3275,19 +3275,19 @@ unsigned int bf_read::ReadUBitLongNoInline(int numbits)
 unsigned int bf_read::ReadUBitVarInternal(int encodingType)
 {
 	m_iCurBit -= 4;
-	// int bits = { 4, 8, 12, 32 }[ encodingType ];
+	 
 	int bits = 4 + encodingType * 4 + (((2 - encodingType) >> 31) & 16);
 	return ReadUBitLong(bits);
 }
 
-// Append numbits least significant bits from data to the current bit stream
+ 
 int bf_read::ReadSBitLong(int numbits)
 {
 	unsigned int r = ReadUBitLong(numbits);
 	unsigned int s = 1 << (numbits - 1);
 	if (r >= s)
 	{
-		// sign-extend by removing sign bit and then subtracting sign bit again
+		 
 		r = r - s - s;
 	}
 	return r;
@@ -3354,7 +3354,7 @@ unsigned int bf_read::ReadBitLong(int numbits, bool bSigned)
 }
 
 
-// Basic Coordinate Routines (these contain bit-field size AND fixed point scaling constants)
+ 
 float bf_read::ReadBitCoord(void)
 {
 #if defined( BB_PROFILING )
@@ -3364,33 +3364,33 @@ float bf_read::ReadBitCoord(void)
 	float	value = 0.0;
 
 
-	// Read the required integer and fraction flags
+	 
 	intval = ReadOneBit();
 	fractval = ReadOneBit();
 
-	// If we got either parse them, otherwise it's a zero.
+	 
 	if (intval || fractval)
 	{
-		// Read the sign bit
+		 
 		signbit = ReadOneBit();
 
-		// If there's an integer, read it in
+		 
 		if (intval)
 		{
-			// Adjust the integers from [0..MAX_COORD_VALUE-1] to [1..MAX_COORD_VALUE]
+			 
 			intval = ReadUBitLong(COORD_INTEGER_BITS) + 1;
 		}
 
-		// If there's a fraction, read it in
+		 
 		if (fractval)
 		{
 			fractval = ReadUBitLong(COORD_FRACTIONAL_BITS);
 		}
 
-		// Calculate the correct floating point value
+		 
 		value = intval + ((float)fractval * COORD_RESOLUTION);
 
-		// Fixup the sign if negative.
+		 
 		if (signbit)
 			value = -value;
 	}
@@ -3403,11 +3403,11 @@ float bf_read::ReadBitCoordMP(bool bIntegral, bool bLowPrecision)
 #if defined( BB_PROFILING )
 	VPROF("bf_read::ReadBitCoordMP");
 #endif
-	// BitCoordMP float encoding: inbounds bit, integer bit, sign bit, optional int bits, float bits
-	// BitCoordMP integer encoding: inbounds bit, integer bit, optional sign bit, optional int bits.
-	// int bits are always encoded as (value - 1) since zero is handled by the integer bit
+	 
+	 
+	 
 
-	// With integer-only encoding, the presence of the third bit depends on the second
+	 
 	int flags = ReadUBitLong(3 - bIntegral);
 	enum { INBOUNDS = 1, INTVAL = 2, SIGN = 4 };
 
@@ -3415,9 +3415,9 @@ float bf_read::ReadBitCoordMP(bool bIntegral, bool bLowPrecision)
 	{
 		if (flags & INTVAL)
 		{
-			// Read the third bit and the integer portion together at once
+			 
 			unsigned int bits = ReadUBitLong((flags & INBOUNDS) ? COORD_INTEGER_BITS_MP + 1 : COORD_INTEGER_BITS + 1);
-			// Remap from [0,N] to [1,N+1]
+			 
 			int intval = (bits >> 1) + 1;
 			return (bits & 1) ? -intval : intval;
 		}
@@ -3431,7 +3431,7 @@ float bf_read::ReadBitCoordMP(bool bIntegral, bool bLowPrecision)
 		1.f / (1 << COORD_FRACTIONAL_BITS_MP_LOWPRECISION),
 		-1.f / (1 << COORD_FRACTIONAL_BITS_MP_LOWPRECISION)
 	};
-	//equivalent to: float multiply = mul_table[ ((flags & SIGN) ? 1 : 0) + bLowPrecision*2 ];
+	 
 	float multiply = *(float*)((uintptr_t)&mul_table[0] + (flags & 4) + bLowPrecision * 8);
 
 	static const unsigned char numbits_table[8] =
@@ -3449,9 +3449,9 @@ float bf_read::ReadBitCoordMP(bool bIntegral, bool bLowPrecision)
 
 	if (flags & INTVAL)
 	{
-		// Shuffle the bits to remap the integer portion from [0,N] to [1,N+1]
-		// and then paste in front of the fractional parts so we only need one
-		// int-to-float conversion.
+		 
+		 
+		 
 
 		unsigned int fracbitsMP = bits >> COORD_INTEGER_BITS_MP;
 		unsigned int fracbits = bits >> COORD_INTEGER_BITS;
@@ -3521,7 +3521,7 @@ unsigned int bf_read::ReadBitCoordMPBits(bool bIntegral, bool bLowPrecision)
 		}
 		else
 		{
-			return flags; // no extra bits
+			return flags;  
 		}
 	}
 	else
@@ -3547,8 +3547,8 @@ void bf_read::ReadBitVec3Coord(Vec3& fa)
 {
 	int		xflag, yflag, zflag;
 
-	// This Vector3 must be initialized! Otherwise, If any of the flags aren't set, 
-	// the corresponding component will not be read and will be stack garbage.
+	 
+	 
 	fa = Vec3(0, 0, 0);
 
 	xflag = ReadOneBit();
@@ -3565,16 +3565,16 @@ void bf_read::ReadBitVec3Coord(Vec3& fa)
 
 float bf_read::ReadBitNormal(void)
 {
-	// Read the sign bit
+	 
 	int	signbit = ReadOneBit();
 
-	// Read the fractional part
+	 
 	unsigned int fractval = ReadUBitLong(NORMAL_FRACTIONAL_BITS);
 
-	// Calculate the correct floating point value
+	 
 	float value = (float)fractval * NORMAL_RESOLUTION;
 
-	// Fixup the sign if negative.
+	 
 	if (signbit)
 		value = -value;
 
@@ -3596,7 +3596,7 @@ void bf_read::ReadBitVec3Normal(Vec3& fa)
 	else
 		fa[1] = 0.0f;
 
-	// The first two imply the third (but not its sign)
+	 
 	int znegative = ReadOneBit();
 
 	float fafafbfb = fa[0] * fa[0] + fa[1] * fa[1];
@@ -3613,7 +3613,7 @@ void bf_read::ReadBitAngles(Vec3& fa)
 {
 	Vec3 tmp;
 	ReadBitVec3Coord(tmp);
-	//fa(tmp.x, tmp.y, tmp.z);
+	 
 }
 
 int64_t bf_read::ReadLongLong()
@@ -3621,7 +3621,7 @@ int64_t bf_read::ReadLongLong()
 	int64_t retval;
 	unsigned int* pLongs = (unsigned int*)&retval;
 
-	// Read the two DWORDs according to network endian
+	 
 	const short endianIndex = 0x0100;
 	char* idx = (char*)&endianIndex;
 	pLongs[*idx++] = ReadUBitLong(sizeof(long) << 3);
@@ -3636,7 +3636,7 @@ float bf_read::ReadFloat()
 	nullAssert(sizeof(ret) == 4);
 	ReadBits(&ret, 32);
 
-	// Swap the float, since ReadBits reads raw data
+	 
 	LittleFloat(&ret, &ret);
 	return ret;
 }
@@ -3672,7 +3672,7 @@ bool bf_read::ReadString(char* pStr, int maxLen, bool bLine, int* pOutNumChars)
 		}
 	}
 
-	// Make sure it's null-terminated.
+	 
 	nullAssert(iChar < maxLen);
 	pStr[iChar] = 0;
 
@@ -3692,7 +3692,7 @@ char* bf_read::ReadAndAllocateString(bool* pOverflow)
 	if (pOverflow)
 		*pOverflow = bOverflow;
 
-	// Now copy into the output and return it;
+	 
 	char* pRet = new char[nChars + 1];
 	for (int i = 0; i <= nChars; i++)
 		pRet[i] = str[i];

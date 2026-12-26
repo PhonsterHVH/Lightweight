@@ -20,7 +20,7 @@ private:
 	std::optional<Vec3> m_vShootAngle = std::nullopt;
 
 	bool m_bPredictAntiwarp = false;
-	bool m_bTimingUnsure = false; // we aren't sure when we'll actually fire, hold aim
+	bool m_bTimingUnsure = false;  
 
 public:
 	void Move(float accumulated_extra_samples, bool bFinalTick);

@@ -39,13 +39,13 @@ FT_BEGIN_HEADER
     FT_Kerning_TrackGetFunc  get_track;
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVKERN_H_ */
+#endif  
 
 
-/* END */
+ 

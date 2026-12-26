@@ -61,7 +61,7 @@ int CBacktrack::GetAnticipatedChoke(int iMethod)
 	if (F::Ticks.CanChoke() && G::PrimaryWeaponType != EWeaponType::HITSCAN && Vars::Aimbot::General::AimType.Value == Vars::Aimbot::General::AimTypeEnum::Silent)
 		iAnticipatedChoke = 1;
 	if (F::FakeLag.m_iGoal && !Vars::Fakelag::UnchokeOnAttack.Value && F::Ticks.m_iShiftedTicks == F::Ticks.m_iShiftedGoal && !F::Ticks.m_bDoubletap && !F::Ticks.m_bSpeedhack)
-		iAnticipatedChoke = F::FakeLag.m_iGoal - I::ClientState->chokedcommands; // iffy, unsure if there is a good way to get it to work well without unchoking
+		iAnticipatedChoke = F::FakeLag.m_iGoal - I::ClientState->chokedcommands;  
 	return iAnticipatedChoke;
 }
 
@@ -70,7 +70,7 @@ void CBacktrack::CreateMove(CUserCmd* pCmd)
 	if (F::AntiCheatCompatibility.Active())
 		return;
 
-	// correct tick_count for fakeinterp / nointerp
+	 
 	pCmd->tick_count += TIME_TO_TICKS(GetFakeInterp());
 	if (!Vars::Visuals::Removals::Lerp.Value && !Vars::Visuals::Removals::Interpolation.Value)
 		pCmd->tick_count -= TIME_TO_TICKS(G::Lerp);
@@ -166,7 +166,7 @@ std::vector<TickRecord*> CBacktrack::GetValidRecords(std::vector<TickRecord*>& v
 	}
 
 	if (vReturn.empty())
-	{	// make sure there is at least 1 record
+	{	 
 		float flMinDelta = 0.2f;
 		for (auto pRecord : vRecords)
 		{
@@ -292,9 +292,9 @@ void CBacktrack::CleanRecords()
 			continue;
 		}
 
-		//const int iOldSize = pRecords.size();
+		 
 
-		const int flDeadtime = I::GlobalVars->curtime + GetReal() - m_flMaxUnlag; // int ???
+		const int flDeadtime = I::GlobalVars->curtime + GetReal() - m_flMaxUnlag;  
 		if (vRecords.size() > 1 && vRecords.back().m_flSimTime == std::numeric_limits<float>::max())
 			vRecords.pop_back();
 		while (!vRecords.empty())
@@ -305,9 +305,9 @@ void CBacktrack::CleanRecords()
 				break;
 		}
 
-		//const int iNewSize = pRecords.size();
-		//if (iOldSize != iNewSize)
-		//	SDK::Output("Clear", std::format("{} -> {}", iOldSize, iNewSize).c_str(), { 255, 0, 200 }, Vars::Debug::Logging.Value);
+		 
+		 
+		 
 	}
 }
 
@@ -328,12 +328,12 @@ void CBacktrack::Store()
 
 void CBacktrack::ResolverUpdate(CBaseEntity* pEntity)
 {
-	/*
-	if (!m_mRecords.contains(pEntity))
-		return;
+	 
 
-	m_mRecords[pEntity].clear();
-	*/
+
+
+
+
 }
 
 void CBacktrack::ReportShot(int iIndex)
@@ -378,7 +378,7 @@ void CBacktrack::AdjustPing(CNetChannel* pNetChan)
 			if (flLatency > flFake || m_nLastInSequenceNr >= cSequence.m_nSequenceNr || flLatency > m_flMaxUnlag - flStaticReal)
 				break;
 		}
-		if (flLatency > 1.f) // hacky failsafe
+		if (flLatency > 1.f)  
 			return 0.f;
 
 		pNetChan->m_nInReliableState = nInReliableState;

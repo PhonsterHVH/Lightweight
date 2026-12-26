@@ -3,13 +3,13 @@
 
 Enum(ProjSim,
 	None = 0,
-	Redirect = 1 << 0, // redirect and possibly trace when doing GetProjectileFireSetup
-	InitCheck = 1 << 1, // validate starting position
-	Interp = 1 << 2, // use interpolation
-	PredictCmdNum = 1 << 3, // use crithack to predict command number
-	MaxSpeed = 1 << 4, // default projectile speeds to their maximum
-	NoRandomAngles = 1 << 5, // don't do angle stuff for aimbot, nospread will pick that up
-	CorrectRandomAngles = 1 << 6 // or do, position matters
+	Redirect = 1 << 0,  
+	InitCheck = 1 << 1,  
+	Interp = 1 << 2,  
+	PredictCmdNum = 1 << 3,  
+	MaxSpeed = 1 << 4,  
+	NoRandomAngles = 1 << 5,  
+	CorrectRandomAngles = 1 << 6  
 )
 
 #define DEFAULT_GRAVITY 800.f
@@ -47,16 +47,16 @@ private:
 
 	const objectparams_t m_tPhysDefaultObjectParams = {
 		NULL,
-		1.0, //mass
-		1.0, // inertia
-		0.1f, // damping
-		0.1f, // rotdamping
-		0.05f, // rotIntertiaLimit
+		1.0,  
+		1.0,  
+		0.1f,  
+		0.1f,  
+		0.05f,  
 		"DEFAULT",
-		NULL,// game data
-		0.f, // volume (leave 0 if you don't have one or call physcollision->CollideVolume() to compute it)
-		1.0f, // drag coefficient
-		true,// enable collisions?
+		NULL, 
+		0.f,  
+		1.0f,  
+		true, 
 	};
 
 public:
@@ -125,7 +125,7 @@ public:
 		}
 		case ETFClassID::CTFBaseProjectile:
 		case ETFClassID::CTFProjectile_EnergyRing:
-		//case ETFClassID::CTFProjectile_Syringe:
+		 
 		{
 			paReturn.first = pProjectile->As<CTFBaseProjectile>()->m_hLauncher()->As<CTFWeaponBase>();
 			paReturn.second = paReturn.first ? paReturn.first->m_hOwner()->As<CTFPlayer>() : nullptr;

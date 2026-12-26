@@ -38,70 +38,70 @@
     #define ARRAYSIZE(A) (sizeof(A)/sizeof((A)[0]))
 #endif
 
-// Initial capacity of the HOOK_ENTRY buffer.
+ 
 #define INITIAL_HOOK_CAPACITY   32
 
-// Initial capacity of the thread IDs buffer.
+ 
 #define INITIAL_THREAD_CAPACITY 128
 
-// Special hook position values.
+ 
 #define INVALID_HOOK_POS UINT_MAX
 #define ALL_HOOKS_POS    UINT_MAX
 
-// Freeze() action argument defines.
+ 
 #define ACTION_DISABLE      0
 #define ACTION_ENABLE       1
 #define ACTION_APPLY_QUEUED 2
 
-// Thread access rights for suspending/resuming threads.
+ 
 #define THREAD_ACCESS \
     (THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION | THREAD_SET_CONTEXT)
 
-// Hook information.
+ 
 typedef struct _HOOK_ENTRY
 {
-    LPVOID pTarget;             // Address of the target function.
-    LPVOID pDetour;             // Address of the detour or relay function.
-    LPVOID pTrampoline;         // Address of the trampoline function.
-    UINT8  backup[8];           // Original prologue of the target function.
+    LPVOID pTarget;              
+    LPVOID pDetour;              
+    LPVOID pTrampoline;          
+    UINT8  backup[8];            
 
-    UINT8  patchAbove  : 1;     // Uses the hot patch area.
-    UINT8  isEnabled   : 1;     // Enabled.
-    UINT8  queueEnable : 1;     // Queued for enabling/disabling when != isEnabled.
+    UINT8  patchAbove  : 1;      
+    UINT8  isEnabled   : 1;      
+    UINT8  queueEnable : 1;      
 
-    UINT   nIP : 4;             // Count of the instruction boundaries.
-    UINT8  oldIPs[8];           // Instruction boundaries of the target function.
-    UINT8  newIPs[8];           // Instruction boundaries of the trampoline function.
+    UINT   nIP : 4;              
+    UINT8  oldIPs[8];            
+    UINT8  newIPs[8];            
 } HOOK_ENTRY, *PHOOK_ENTRY;
 
-// Suspended threads for Freeze()/Unfreeze().
+ 
 typedef struct _FROZEN_THREADS
 {
-    LPDWORD pItems;         // Data heap
-    UINT    capacity;       // Size of allocated data heap, items
-    UINT    size;           // Actual number of data items
+    LPDWORD pItems;          
+    UINT    capacity;        
+    UINT    size;            
 } FROZEN_THREADS, *PFROZEN_THREADS;
 
-//-------------------------------------------------------------------------
-// Global Variables:
-//-------------------------------------------------------------------------
+ 
+ 
+ 
 
-// Spin lock flag for EnterSpinLock()/LeaveSpinLock().
+ 
 volatile LONG g_isLocked = FALSE;
 
-// Private heap handle. If not NULL, this library is initialized.
+ 
 HANDLE g_hHeap = NULL;
 
-// Hook entries.
+ 
 struct
 {
-    PHOOK_ENTRY pItems;     // Data heap
-    UINT        capacity;   // Size of allocated data heap, items
-    UINT        size;       // Actual number of data items
+    PHOOK_ENTRY pItems;      
+    UINT        capacity;    
+    UINT        size;        
 } g_hooks;
 
-//-------------------------------------------------------------------------
-// Returns INVALID_HOOK_POS if not found.
+ 
+ 
 static UINT FindHookEntry(LPVOID pTarget)
 {
     UINT i;
@@ -114,7 +114,7 @@ static UINT FindHookEntry(LPVOID pTarget)
     return INVALID_HOOK_POS;
 }
 
-//-------------------------------------------------------------------------
+ 
 static PHOOK_ENTRY AddHookEntry()
 {
     if (g_hooks.pItems == NULL)
@@ -139,7 +139,7 @@ static PHOOK_ENTRY AddHookEntry()
     return &g_hooks.pItems[g_hooks.size++];
 }
 
-//-------------------------------------------------------------------------
+ 
 static VOID DeleteHookEntry(UINT pos)
 {
     if (pos < g_hooks.size - 1)
@@ -159,7 +159,7 @@ static VOID DeleteHookEntry(UINT pos)
     }
 }
 
-//-------------------------------------------------------------------------
+ 
 static DWORD_PTR FindOldIP(PHOOK_ENTRY pHook, DWORD_PTR ip)
 {
     UINT i;
@@ -174,7 +174,7 @@ static DWORD_PTR FindOldIP(PHOOK_ENTRY pHook, DWORD_PTR ip)
     }
 
 #if defined(_M_X64) || defined(__x86_64__)
-    // Check relay function.
+     
     if (ip == (DWORD_PTR)pHook->pDetour)
         return (DWORD_PTR)pHook->pTarget;
 #endif
@@ -182,7 +182,7 @@ static DWORD_PTR FindOldIP(PHOOK_ENTRY pHook, DWORD_PTR ip)
     return 0;
 }
 
-//-------------------------------------------------------------------------
+ 
 static DWORD_PTR FindNewIP(PHOOK_ENTRY pHook, DWORD_PTR ip)
 {
     UINT i;
@@ -195,11 +195,11 @@ static DWORD_PTR FindNewIP(PHOOK_ENTRY pHook, DWORD_PTR ip)
     return 0;
 }
 
-//-------------------------------------------------------------------------
+ 
 static VOID ProcessThreadIPs(HANDLE hThread, UINT pos, UINT action)
 {
-    // If the thread suspended in the overwritten area,
-    // move IP to the proper address.
+     
+     
 
     CONTEXT c;
 #if defined(_M_X64) || defined(__x86_64__)
@@ -239,7 +239,7 @@ static VOID ProcessThreadIPs(HANDLE hThread, UINT pos, UINT action)
             enable = TRUE;
             break;
 
-        default: // ACTION_APPLY_QUEUED
+        default:  
             enable = pHook->queueEnable;
             break;
         }
@@ -259,7 +259,7 @@ static VOID ProcessThreadIPs(HANDLE hThread, UINT pos, UINT action)
     }
 }
 
-//-------------------------------------------------------------------------
+ 
 static BOOL EnumerateThreads(PFROZEN_THREADS pThreads)
 {
     BOOL succeeded = FALSE;
@@ -323,7 +323,7 @@ static BOOL EnumerateThreads(PFROZEN_THREADS pThreads)
     return succeeded;
 }
 
-//-------------------------------------------------------------------------
+ 
 static MH_STATUS Freeze(PFROZEN_THREADS pThreads, UINT pos, UINT action)
 {
     MH_STATUS status = MH_OK;
@@ -353,7 +353,7 @@ static MH_STATUS Freeze(PFROZEN_THREADS pThreads, UINT pos, UINT action)
     return status;
 }
 
-//-------------------------------------------------------------------------
+ 
 static VOID Unfreeze(PFROZEN_THREADS pThreads)
 {
     if (pThreads->pItems != NULL)
@@ -373,7 +373,7 @@ static VOID Unfreeze(PFROZEN_THREADS pThreads)
     }
 }
 
-//-------------------------------------------------------------------------
+ 
 static MH_STATUS EnableHookLL(UINT pos, BOOL enable)
 {
     PHOOK_ENTRY pHook = &g_hooks.pItems[pos];
@@ -413,7 +413,7 @@ static MH_STATUS EnableHookLL(UINT pos, BOOL enable)
 
     VirtualProtect(pPatchTarget, patchSize, oldProtect, &oldProtect);
 
-    // Just-in-case measure.
+     
     FlushInstructionCache(GetCurrentProcess(), pPatchTarget, patchSize);
 
     pHook->isEnabled   = enable;
@@ -422,7 +422,7 @@ static MH_STATUS EnableHookLL(UINT pos, BOOL enable)
     return MH_OK;
 }
 
-//-------------------------------------------------------------------------
+ 
 static MH_STATUS EnableAllHooksLL(BOOL enable)
 {
     MH_STATUS status = MH_OK;
@@ -460,18 +460,18 @@ static MH_STATUS EnableAllHooksLL(BOOL enable)
     return status;
 }
 
-//-------------------------------------------------------------------------
+ 
 static VOID EnterSpinLock(VOID)
 {
     SIZE_T spinCount = 0;
 
-    // Wait until the flag is FALSE.
+     
     while (InterlockedCompareExchange(&g_isLocked, TRUE, FALSE) != FALSE)
     {
-        // No need to generate a memory barrier here, since InterlockedCompareExchange()
-        // generates a full memory barrier itself.
+         
+         
 
-        // Prevent the loop from being too busy.
+         
         if (spinCount < 32)
             Sleep(0);
         else
@@ -481,16 +481,16 @@ static VOID EnterSpinLock(VOID)
     }
 }
 
-//-------------------------------------------------------------------------
+ 
 static VOID LeaveSpinLock(VOID)
 {
-    // No need to generate a memory barrier here, since InterlockedExchange()
-    // generates a full memory barrier itself.
+     
+     
 
     InterlockedExchange(&g_isLocked, FALSE);
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_Initialize(VOID)
 {
     MH_STATUS status = MH_OK;
@@ -502,7 +502,7 @@ MH_STATUS WINAPI MH_Initialize(VOID)
         g_hHeap = HeapCreate(0, 0, 0);
         if (g_hHeap != NULL)
         {
-            // Initialize the internal function buffer.
+             
             InitializeBuffer();
         }
         else
@@ -520,7 +520,7 @@ MH_STATUS WINAPI MH_Initialize(VOID)
     return status;
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_Uninitialize(VOID)
 {
     MH_STATUS status = MH_OK;
@@ -532,10 +532,10 @@ MH_STATUS WINAPI MH_Uninitialize(VOID)
         status = EnableAllHooksLL(FALSE);
         if (status == MH_OK)
         {
-            // Free the internal function buffer.
+             
 
-            // HeapFree is actually not required, but some tools detect a false
-            // memory leak without HeapFree.
+             
+             
 
             UninitializeBuffer();
 
@@ -559,7 +559,7 @@ MH_STATUS WINAPI MH_Uninitialize(VOID)
     return status;
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_CreateHook(LPVOID pTarget, LPVOID pDetour, LPVOID *ppOriginal)
 {
     MH_STATUS status = MH_OK;
@@ -600,7 +600,7 @@ MH_STATUS WINAPI MH_CreateHook(LPVOID pTarget, LPVOID pDetour, LPVOID *ppOrigina
                             memcpy(pHook->oldIPs, ct.oldIPs, ARRAYSIZE(ct.oldIPs));
                             memcpy(pHook->newIPs, ct.newIPs, ARRAYSIZE(ct.newIPs));
 
-                            // Back up the target function.
+                             
 
                             if (ct.patchAbove)
                             {
@@ -657,7 +657,7 @@ MH_STATUS WINAPI MH_CreateHook(LPVOID pTarget, LPVOID pDetour, LPVOID *ppOrigina
     return status;
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_RemoveHook(LPVOID pTarget)
 {
     MH_STATUS status = MH_OK;
@@ -702,7 +702,7 @@ MH_STATUS WINAPI MH_RemoveHook(LPVOID pTarget)
     return status;
 }
 
-//-------------------------------------------------------------------------
+ 
 static MH_STATUS EnableHook(LPVOID pTarget, BOOL enable)
 {
     MH_STATUS status = MH_OK;
@@ -752,19 +752,19 @@ static MH_STATUS EnableHook(LPVOID pTarget, BOOL enable)
     return status;
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_EnableHook(LPVOID pTarget)
 {
     return EnableHook(pTarget, TRUE);
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_DisableHook(LPVOID pTarget)
 {
     return EnableHook(pTarget, FALSE);
 }
 
-//-------------------------------------------------------------------------
+ 
 static MH_STATUS QueueHook(LPVOID pTarget, BOOL queueEnable)
 {
     MH_STATUS status = MH_OK;
@@ -802,19 +802,19 @@ static MH_STATUS QueueHook(LPVOID pTarget, BOOL queueEnable)
     return status;
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_QueueEnableHook(LPVOID pTarget)
 {
     return QueueHook(pTarget, TRUE);
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_QueueDisableHook(LPVOID pTarget)
 {
     return QueueHook(pTarget, FALSE);
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_ApplyQueued(VOID)
 {
     MH_STATUS status = MH_OK;
@@ -864,7 +864,7 @@ MH_STATUS WINAPI MH_ApplyQueued(VOID)
     return status;
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_CreateHookApiEx(
     LPCWSTR pszModule, LPCSTR pszProcName, LPVOID pDetour,
     LPVOID *ppOriginal, LPVOID *ppTarget)
@@ -886,14 +886,14 @@ MH_STATUS WINAPI MH_CreateHookApiEx(
     return MH_CreateHook(pTarget, pDetour, ppOriginal);
 }
 
-//-------------------------------------------------------------------------
+ 
 MH_STATUS WINAPI MH_CreateHookApi(
     LPCWSTR pszModule, LPCSTR pszProcName, LPVOID pDetour, LPVOID *ppOriginal)
 {
    return MH_CreateHookApiEx(pszModule, pszProcName, pDetour, ppOriginal, NULL);
 }
 
-//-------------------------------------------------------------------------
+ 
 const char * WINAPI MH_StatusToString(MH_STATUS status)
 {
 #define MH_ST2STR(x)    \

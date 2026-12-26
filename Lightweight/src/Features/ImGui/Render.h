@@ -16,7 +16,7 @@ public:
 
 	int Cursor = 2;
 
-	// Colors
+	 
 	ImColor Accent = {};
 	ImColor Background0 = {};
 	ImColor Background0p5 = {};
@@ -27,7 +27,7 @@ public:
 	ImColor Inactive = {};
 	ImColor Active = {};
 
-	// Fonts
+	 
 	ImFont* FontSmall = nullptr;
 	ImFont* FontRegular = nullptr;
 	ImFont* FontBold = nullptr;

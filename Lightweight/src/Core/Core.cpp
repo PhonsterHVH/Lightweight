@@ -32,12 +32,12 @@ static inline bool CheckDXLevel()
 	auto mat_dxlevel = H::ConVars.FindVar("mat_dxlevel");
 	if (mat_dxlevel->GetInt() < 90)
 	{
-		/*
-		const char* sMessage = "You are running with graphics options that Lightweight does not support. -dxlevel must be at least 90.";
-		U::Core.AppendFailText(sMessage);
-		SDK::Output("Lightweight", sMessage, ERROR_COLOR, OUTPUT_CONSOLE | OUTPUT_MENU | OUTPUT_DEBUG);
-		return false;
-		*/
+		 
+
+
+
+
+
 
 		const char* sMessage = "You are running with graphics options that Lightweight does not support. It is recommended for -dxlevel to be at least 90.";
 		SDK::Output("Lightweight", sMessage, WARNING_COLOR, OUTPUT_CONSOLE | OUTPUT_TOAST | OUTPUT_MENU | OUTPUT_DEBUG, ICON_MD_WARNING);

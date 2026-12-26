@@ -75,8 +75,8 @@ namespace
 		float m_flMax;
 	};
 
-	// Minimum distance between two circular arc centerlines. Overlapping angular
-	// spans use radial distance; separated spans use their nearest endpoints.
+	 
+	 
 	float ArcSeparationDistance(const ArcCandidate_t& tA, float flRadiusA, const ArcCandidate_t& tB)
 	{
 		const float flAngleDistance = AngularDistance(tA.m_flAngle, tB.m_flAngle);
@@ -86,8 +86,8 @@ namespace
 		return sqrtf(flDx * flDx + flDy * flDy);
 	}
 
-	// Solve the collision-distance inequality for the candidate radius. This gives
-	// the exact radial range that would overlap the already placed arc.
+	 
+	 
 	bool GetRadialCollisionInterval(const ArcCandidate_t& tCandidate, const ArcCandidate_t& tPlaced, Interval_t& tInterval)
 	{
 		const float flAngleDistance = AngularDistance(tCandidate.m_flAngle, tPlaced.m_flAngle);
@@ -146,9 +146,9 @@ namespace
 				vMerged.back().m_flMax = std::max(vMerged.back().m_flMax, tInterval.m_flMax);
 		}
 
-		// Prefer moving outward from the natural radius. The previous nearest-gap
-		// solver could alternate between inner and outer gaps as tiny inputs changed,
-		// which made an entity jump to the opposite side of the stack.
+		 
+		 
+		 
 		float flCursor = tCandidate.m_flMinRadius;
 		for (const Interval_t& tInterval : vMerged)
 		{
@@ -167,7 +167,7 @@ namespace
 		if (flCursor <= tCandidate.m_flMaxRadius)
 			return std::max(tCandidate.m_flBaseRadius, flCursor);
 
-		// No outward space remains. Use the nearest safe inward gap as a fallback.
+		 
 		flCursor = tCandidate.m_flMinRadius;
 		float flBestInwardRadius = -std::numeric_limits<float>::max();
 		for (const Interval_t& tInterval : vMerged)
@@ -184,8 +184,8 @@ namespace
 		if (flBestInwardRadius >= tCandidate.m_flMinRadius)
 			return flBestInwardRadius;
 
-		// If the available radial space is completely saturated, stay inside the
-		// screen and choose the radius with the least remaining overlap.
+		 
+		 
 		std::vector<float> vFallbackRadii = { tCandidate.m_flMinRadius, tCandidate.m_flMaxRadius, tCandidate.m_flBaseRadius };
 		for (const Interval_t& tInterval : vBlocked)
 		{
@@ -218,9 +218,9 @@ namespace
 			}
 		}
 
-		// In a fully saturated stack there may be no collision-free lane. Keep the
-		// old lane when its clearance is nearly as good, rather than hopping between
-		// equally bad fallback radii as the inputs fluctuate by sub-pixel amounts.
+		 
+		 
+		 
 		if (tCandidate.m_bWasStacked && std::isfinite(tCandidate.m_flPreviousRadius)
 			&& tCandidate.m_flPreviousRadius >= tCandidate.m_flMinRadius
 			&& tCandidate.m_flPreviousRadius <= tCandidate.m_flMaxRadius
@@ -260,7 +260,7 @@ namespace
 		if (!std::isfinite(vScreen.x) || !std::isfinite(vScreen.y))
 			return false;
 
-		// Preserve the original target direction and Center Distance placement.
+		 
 		const Vec3 vAngle = Math::VectorAngles({ flCenterX - vScreen.x, flCenterY - vScreen.y, 0.f });
 		const float flDirection = Math::Deg2Rad(vAngle.y);
 		const float flCos = cosf(flDirection);
@@ -338,8 +338,8 @@ void COffscreenArrows::Store()
 	}
 }
 
-// Run all engine/entity access on the original VGUI paint path, where the
-// entity cache and world-to-screen matrix are updated. Publish only POD arcs.
+ 
+ 
 void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 {
 	std::lock_guard<std::mutex> tPrepareLock(m_mPrepareMutex);
@@ -370,8 +370,8 @@ void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 		}
 	}
 
-	// Mark currently visible entities before aging history. This preserves their
-	// lane identity even when they return on the last frame of the grace period.
+	 
+	 
 	for (const ArcCandidate_t& tCandidate : vCandidates)
 	{
 		auto itHistory = m_mStackHistory.find(tCandidate.m_pEntity);
@@ -379,9 +379,9 @@ void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 			itHistory->second.m_iMissingFrames = -1;
 	}
 
-	// Age entries even when the current frame has no valid candidates. Keeping a
-	// short grace period preserves lane identity through one-frame projection or
-	// alpha interruptions without retaining stale entity identities forever.
+	 
+	 
+	 
 	for (auto it = m_mStackHistory.begin(); it != m_mStackHistory.end();)
 	{
 		if (it->second.m_iMissingFrames < 0)
@@ -395,9 +395,9 @@ void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 	std::vector<OffscreenArcRender_t> vRenderArcs;
 	if (!vCandidates.empty())
 	{
-		// Keep each entity's stack priority for its entire visible lifetime.
-		// Geometry may move slightly every frame, but an entity must not swap
-		// places with a neighbour just because two sort keys cross by a fraction.
+		 
+		 
+		 
 		std::sort(vCandidates.begin(), vCandidates.end(), [](const ArcCandidate_t& a, const ArcCandidate_t& b)
 			{
 				if (a.m_flBaseRadius != b.m_flBaseRadius)
@@ -407,8 +407,8 @@ void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 				return a.m_iEntityIndex < b.m_iEntityIndex;
 			});
 
-		// Give new entities a deterministic initial order, then retain that order
-		// instead of re-sorting established entities from their noisy live values.
+		 
+		 
 		for (ArcCandidate_t& tCandidate : vCandidates)
 		{
 			auto [it, bInserted] = m_mStackHistory.try_emplace(tCandidate.m_pEntity);
@@ -427,9 +427,9 @@ void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 		vPlaced.reserve(vCandidates.size());
 		for (ArcCandidate_t& tCandidate : vCandidates)
 		{
-			// A previously stacked arc keeps its lane while that lane remains safe.
-			// It only returns to its natural radius after clearing the neighbours by
-			// an extra margin, preventing one-frame overlap/no-overlap oscillation.
+			 
+			 
+			 
 			constexpr float flReleaseHysteresis = 2.5f;
 			const bool bBaseRadiusClear = IsRadiusClear(tCandidate, tCandidate.m_flBaseRadius, vPlaced);
 			if (tCandidate.m_bWasStacked
@@ -454,8 +454,8 @@ void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 				tCandidate.m_flRadius = FindStackRadius(tCandidate, vPlaced);
 			}
 
-			// Save the lane decision before publishing this frame. The key is used only
-			// as identity; no entity pointer reaches the Present/render snapshot.
+			 
+			 
 			auto itHistory = m_mStackHistory.find(tCandidate.m_pEntity);
 			if (itHistory != m_mStackHistory.end())
 			{
@@ -479,13 +479,13 @@ void COffscreenArrows::Prepare(CTFPlayer* pLocal)
 		}
 	}
 
-	// Publish the completed frame atomically with respect to the Present reader.
+	 
 	std::lock_guard<std::mutex> tRenderLock(m_mRenderMutex);
 	m_vRenderArcs.swap(vRenderArcs);
 }
 
-// Clear all entity identities, stack history, and the published frame when the
-// client leaves a level. The Present hook then has no stale arcs to keep drawing.
+ 
+ 
 void COffscreenArrows::Reset()
 {
 	std::lock_guard<std::mutex> tPrepareLock(m_mPrepareMutex);
@@ -501,8 +501,8 @@ void COffscreenArrows::Reset()
 	}
 }
 
-// Called from CRender::Render during an active ImGui frame. This function reads
-// only the synchronized screen-space snapshot and never touches engine objects.
+ 
+ 
 void COffscreenArrows::Draw()
 {
 	std::lock_guard<std::mutex> tLock(m_mRenderMutex);

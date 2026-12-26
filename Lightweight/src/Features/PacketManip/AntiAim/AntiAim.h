@@ -5,11 +5,17 @@ class CAntiAim
 {
 private:
 	void FakeShotAngles(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd);
-	float GetYawOffset(CTFPlayer* pEntity, bool bFake);
-	float GetBaseYaw(CTFPlayer* pLocal, CUserCmd* pCmd, bool bFake);
-	float GetYaw(CTFPlayer* pLocal, CUserCmd* pCmd, bool bFake);
-	float GetPitch(float flCurPitch);
+	float GetYaw(CTFPlayer* pLocal, CUserCmd* pCmd, bool bFake, float flPitch);
+	float GetPitch(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, float flCurPitch);
+	float GetBestPitch(CTFPlayer* pLocal, CTFWeaponBase* pWeapon);
+	bool GetTarget(CTFPlayer* pLocal, int iType, float& flYaw, Vec3* pPos = nullptr);
+	bool GetFreestandYaw(CTFPlayer* pLocal, float flPitch, float& flOut);
+	bool ThreatActive(CTFPlayer* pLocal);
 	void MinWalk(CTFPlayer* pLocal, CUserCmd* pCmd);
+
+	int m_iThreatUntil = 0;
+	bool m_bDynamic = false;
+	int m_iNextDynamic = 0;
 
 public:
 	bool AntiAimOn();

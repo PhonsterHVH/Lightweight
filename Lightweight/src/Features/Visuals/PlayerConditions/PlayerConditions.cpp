@@ -19,7 +19,7 @@ std::vector<std::string> CPlayerConditions::Get(CTFPlayer* pEntity)
 		pEntity->InCond(TF_COND_INVULNERABLE_CARD_EFFECT))
 	{
 		if (pEntity->InCond(TF_COND_INVULNERABLE_WEARINGOFF))
-			vConditions.emplace_back("Invulnerable-"); // this cond may sometimes be residual
+			vConditions.emplace_back("Invulnerable-");  
 		else
 			vConditions.emplace_back("Invulnerable");
 	}
@@ -231,8 +231,8 @@ std::vector<std::string> CPlayerConditions::Get(CTFPlayer* pEntity)
 
 
 
-//	if (pEntity->InCond(TF_COND_HASRUNE))
-//		vConditions.emplace_back("Rune");
+ 
+ 
 
 	if (pEntity->InCond(TF_COND_POWERUPMODE_DOMINANT))
 		vConditions.emplace_back("Dominant");

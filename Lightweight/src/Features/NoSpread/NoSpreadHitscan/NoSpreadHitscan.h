@@ -1,7 +1,7 @@
 #pragma once
 #include "../../../SDK/SDK.h"
 
-//#define SEEDPRED_DEBUG
+ 
 
 class CNoSpreadHitscan
 {

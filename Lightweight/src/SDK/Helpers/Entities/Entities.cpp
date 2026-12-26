@@ -84,7 +84,7 @@ void CEntities::Store()
 		case ETFClassID::CTFProjectile_Flare:
 		case ETFClassID::CTFBaseProjectile:
 		case ETFClassID::CTFProjectile_EnergyRing:
-		//case ETFClassID::CTFProjectile_Syringe:
+		 
 		{
 			if ((nClassID == ETFClassID::CTFProjectile_Cleaver || nClassID == ETFClassID::CTFStunBall) && pEntity->As<CTFGrenadePipebombProjectile>()->m_bTouched()
 				|| (nClassID == ETFClassID::CTFProjectile_Arrow || nClassID == ETFClassID::CTFProjectile_GrapplingHook) && !pEntity->m_MoveType())
@@ -95,7 +95,7 @@ void CEntities::Store()
 			if (nClassID == ETFClassID::CTFGrenadePipebombProjectile)
 			{
 				auto pPipebomb = pEntity->As<CTFGrenadePipebombProjectile>();
-				if (pPipebomb->m_hThrower().Get() == pLocal && pPipebomb->m_iType() == TF_GL_MODE_REMOTE_DETONATE /*pPipebomb->HasStickyEffects()*/)
+				if (pPipebomb->m_hThrower().Get() == pLocal && pPipebomb->m_iType() == TF_GL_MODE_REMOTE_DETONATE  )
 					m_aGroups[EntityEnum::LocalStickies].push_back(pEntity);
 			}
 
@@ -123,29 +123,29 @@ void CEntities::Store()
 		case ETFClassID::CBaseAnimating:
 		{
 			m_aModels[n] = FNV1A::Hash32(I::ModelInfoClient->GetModelName(pEntity->GetModel()));
-			//if (IsHealth(GetModel(n)))
-			//	m_aGroups[EntityEnum::PickupHealth].push_back(pEntity);
-			//else if (IsAmmo(GetModel(n)))
-			//	m_aGroups[EntityEnum::PickupAmmo].push_back(pEntity);
-			//else if (IsPowerup(GetModel(n)))
-			//	m_aGroups[EntityEnum::PickupPowerup].push_back(pEntity);
-			//else if (IsSpellbook(GetModel(n)))
-			//	m_aGroups[EntityEnum::PickupSpellbook].push_back(pEntity);
+			 
+			 
+			 
+			 
+			 
+			 
+			 
+			 
 			break;
 		}
-		//case ETFClassID::CTFAmmoPack:
-		//	m_aGroups[EntityEnum::PickupAmmo].push_back(pEntity);
-		//	break;
-		//case ETFClassID::CCurrencyPack:
-		//	m_aGroups[EntityEnum::PickupMoney].push_back(pEntity);
-		//	break;
-		//case ETFClassID::CHalloweenGiftPickup:
-		//	if (pEntity->As<CHalloweenGiftPickup>()->m_hTargetPlayer().Get() == m_pLocal)
-		//		m_aGroups[EntityEnum::PickupGargoyle].push_back(pEntity);
-		//	break;
-		//case ETFClassID::CCaptureFlag:
-		//	m_aGroups[EntityEnum::WorldObjective].push_back(pEntity);
-		//	break;
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
 		case ETFClassID::CSniperDot:
 			m_aGroups[EntityEnum::SniperDots].push_back(pEntity);
 			break;
@@ -285,7 +285,7 @@ void CEntities::Store()
 	for (auto pEntity : H::Entities.GetGroup(EntityEnum::PlayerAll))
 	{
 		auto pPlayer = pEntity->As<CTFPlayer>();
-		if (!pPlayer->IsAlive() || pPlayer->entindex() == I::EngineClient->GetLocalPlayer() && !I::EngineClient->IsPlayingDemo()) // local player managed in CreateMove
+		if (!pPlayer->IsAlive() || pPlayer->entindex() == I::EngineClient->GetLocalPlayer() && !I::EngineClient->IsPlayingDemo())  
 			continue;
 
 		bool bResolver = F::Resolver.GetAngles(pPlayer);
@@ -462,12 +462,12 @@ bool CEntities::IsPowerup(uint32_t uHash)
 	case FNV1A::Hash32Const("models/pickups/pickup_powerup_precision.mdl"):
 	case FNV1A::Hash32Const("models/pickups/pickup_powerup_reflect.mdl"):
 	case FNV1A::Hash32Const("models/pickups/pickup_powerup_regen.mdl"):
-	//case FNV1A::Hash32Const("models/pickups/pickup_powerup_resistance.mdl"):
+	 
 	case FNV1A::Hash32Const("models/pickups/pickup_powerup_strength.mdl"):
-	//case FNV1A::Hash32Const("models/pickups/pickup_powerup_strength_arm.mdl"):
+	 
 	case FNV1A::Hash32Const("models/pickups/pickup_powerup_supernova.mdl"):
-	//case FNV1A::Hash32Const("models/pickups/pickup_powerup_thorns.mdl"):
-	//case FNV1A::Hash32Const("models/pickups/pickup_powerup_uber.mdl"):
+	 
+	 
 	case FNV1A::Hash32Const("models/pickups/pickup_powerup_vampire.mdl"):
 		return true;
 	}
@@ -484,7 +484,7 @@ bool CEntities::IsSpellbook(uint32_t uHash)
 	case FNV1A::Hash32Const("models/items/crystal_ball_pickup.mdl"):
 	case FNV1A::Hash32Const("models/items/crystal_ball_pickup_major.mdl"):
 	case FNV1A::Hash32Const("models/props_monster_mash/flask_vial_green.mdl"):
-	case FNV1A::Hash32Const("models/props_monster_mash/flask_vial_purple.mdl"): // prop_dynamic in the map, probably won't work
+	case FNV1A::Hash32Const("models/props_monster_mash/flask_vial_purple.mdl"):  
 		return true;
 	}
 	return false;
@@ -493,13 +493,13 @@ bool CEntities::IsSpellbook(uint32_t uHash)
 CTFPlayer* CEntities::GetLocal()
 {
 	return I::ClientEntityList->GetClientEntity(I::EngineClient->GetLocalPlayer())->As<CTFPlayer>();
-	//return m_pLocal;
+	 
 }
 CTFWeaponBase* CEntities::GetWeapon()
 {
 	auto pLocal = GetLocal();
 	return pLocal ? pLocal->m_hActiveWeapon()->As<CTFWeaponBase>() : nullptr;
-	//return m_pLocalWeapon;
+	 
 }
 CTFPlayerResource* CEntities::GetResource()
 {

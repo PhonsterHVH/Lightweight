@@ -54,7 +54,7 @@ void CAimbotGlobal::SortTargetsPost(std::vector<Target_t>& vTargets, int iMethod
 }
 
 float CAimbotGlobal::GetAimFOV()
-{	// restrict now vs later
+{	 
 	return Vars::Aimbot::General::LeadAndRestrict.Value ? 180.f : Vars::Aimbot::General::AimFOV.Value;
 }
 
@@ -369,7 +369,7 @@ bool CAimbotGlobal::ShouldHoldAttack(CTFWeaponBase* pWeapon)
 	return false;
 }
 
-// will not predict for projectile weapons
+ 
 bool CAimbotGlobal::ValidBomb(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBaseEntity* pBomb)
 {
 	Vec3 vOrigin = pBomb->m_vecOrigin();

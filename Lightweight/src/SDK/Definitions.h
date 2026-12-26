@@ -1,189 +1,189 @@
 #pragma once
 
-// ====================================================================================================
-// Definitions.h  -  the whole game SDK in ONE header
-//
-// Everything that used to live in SDK/Definitions/{Main,Interfaces,Misc}/*.h plus Types.h, Definitions.h,
-// Classes.h and Interfaces.h. The files are flattened in the exact order the preprocessor used to visit them,
-// so nothing about include order changed. Each former file starts with a banner like the ones below;
-// search for "//  Main/CBaseEntity.h" to jump to it. Steamworks headers stay separate in SDK/Steam/.
-//
-// Sections, in order (line numbers refer to this file):
-//
-//   Types.h                                          line 202
-//   Definitions.h                                    line 1387
-//   Misc/BaseTypes.h                                 line 1391
-//   Misc/CommonMacros.h                              line 1395
-//   Main/CUserCmd.h                                  line 4664
-//   Misc/ConVar.h                                    line 4735
-//   Misc/IConVar.h                                   line 4739
-//   Misc/CUtlVector.h                                line 4789
-//   Misc/CUtlMemory.h                                line 4793
-//   Misc/CUtlShared.h                                line 4797
-//   Interfaces/IMemAlloc.h                           line 4821
-//   Interfaces/Interface.h                           line 4825
-//   Misc/dt_recv.h                                   line 4832
-//   Misc/dt_common.h                                 line 4836
-//   Misc/CUtlString.h                                line 7201
-//   Classes.h                                        line 7410
-//   Main/CBaseAnimating.h                            line 7414
-//   Main/CBaseEntity.h                               line 7418
-//   Main/CBaseHandle.h                               line 7422
-//   Main/IHandleEntity.h                             line 7455
-//   Main/IClientEntity.h                             line 7682
-//   Main/IClientNetworkable.h                        line 7686
-//   Main/IClientUnknown.h                            line 7690
-//   Misc/ClientClass.h                               line 7712
-//   Misc/bitbuf.h                                    line 7735
-//   Main/IClientRenderable.h                         line 8467
-//   Main/IClientThinkable.h                          line 8547
-//   Interfaces.h                                     line 8564
-//   Interfaces/CClientModeShared.h                   line 8570
-//   Misc/IClientMode.h                               line 8574
-//   Misc/VGUI.h                                      line 8578
-//   Misc/ButtonCode.h                                line 8592
-//   Misc/InputEnums.h                                line 8596
-//   Misc/CGameEventListener.h                        line 9069
-//   Interfaces/IGameEvents.h                         line 9073
-//   Interfaces/CClientState.h                        line 9266
-//   Misc/ServerClass.h                               line 9270
-//   Misc/dt_send.h                                   line 9274
-//   Misc/bitvec.h                                    line 9278
-//   Interfaces/CCollisionBSPData.h                   line 11581
-//   Main/CModel.h                                    line 11585
-//   Main/Ray.h                                       line 11589
-//   Misc/BSPFlags.h                                  line 11667
-//   Misc/VCollide.h                                  line 11796
-//   Misc/CRangeValidatedArray.h                      line 12338
-//   Misc/CDiscardableArray.h                         line 12404
-//   Misc/CUtlBuffer.h                                line 12408
-//   Misc/CUtlCharConversion.h                        line 12412
-//   Misc/CByteSwap.h                                 line 12453
-//   Misc/Datamap.h                                   line 12457
-//   Interfaces/IFileSystem.h                         line 13770
-//   Misc/IAppSystem.h                                line 13774
-//   Main/MD5.h                                       line 13831
-//   Interfaces/CDispCollTree.h                       line 14268
-//   Interfaces/CGlobalVarsBase.h                     line 14383
-//   Interfaces/CHLClient.h                           line 14411
-//   Misc/CViewSetup.h                                line 14415
-//   Interfaces/CHLTVCamera.h                         line 14611
-//   Interfaces/CMDLCache.h                           line 14639
-//   Misc/IMDLCache.h                                 line 14643
-//   Misc/IStudioDataCache.h                          line 14753
-//   Misc/CDefaultDataCacheClient.h                   line 14767
-//   Misc/Studio.h                                    line 14824
-//   Misc/LocalFlexController.h                       line 14828
-//   Misc/CUtlDict.h                                  line 16142
-//   Misc/CUtlMap.h                                   line 16146
-//   Misc/CUtlRBTree.h                                line 16150
-//   Misc/CUtlFixedMemory.h                           line 16154
-//   Misc/CUtlBlockMemory.h                           line 16479
-//   Misc/CUtlLinkedList.h                            line 18896
-//   Interfaces/CStaticPropMgr.h                      line 20246
-//   Main/CStaticProp.h                               line 20250
-//   Main/ICollideable.h                              line 20254
-//   Main/CGameTrace.h                                line 20258
-//   Main/CBaseTrace.h                                line 20262
-//   Interfaces/CTFGameRules.h                        line 20593
-//   Misc/IMatchGroupDescription.h                    line 20597
-//   Interfaces/IVEngineClient.h                      line 20601
-//   Misc/ChecksumCRC.h                               line 20605
-//   Misc/Modes.h                                     line 20627
-//   Interfaces/CTFGCClientSystem.h                   line 21156
-//   Interfaces/CThirdPersonManager.h                 line 21294
-//   Interfaces/CTFPartyClient.h                      line 21319
-//   Interfaces/IClientEntityList.h                   line 21395
-//   Interfaces/ICVar.h                               line 21425
-//   Interfaces/IEngineTrace.h                        line 21538
-//   Interfaces/IEngineVGui.h                         line 21634
-//   Interfaces/IGameMovement.h                       line 21666
-//   Interfaces/IInput.h                              line 21843
-//   Interfaces/IInputSystem.h                        line 21920
-//   Misc/AnalogCode.h                                line 21924
-//   Interfaces/IKeyValuesSystem.h                    line 22002
-//   Interfaces/ILocalize.h                           line 22031
-//   Interfaces/IMaterialSystem.h                     line 22063
-//   Misc/Deformations.h                              line 22067
-//   Misc/IColorCorrectionSystem.h                    line 22093
-//   Misc/ImageFormat.h                               line 22097
-//   Misc/IMaterialSystemHardwareConfig.h             line 22341
-//   Misc/IRefCounted.h                               line 22440
-//   Misc/LightDesc.h                                 line 22451
-//   Misc/TextureGroupNames.h                         line 22504
-//   Misc/VTF.h                                       line 22537
-//   Interfaces/IMatSystemSurface.h                   line 23415
-//   Misc/ISurface.h                                  line 23419
-//   Misc/IHTML.h                                     line 23423
-//   Misc/Cursor.h                                    line 23427
-//   Misc/IImage.h                                    line 23456
-//   Misc/KeyCode.h                                   line 23487
-//   Misc/MouseCode.h                                 line 23493
-//   Misc/IVguiMatInfo.h                              line 23603
-//   Misc/IVguiMatInfoVar.h                           line 23607
-//   Interfaces/IMoveHelper.h                         line 23912
-//   Interfaces/IPanel.h                              line 23945
-//   Interfaces/ISpatialPartition.h                   line 24026
-//   Interfaces/IStudioRender.h                       line 24133
-//   Main/IMaterial.h                                 line 24137
-//   Interfaces/IUniformRandomStream.h                line 24596
-//   Interfaces/IViewRender.h                         line 24611
-//   Interfaces/IVModelInfo.h                         line 24706
-//   Interfaces/IVModelRender.h                       line 24825
-//   Interfaces/IVRenderView.h                        line 24910
-//   Misc/VPlane.h                                    line 24914
-//   Interfaces/Prediction.h                          line 25135
-//   Misc/IPrediction.h                               line 25140
-//   Interfaces/SteamInterfaces.h                     line 25213
-//   Interfaces/ViewRenderBeams.h                     line 25227
-//   Interfaces/VPhysics.h                            line 25405
-//   Interfaces/WorldBrushData.h                      line 26136
-//   Misc/CInterpolatedVar.h                          line 26171
-//   Main/CBaseCombatCharacter.h                      line 26638
-//   Main/CBaseFlex.h                                 line 26642
-//   Main/CBaseCombatWeapon.h                         line 26674
-//   Main/CEconEntity.h                               line 26678
-//   Main/CBaseObject.h                               line 26719
-//   Main/CBasePlayer.h                               line 26808
-//   Main/CEconWearable.h                             line 26812
-//   Main/CBaseProjectile.h                           line 26919
-//   Main/CCaptureFlag.h                              line 27019
-//   Main/CCollisionProperty.h                        line 27045
-//   Main/CEconDefinition.h                           line 27080
-//   Main/CEntitySphereQuery.h                        line 27134
-//   Main/CMultiPlayerAnimState.h                     line 27173
-//   Misc/Activity.h                                  line 27177
-//   Misc/CRangeCheckedVar.h                          line 29379
-//   Main/CPredictionCopy.h                           line 29681
-//   Main/CSniperDot.h                                line 29768
-//   Main/CTFPlayer.h                                 line 29778
-//   Main/CTFPlayerResource.h                         line 30030
-//   Main/CPlayerResource.h                           line 30034
-//   Misc/IGameResources.h                            line 30038
-//   Main/CTFWeaponBase.h                             line 30156
-//   Main/IAchievementMgr.h                           line 30503
-//   Main/IMaterialVar.h                              line 30575
-//   Main/INetChannel.h                               line 30648
-//   Main/NetChannel.h                                line 30652
-//   Misc/NetAdr.h                                    line 30656
-//   Main/INetworkSystem.h                            line 30765
-//   Main/INetworkMessage.h                           line 30769
-//   Main/INetChannelInfo.h                           line 30908
-//   Main/INetMessage.h                               line 30947
-//   Main/ITexture.h                                  line 31364
-//   Main/KeyValues.h                                 line 31423
-//   Main/PlayerStats.h                               line 31525
-//   Main/CMapLoadHelper.h                            line 31794
-//   Main/CParticleProperty.h                         line 31913
-//   Main/IDispInfo.h                                 line 31930
-//   Misc/CSmartPtr.h                                 line 31982
-//   Misc/CUtlIntrusiveList.h                         line 32250
-//   Misc/CUtlObjectReference.h                       line 33091
-//   Misc/String.h                                    line 33223
-//   Misc/TraceInfo.h                                 line 33241
-// ====================================================================================================
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
-// Standard library headers needed by the SDK
+ 
 #include <numbers>
 #include <string>
 #include <format>
@@ -198,9 +198,9 @@
 #include <cassert>
 #include <cstring>
 
-// ====================================================================================================
-//  Types.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "../Utils/Math/BaseMath.h"
 
@@ -972,7 +972,7 @@ private:
 		Math::SinCos(Math::Deg2Rad(vAngles[0]), sp, cp);
 		Math::SinCos(Math::Deg2Rad(vAngles[2]), sr, cr);
 
-		// matrix = (YAW * PITCH) * ROLL
+		 
 		m2[0][0] = cp * cy;
 		m2[1][0] = cp * sy;
 		m2[2][0] = -sp;
@@ -997,7 +997,7 @@ public:
 	{
 		SetupMatrixAnglesInternal(m, vAngles);
 
-		// Add translation
+		 
 		m[0][3] = origin.x;
 		m[1][3] = origin.y;
 		m[2][3] = origin.z;
@@ -1209,7 +1209,7 @@ struct Color_t
 
 	inline Color_t Lerp(Color_t to, float t, LerpEnum::LerpEnum eLerp = LerpEnum::All) const
 	{
-		//a + (b - a) * t
+		 
 		switch (eLerp)
 		{
 		default:
@@ -1383,17 +1383,17 @@ struct WindowBox_t
 	}
 };
 
-// ====================================================================================================
-//  Definitions.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/BaseTypes.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/CommonMacros.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define MAKEID(d, c, b, a) (((int)(a) << 24) | ((int)(b) << 16) | ((int)(c) << 8) | ((int)(d)))
 #define STRING_MATCHES_ID(p, id) ( (*((int *)(p)) == (id) ) ? true : false )
@@ -1951,8 +1951,8 @@ typedef unsigned int uint;
 #define MAX_BACKUP_COMMANDS	7
 #define MAX_COMMANDS MAX_NEW_COMMANDS + MAX_BACKUP_COMMANDS
 
-// Following values should be +16384, -16384, +15/16, -15/16
-// NOTE THAT IF THIS GOES ANY BIGGER THEN DISK NODES/LEAVES CANNOT USE SHORTS TO STORE THE BOUNDS
+ 
+ 
 #define MAX_COORD_INTEGER			(16384)
 #define MIN_COORD_INTEGER			(-MAX_COORD_INTEGER)
 #define MAX_COORD_FRACTION			(1.f - (1.f / 16))
@@ -1961,14 +1961,14 @@ typedef unsigned int uint;
 #define MAX_COORD_FLOAT				(16384.f)
 #define MIN_COORD_FLOAT				(-MAX_COORD_FLOAT)
 
-// Width of the coord system, which is TOO BIG to send as a client/server coordinate value
+ 
 #define COORD_EXTENT				(2*MAX_COORD_INTEGER)
 
-// Maximum traceable distance ( assumes cubic world and trace from one corner to opposite )
-// COORD_EXTENT * sqrt(3)
+ 
+ 
 #define MAX_TRACE_LENGTH			( 1.732050807569f * COORD_EXTENT )		
 
-// This value is the LONGEST possible range (limited by max valid coordinate number, not 2x)
+ 
 #define MAX_COORD_RANGE				(MAX_COORD_INTEGER)
 
 #define ASSERT_COORD( v ) Assert( (v.x>=MIN_COORD_INTEGER*2) && (v.x<=MAX_COORD_INTEGER*2) && \
@@ -2151,11 +2151,11 @@ enum EHitboxes
 	HITBOX_MAX
 };
 
-// 1: scout, 2: soldier, 3: pyro, 4: demoman, 5: heavy, 6: engineer, 7: medic, 8: sniper, 9: spy
+ 
 
 #pragma region Mann vs Machine
 enum EBot6Hitboxes
-{	// engineer bot has no pelvis
+{	 
 	HITBOX_BOT6_HEAD,
 	HITBOX_BOT6_SPINE0,
 	HITBOX_BOT6_SPINE1,
@@ -2204,9 +2204,9 @@ enum ESaxtonHitboxes
 #pragma endregion
 
 #pragma region Zombie Infection
-// these models are all terrible
-// reused where possible
-// not adding garbage hitboxes that shouldn't exist
+ 
+ 
+ 
 
 enum EZombie128Hitboxes
 {
@@ -2646,13 +2646,13 @@ enum
 
 enum EObserverModes
 {
-	OBS_MODE_NONE = 0,		// not in spectator mode
-	OBS_MODE_DEATHCAM,		// special mode for death cam animation
-	OBS_MODE_FREEZECAM,		// zooms to a target, and freeze-frames on them
-	OBS_MODE_FIXED,			// view from a fixed camera position
-	OBS_MODE_FIRSTPERSON,	// follow a player in first person view
-	OBS_MODE_THIRDPERSON,	// follow a player in third person view
-	OBS_MODE_ROAMING,		// free roaming
+	OBS_MODE_NONE = 0,		 
+	OBS_MODE_DEATHCAM,		 
+	OBS_MODE_FREEZECAM,		 
+	OBS_MODE_FIXED,			 
+	OBS_MODE_FIRSTPERSON,	 
+	OBS_MODE_THIRDPERSON,	 
+	OBS_MODE_ROAMING,		 
 };
 
 enum
@@ -4060,7 +4060,7 @@ enum ETFCond
 	TF_COND_SWIMMING_CURSE,
 	TF_COND_FREEZE_INPUT,
 	TF_COND_HALLOWEEN_KART_CAGE,
-	TF_COND_HASRUNE, //TF_COND_DONOTUSE_0
+	TF_COND_HASRUNE,  
 	TF_COND_RUNE_STRENGTH,
 	TF_COND_RUNE_HASTE,
 	TF_COND_RUNE_REGEN,
@@ -4233,38 +4233,38 @@ enum ETFGameType
 
 enum gamerules_roundstate_t
 {
-	// initialize the game, create teams
+	 
 	GR_STATE_INIT = 0,
 
-	//Before players have joined the game. Periodically checks to see if enough players are ready
-	//to start a game. Also reverts to this when there are no active players
+	 
+	 
 	GR_STATE_PREGAME,
 
-	//The game is about to start, wait a bit and spawn everyone
+	 
 	GR_STATE_STARTGAME,
 
-	//All players are respawned, frozen in place
+	 
 	GR_STATE_PREROUND,
 
-	//Round is on, playing normally
+	 
 	GR_STATE_RND_RUNNING,
 
-	//Someone has won the round
+	 
 	GR_STATE_TEAM_WIN,
 
-	//Noone has won, manually restart the game, reset scores
+	 
 	GR_STATE_RESTART,
 
-	//Noone has won, restart the game
+	 
 	GR_STATE_STALEMATE,
 
-	//Game is over, showing the scoreboard etc
+	 
 	GR_STATE_GAME_OVER,
 
-	//Game is in a bonus state, transitioned to after a round ends
+	 
 	GR_STATE_BONUS,
 
-	//Game is awaiting the next wave/round of a multi round experience
+	 
 	GR_STATE_BETWEEN_RNDS,
 
 	GR_NUM_ROUND_STATES
@@ -4660,9 +4660,9 @@ struct StartSoundParams_t
 	int				initialStreamPosition;
 };
 
-// ====================================================================================================
-//  Main/CUserCmd.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CUserCmd
 {
@@ -4731,13 +4731,13 @@ public:
 #define IN_GRENADE2 (1 << 24)
 #define	IN_ATTACK3 (1 << 25)
 
-// ====================================================================================================
-//  Misc/ConVar.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/IConVar.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define FCVAR_NONE 0 
 #define FCVAR_UNREGISTERED (1<<0)
@@ -4785,17 +4785,17 @@ public:
 	virtual bool IsFlagSet(int nFlag) const = 0;
 };
 
-// ====================================================================================================
-//  Misc/CUtlVector.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/CUtlMemory.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/CUtlShared.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define COMPILE_TIME_ASSERT( pred ) static_assert( pred, "Compile time assert constraint is not true: " #pred )
 
@@ -4817,98 +4817,98 @@ inline void Destruct(T* pMemory)
 	pMemory->~T();
 }
 
-// ====================================================================================================
-//  Interfaces/IMemAlloc.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Interfaces/Interface.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "../Utils/Interfaces/Interfaces.h"
 #include "../Utils/Memory/Memory.h"
 #include "../Utils/Signatures/Signatures.h"
-// ====================================================================================================
-//  Misc/dt_recv.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/dt_common.h
-// ====================================================================================================
+ 
+ 
+ 
 
-//#include <stddef.h>
+ 
 
 #pragma warning (push)
 #pragma warning (disable : 26495)
 
-// Max number of properties in a datatable and its children.
-#define MAX_DATATABLES		1024	// must be a power of 2.
+ 
+#define MAX_DATATABLES		1024	 
 #define MAX_DATATABLE_PROPS	4096
 
-#define MAX_ARRAY_ELEMENTS	2048		// a network array should have more that 1024 elements
+#define MAX_ARRAY_ELEMENTS	2048		 
 
 #define HIGH_DEFAULT		-121121.121121f
 
-#define BITS_FULLRES	-1	// Use the full resolution of the type being encoded.
-#define BITS_WORLDCOORD	-2	// Encode as a world coordinate.
+#define BITS_FULLRES	-1	 
+#define BITS_WORLDCOORD	-2	 
 
 #define DT_MAX_STRING_BITS			9
-#define DT_MAX_STRING_BUFFERSIZE	(1<<DT_MAX_STRING_BITS)	// Maximum length of a string that can be sent.
+#define DT_MAX_STRING_BUFFERSIZE	(1<<DT_MAX_STRING_BITS)	 
 
 #define STRINGBUFSIZE(className, varName)	sizeof( ((className*)0)->varName )
 
-// Gets the size of a variable in a class.
+ 
 #define PROPSIZEOF(className, varName)		sizeof(((className*)0)->varName)
 
-// SendProp::m_Flags.
-#define SPROP_UNSIGNED			(1<<0)	// Unsigned integer data.
+ 
+#define SPROP_UNSIGNED			(1<<0)	 
 
-#define SPROP_COORD				(1<<1)	// If this is set, the float/vector is treated like a world coordinate.
-// Note that the bit count is ignored in this case.
+#define SPROP_COORD				(1<<1)	 
+ 
 
-#define SPROP_NOSCALE			(1<<2)	// For floating point, don't scale into range, just take value as is.
+#define SPROP_NOSCALE			(1<<2)	 
 
-#define SPROP_ROUNDDOWN			(1<<3)	// For floating point, limit high value to range minus one bit unit
+#define SPROP_ROUNDDOWN			(1<<3)	 
 
-#define SPROP_ROUNDUP			(1<<4)	// For floating point, limit low value to range minus one bit unit
+#define SPROP_ROUNDUP			(1<<4)	 
 
-#define SPROP_NORMAL			(1<<5)	// If this is set, the vector is treated like a normal (only valid for vectors)
+#define SPROP_NORMAL			(1<<5)	 
 
-#define SPROP_EXCLUDE			(1<<6)	// This is an exclude prop (not excludED, but it points at another prop to be excluded).
+#define SPROP_EXCLUDE			(1<<6)	 
 
-#define SPROP_XYZE				(1<<7)	// Use XYZ/Exponent encoding for vectors.
+#define SPROP_XYZE				(1<<7)	 
 
-#define SPROP_INSIDEARRAY		(1<<8)	// This tells us that the property is inside an array, so it shouldn't be put into the
-// flattened property list. Its array will point at it when it needs to.
+#define SPROP_INSIDEARRAY		(1<<8)	 
+ 
 
-#define SPROP_PROXY_ALWAYS_YES	(1<<9)	// Set for datatable props using one of the default datatable proxies like
-// SendProxy_DataTableToDataTable that always send the data to all clients.
+#define SPROP_PROXY_ALWAYS_YES	(1<<9)	 
+ 
 
-#define SPROP_CHANGES_OFTEN		(1<<10)	// this is an often changed field, moved to head of sendtable so it gets a small index
+#define SPROP_CHANGES_OFTEN		(1<<10)	 
 
-#define SPROP_IS_A_VECTOR_ELEM	(1<<11)	// Set automatically if SPROP_VECTORELEM is used.
+#define SPROP_IS_A_VECTOR_ELEM	(1<<11)	 
 
-#define SPROP_COLLAPSIBLE		(1<<12)	// Set automatically if it's a datatable with an offset of 0 that doesn't change the pointer
-// (ie: for all automatically-chained base classes).
-// In this case, it can get rid of this SendPropDataTable altogether and spare the
-// trouble of walking the hierarchy more than necessary.
+#define SPROP_COLLAPSIBLE		(1<<12)	 
+ 
+ 
+ 
 
-#define SPROP_COORD_MP					(1<<13) // Like SPROP_COORD, but special handling for multiplayer games
-#define SPROP_COORD_MP_LOWPRECISION 	(1<<14) // Like SPROP_COORD, but special handling for multiplayer games where the fractional component only gets a 3 bits instead of 5
-#define SPROP_COORD_MP_INTEGRAL			(1<<15) // SPROP_COORD_MP, but coordinates are rounded to integral boundaries
+#define SPROP_COORD_MP					(1<<13)  
+#define SPROP_COORD_MP_LOWPRECISION 	(1<<14)  
+#define SPROP_COORD_MP_INTEGRAL			(1<<15)  
 #define SPROP_NUMFLAGBITS_NETWORKED		16
 
-// This is server side only, it's used to mark properties whose SendProxy_* functions encode against gpGlobals->tickcount (the only ones that currently do this are
-//  m_flAnimTime and m_flSimulationTime.  MODs shouldn't need to mess with this probably
+ 
+ 
 #define SPROP_ENCODED_AGAINST_TICKCOUNT	(1<<16)
 
-// See SPROP_NUMFLAGBITS_NETWORKED for the ones which are networked
+ 
 #define SPROP_NUMFLAGBITS				17
 
-// Used by the SendProp and RecvProp functions to disable debug checks on type sizes.
+ 
 #define SIZEOF_IGNORE		-1
 
-// Use this to extern send and receive datatables, and reference them.
+ 
 #define EXTERN_SEND_TABLE(tableName)	namespace tableName {extern SendTable g_SendTable;}
 #define EXTERN_RECV_TABLE(tableName)	namespace tableName {extern RecvTable g_RecvTable;}
 
@@ -4924,9 +4924,9 @@ typedef enum
 	DPT_Vector,
 	DPT_VectorXY,
 	DPT_String,
-	DPT_Array,	// An array of the base types (can't be of datatables).
+	DPT_Array,	 
 	DPT_DataTable,
-#if 0 // We can't ship this since it changes the size of DTVariant to be 20 bytes instead of 16 and that breaks MODs!!!
+#if 0  
 	DPT_Quaternion,
 #endif
 	DPT_NUMSendPropTypes
@@ -4957,7 +4957,7 @@ public:
 			sprintf_s(text, sizeof(text), "(%.3f,%.3f,%.3f)",
 				m_Vector[0], m_Vector[1], m_Vector[2]);
 			break;
-#if 0 // We can't ship this since it changes the size of DTVariant to be 20 bytes instead of 16 and that breaks MODs!!!
+#if 0  
 		case DPT_Quaternion:
 			sprintf_s(text, sizeof(text), "(%.3f,%.3f,%.3f %.3f)",
 				m_Vector[0], m_Vector[1], m_Vector[2], m_Vector[3]);
@@ -4988,8 +4988,8 @@ public:
 		float	m_Float;
 		long	m_Int;
 		char* m_pString;
-		void* m_pData;	// For DataTables.
-#if 0 // We can't ship this since it changes the size of DTVariant to be 20 bytes instead of 16 and that breaks MODs!!!
+		void* m_pData;	 
+#if 0  
 		float	m_Vector[4];
 #else
 		float	m_Vector[3];
@@ -5000,7 +5000,7 @@ public:
 
 #pragma warning (pop)
 
-// This can be used to set the # of bits used to transmit a number between 0 and nMaxElements-1.
+ 
 inline int NumBitsForCount(int nMaxElements)
 {
 	int nBits = 0;
@@ -5021,43 +5021,43 @@ inline int NumBitsForCount(int nMaxElements)
 class RecvTable;
 class RecvProp;
 
-// This is passed into RecvProxy functions.
+ 
 class CRecvProxyData
 {
 public:
-	const RecvProp* m_pRecvProp;		// The property it's receiving.
+	const RecvProp* m_pRecvProp;		 
 
-	DVariant		m_Value;			// The value given to you to store.
+	DVariant		m_Value;			 
 
-	int				m_iElement;			// Which array element you're getting.
+	int				m_iElement;			 
 
-	int				m_ObjectID;			// The object being referred to.
+	int				m_ObjectID;			 
 };
 
-//-----------------------------------------------------------------------------
-// pStruct = the base structure of the datatable this variable is in (like C_BaseEntity)
-// pOut    = the variable that this this proxy represents (like C_BaseEntity::m_SomeValue).
-//
-// Convert the network-standard-type value in m_Value into your own format in pStruct/pOut.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
+ 
 typedef void(*RecvVarProxyFn)(const CRecvProxyData* pData, void* pStruct, void* pOut);
 
-// ------------------------------------------------------------------------ //
-// ArrayLengthRecvProxies are optionally used to get the length of the 
-// incoming array when it changes.
-// ------------------------------------------------------------------------ //
+ 
+ 
+ 
+ 
 typedef void(*ArrayLengthRecvProxyFn)(void* pStruct, int objectID, int currentArrayLength);
 
-// NOTE: DataTable receive proxies work differently than the other proxies.
-// pData points at the object + the recv table's offset.
-// pOut should be set to the location of the object to unpack the data table into.
-// If the parent object just contains the child object, the default proxy just does *pOut = pData.
-// If the parent object points at the child object, you need to dereference the pointer here.
-// NOTE: don't ever return null from a DataTable receive proxy function. Bad things will happen.
+ 
+ 
+ 
+ 
+ 
+ 
 typedef void(*DataTableRecvVarProxyFn)(const RecvProp* pProp, void** pOut, void* pData, int objectID);
 
-// This is used to fork over the standard proxy functions to the engine so it can
-// make some optimizations.
+ 
+ 
 class CStandardRecvProxies
 {
 public:
@@ -5075,7 +5075,7 @@ class CRecvDecoder;
 
 class RecvProp
 {
-	// This info comes from the receive data table.
+	 
 public:
 	RecvProp();
 
@@ -5104,23 +5104,23 @@ public:
 	int						GetOffset() const;
 	void					SetOffset(int o);
 
-	// Arrays only.
+	 
 	RecvProp* GetArrayProp() const;
 	void					SetArrayProp(RecvProp* pProp);
 
-	// Arrays only.
+	 
 	void					SetArrayLengthProxy(ArrayLengthRecvProxyFn proxy);
 	ArrayLengthRecvProxyFn	GetArrayLengthProxy() const;
 
 	bool					IsInsideArray() const;
 	void					SetInsideArray();
 
-	// Some property types bind more data to the prop in here.
+	 
 	const void* GetExtraData() const;
 	void				SetExtraData(const void* pData);
 
-	// If it's one of the numbered "000", "001", etc properties in an array, then
-	// these can be used to get its array property name for debugging.
+	 
+	 
 	const char* GetParentArrayPropName();
 	void				SetParentArrayPropName(const char* pArrayPropName);
 
@@ -5133,25 +5133,25 @@ public:
 
 private:
 
-	bool					m_bInsideArray;		// Set to true by the engine if this property sits inside an array.
-	// Extra data that certain special property types bind to the property here.
+	bool					m_bInsideArray;		 
+	 
 	const void* m_pExtraData;
 
-	// If this is an array (DPT_Array).
+	 
 	RecvProp* m_pArrayProp;
 	ArrayLengthRecvProxyFn	m_ArrayLengthProxy;
 
 	RecvVarProxyFn			m_ProxyFn;
-	DataTableRecvVarProxyFn	m_DataTableProxyFn;	// For RDT_DataTable.
+	DataTableRecvVarProxyFn	m_DataTableProxyFn;	 
 
-	RecvTable* m_pDataTable;		// For RDT_DataTable.
+	RecvTable* m_pDataTable;		 
 	int						m_Offset;
 
 	int						m_ElementStride;
 	int						m_nElements;
 
-	// If it's one of the numbered "000", "001", etc properties in an array, then
-	// these can be used to get its array property name for debugging.
+	 
+	 
 	const char* m_pParentArrayPropName;
 };
 
@@ -5172,25 +5172,25 @@ public:
 
 	const char* GetName();
 
-	// Used by the engine while initializing array props.
+	 
 	void		SetInitialized(bool bInitialized);
 	bool		IsInitialized() const;
 
-	// Used by the engine.
+	 
 	void		SetInMainList(bool bInList);
 	bool		IsInMainList() const;
 
 public:
 
-	// Properties described in a table.
+	 
 	RecvProp* m_pProps;
 	int				m_nProps;
 
-	// The decoder. NOTE: this covers each RecvTable AND all its children (ie: its children
-	// will have their own decoders that include props for all their children).
+	 
+	 
 	CRecvDecoder* m_pDecoder;
 
-	const char* m_pNetTableName;	// The name matched between client and server.
+	const char* m_pNetTableName;	 
 
 private:
 
@@ -5205,7 +5205,7 @@ inline int RecvTable::GetNumProps()
 
 inline RecvProp* RecvTable::GetProp(int i)
 {
-	//Assert( i >= 0 && i < m_nProps ); 
+	 
 	return &m_pProps[i];
 }
 
@@ -5234,9 +5234,9 @@ inline bool RecvTable::IsInMainList() const
 	return m_bInMainList;
 }
 
-// ------------------------------------------------------------------------------------------------------ //
-// See notes on BEGIN_SEND_TABLE for a description. These macros work similarly.
-// ------------------------------------------------------------------------------------------------------ //
+ 
+ 
+ 
 #define BEGIN_RECV_TABLE(className, tableName) \
 	BEGIN_RECV_TABLE_NOBASE(className, tableName) \
 		RecvPropDataTable("baseclass", 0, 0, className::BaseClass::m_pClassRecvTable, DataTableRecvProxy_StaticDataTable),
@@ -5257,7 +5257,7 @@ inline bool RecvTable::IsInMainList() const
 		const char *pRecvTableName = #tableName; \
 		RecvTable &RecvTable = tableName::g_RecvTable; \
 		static RecvProp RecvProps[] = { \
-			RecvPropInt("should_never_see_this", 0, sizeof(int)),		// It adds a dummy property at the start so you can define "empty" SendTables.
+			RecvPropInt("should_never_see_this", 0, sizeof(int)),		 
 
 #define END_RECV_TABLE() \
 			}; \
@@ -5271,7 +5271,7 @@ inline bool RecvTable::IsInMainList() const
 #define RECVINFO_BASECLASS(tableName)			RecvPropDataTable("this", 0, 0, &REFERENCE_RECV_TABLE(tableName))
 #define RECVINFO_ARRAY(varName)					#varName, offsetof(currentRecvDTClass, varName), sizeof(((currentRecvDTClass*)0)->varName[0]), sizeof(((currentRecvDTClass*)0)->varName)/sizeof(((currentRecvDTClass*)0)->varName[0])
 
-// Just specify the name and offset. Used for strings and data tables.
+ 
 #define RECVINFO_NOSIZE(varName)				#varName, offsetof(currentRecvDTClass, varName)
 #define RECVINFO_DT(varName)					RECVINFO_NOSIZE(varName)
 #define RECVINFO_DTNAME(varName,remoteVarName)	#remoteVarName, offsetof(currentRecvDTClass, varName)
@@ -5284,16 +5284,16 @@ void RecvProxy_Int32ToInt16(const CRecvProxyData* pData, void* pStruct, void* pO
 void RecvProxy_StringToString(const CRecvProxyData* pData, void* pStruct, void* pOut);
 void RecvProxy_Int32ToInt32(const CRecvProxyData* pData, void* pStruct, void* pOut);
 
-// StaticDataTable does *pOut = pData.
+ 
 void DataTableRecvProxy_StaticDataTable(const RecvProp* pProp, void** pOut, void* pData, int objectID);
 
-// PointerDataTable does *pOut = *((void**)pData)   (ie: pData is a pointer to the object to decode into).
+ 
 void DataTableRecvProxy_PointerDataTable(const RecvProp* pProp, void** pOut, void* pData, int objectID);
 
 RecvProp RecvPropFloat(
 	const char* pVarName,
 	int offset,
-	int sizeofVar = SIZEOF_IGNORE,	// Handled by RECVINFO macro, but set to SIZEOF_IGNORE if you don't want to bother.
+	int sizeofVar = SIZEOF_IGNORE,	 
 	int flags = 0,
 	RecvVarProxyFn varProxy = RecvProxy_FloatToFloat
 );
@@ -5301,20 +5301,20 @@ RecvProp RecvPropFloat(
 RecvProp RecvPropVector(
 	const char* pVarName,
 	int offset,
-	int sizeofVar = SIZEOF_IGNORE,	// Handled by RECVINFO macro, but set to SIZEOF_IGNORE if you don't want to bother.
+	int sizeofVar = SIZEOF_IGNORE,	 
 	int flags = 0,
 	RecvVarProxyFn varProxy = RecvProxy_VectorToVector
 );
 
-// This is here so the RecvTable can look more like the SendTable.
+ 
 #define RecvPropQAngles RecvPropVector
 
-#if 0 // We can't ship this since it changes the size of DTVariant to be 20 bytes instead of 16 and that breaks MODs!!!
+#if 0  
 
 RecvProp RecvPropQuaternion(
 	const char* pVarName,
 	int offset,
-	int sizeofVar = SIZEOF_IGNORE,	// Handled by RECVINFO macro, but set to SIZEOF_IGNORE if you don't want to bother.
+	int sizeofVar = SIZEOF_IGNORE,	 
 	int flags = 0,
 	RecvVarProxyFn varProxy = RecvProxy_QuaternionToQuaternion
 );
@@ -5323,7 +5323,7 @@ RecvProp RecvPropQuaternion(
 RecvProp RecvPropInt(
 	const char* pVarName,
 	int offset,
-	int sizeofVar = SIZEOF_IGNORE,	// Handled by RECVINFO macro, but set to SIZEOF_IGNORE if you don't want to bother.
+	int sizeofVar = SIZEOF_IGNORE,	 
 	int flags = 0,
 	RecvVarProxyFn varProxy = 0
 );
@@ -5353,9 +5353,9 @@ RecvProp RecvPropArray3(
 	DataTableRecvVarProxyFn varProxy = DataTableRecvProxy_StaticDataTable
 );
 
-// Use the macro to let it automatically generate a table name. You shouldn't 
-// ever need to reference the table name. If you want to exclude this array, then
-// reference the name of the variable in varTemplate.
+ 
+ 
+ 
 RecvProp InternalRecvPropArray(
 	const int elementCount,
 	const int elementStride,
@@ -5363,11 +5363,11 @@ RecvProp InternalRecvPropArray(
 	ArrayLengthRecvProxyFn proxy
 );
 
-//
-// Use this if you want to completely manage the way the array data is stored.
-// You'll need to provide a proxy inside varTemplate that looks for 'iElement'
-// to figure out where to store the specified element.
-//
+ 
+ 
+ 
+ 
+ 
 #define RecvPropVirtualArray( arrayLengthProxy, maxArrayLength, varTemplate, propertyName ) \
 	varTemplate, \
 	InternalRecvPropArray( \
@@ -5377,7 +5377,7 @@ RecvProp InternalRecvPropArray(
 		arrayLengthProxy \
 		)
 
-// Use this and pass the array name and it will figure out the count and stride automatically.
+ 
 #define RecvPropVariableLengthArray( arrayLengthProxy, varTemplate, arrayName )			\
 	varTemplate,										\
 	InternalRecvPropArray(								\
@@ -5387,18 +5387,18 @@ RecvProp InternalRecvPropArray(
 		arrayLengthProxy								\
 		)
 
-// Use this and pass the array name and it will figure out the count and stride automatically.
+ 
 #define RecvPropArray( varTemplate, arrayName )			\
 	RecvPropVariableLengthArray( 0, varTemplate, arrayName )
 
-// Use this one to specify the element count and stride manually.
+ 
 #define RecvPropArray2( arrayLengthProxy, varTemplate, elementCount, elementStride, arrayName )		\
 	varTemplate,																	\
 	InternalRecvPropArray( elementCount, elementStride, #arrayName, arrayLengthProxy )
 
-// ---------------------------------------------------------------------------------------- //
-// Inlines.
-// ---------------------------------------------------------------------------------------- //
+ 
+ 
+ 
 inline void RecvProp::InitArray(int nElements, int elementStride)
 {
 	m_RecvType = DPT_Array;
@@ -5531,7 +5531,7 @@ inline void	RecvProp::SetParentArrayPropName(const char* pArrayPropName)
 	m_pParentArrayPropName = pArrayPropName;
 }
 
-#endif // DATATABLE_RECV_H
+#endif  
 
 #include "../Utils/NetVars/NetVars.h"
 
@@ -5624,21 +5624,21 @@ MAKE_INTERFACE_EXPORT(IMemAlloc, MemAlloc, "tier0.dll", "g_pMemAlloc", 1);
 #define MEM_ALLOC_CREDIT()			((void)0)
 #endif
 
-//-----------------------------------------------------------------------------
-// The CUtlMemory class:
-// A growable memory class which doubles in size by default.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 template< class T, class I = int >
 class CUtlMemory
 {
 public:
-	// constructor, destructor
+	 
 	CUtlMemory(int nGrowSize = 0, int nInitSize = 0);
 	CUtlMemory(T* pMemory, int numElements);
 	CUtlMemory(const T* pMemory, int numElements);
 	~CUtlMemory();
 
-	// Set the size by which the memory grows
+	 
 	void Init(int nGrowSize = 0, int nInitSize = 0);
 
 	class Iterator_t
@@ -5657,59 +5657,59 @@ public:
 	bool IsValidIterator(const Iterator_t& it) const { return IsIdxValid(it.index); }
 	Iterator_t InvalidIterator() const { return Iterator_t(InvalidIndex()); }
 
-	// element access
+	 
 	T& operator[](I i);
 	const T& operator[](I i) const;
 	T& Element(I i);
 	const T& Element(I i) const;
 
-	// Can we use this index?
+	 
 	bool IsIdxValid(I i) const;
 
-	// Specify the invalid ('null') index that we'll only return on failure
-	static const I INVALID_INDEX = (I)-1; // For use with COMPILE_TIME_ASSERT
+	 
+	static const I INVALID_INDEX = (I)-1;  
 	static I InvalidIndex() { return INVALID_INDEX; }
 
-	// Gets the base address (can change when adding elements!)
+	 
 	T* Base();
 	const T* Base() const;
 
-	// Attaches the buffer to external memory....
+	 
 	void SetExternalBuffer(T* pMemory, int numElements);
 	void SetExternalBuffer(const T* pMemory, int numElements);
-	// Takes ownership of the passed memory, including freeing it when this buffer is destroyed.
+	 
 	void AssumeMemory(T* pMemory, int nSize);
 
-	// Fast swap
+	 
 	void Swap(CUtlMemory< T, I >& mem);
 
-	// Switches the buffer from an external memory buffer to a reallocatable buffer
-	// Will copy the current contents of the external buffer to the reallocatable buffer
+	 
+	 
 	void ConvertToGrowableMemory(int nGrowSize);
 
-	// Size
+	 
 	int NumAllocated() const;
 	int Count() const;
 
-	// Grows the memory, so that at least allocated + num elements are allocated
+	 
 	void Grow(int num = 1);
 
-	// Makes sure we've got at least this much memory
+	 
 	void EnsureCapacity(int num);
 
-	// Memory deallocation
+	 
 	void Purge();
 
-	// Purge all but the given number of elements
+	 
 	void Purge(int numElements);
 
-	// is the memory externally allocated?
+	 
 	bool IsExternallyAllocated() const;
 
-	// is the memory read only?
+	 
 	bool IsReadOnly() const;
 
-	// Set the size by which the memory grows
+	 
 	void SetGrowSize(int size);
 
 protected:
@@ -5718,7 +5718,7 @@ protected:
 #ifdef _X360
 		if (m_nGrowSize && m_nGrowSize != EXTERNAL_BUFFER_MARKER)
 		{
-			// Max grow size at 128 bytes on XBOX
+			 
 			const int MAX_GROW = 128;
 			if (m_nGrowSize * sizeof(T) > MAX_GROW)
 			{
@@ -5739,10 +5739,10 @@ protected:
 	int m_nGrowSize;
 };
 
-//-----------------------------------------------------------------------------
-// The CUtlMemory class:
-// A growable memory class which doubles in size by default.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 template< class T, size_t SIZE, class I = int >
 class CUtlMemoryFixedGrowable : public CUtlMemory< T, I >
 {
@@ -5751,7 +5751,7 @@ class CUtlMemoryFixedGrowable : public CUtlMemory< T, I >
 public:
 	CUtlMemoryFixedGrowable(int nGrowSize = 0, int nInitSize = SIZE) : BaseClass(m_pFixedMemory, SIZE)
 	{
-		//Assert(nInitSize == 0 || nInitSize == SIZE);
+		 
 		m_nMallocGrowSize = nGrowSize;
 	}
 
@@ -5771,7 +5771,7 @@ public:
 
 		if (this->IsExternallyAllocated())
 		{
-			// Can't grow a buffer whose memory was externally allocated 
+			 
 			this->ConvertToGrowableMemory(m_nMallocGrowSize);
 		}
 
@@ -5783,60 +5783,60 @@ private:
 	T m_pFixedMemory[SIZE];
 };
 
-//-----------------------------------------------------------------------------
-// The CUtlMemoryFixed class:
-// A fixed memory class
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 template< typename T, size_t SIZE, int nAlignment = 0 >
 class CUtlMemoryFixed
 {
 public:
-	// constructor, destructor
-	CUtlMemoryFixed(int nGrowSize = 0, int nInitSize = 0) { /*Assert(nInitSize == 0 || nInitSize == SIZE);*/ }
-	CUtlMemoryFixed(T* pMemory, int numElements) { /*Assert(0);*/ }
+	 
+	CUtlMemoryFixed(int nGrowSize = 0, int nInitSize = 0) {   }
+	CUtlMemoryFixed(T* pMemory, int numElements) {   }
 
-	// Can we use this index?
-	// Use unsigned math to improve performance
+	 
+	 
 	bool IsIdxValid(int i) const { return (size_t)i < SIZE; }
 
-	// Specify the invalid ('null') index that we'll only return on failure
-	static const int INVALID_INDEX = -1; // For use with COMPILE_TIME_ASSERT
+	 
+	static const int INVALID_INDEX = -1;  
 	static int InvalidIndex() { return INVALID_INDEX; }
 
-	// Gets the base address
+	 
 	T* Base() { if (nAlignment == 0) return (T*)(&m_Memory[0]); else return (T*)AlignValue(&m_Memory[0], nAlignment); }
 	const T* Base() const { if (nAlignment == 0) return (T*)(&m_Memory[0]); else return (T*)AlignValue(&m_Memory[0], nAlignment); }
 
-	// element access
-	// Use unsigned math and inlined checks to improve performance.
-	T& operator[](int i) { /*Assert((size_t)i < SIZE);*/ return Base()[i]; }
-	const T& operator[](int i) const { /*Assert((size_t)i < SIZE);*/ return Base()[i]; }
-	T& Element(int i) { /*Assert((size_t)i < SIZE);*/ return Base()[i]; }
-	const T& Element(int i) const { /*Assert((size_t)i < SIZE);*/ return Base()[i]; }
+	 
+	 
+	T& operator[](int i) {   return Base()[i]; }
+	const T& operator[](int i) const {   return Base()[i]; }
+	T& Element(int i) {   return Base()[i]; }
+	const T& Element(int i) const {   return Base()[i]; }
 
-	// Attaches the buffer to external memory....
-	void SetExternalBuffer(T* pMemory, int numElements) { /*Assert(0);*/ }
+	 
+	void SetExternalBuffer(T* pMemory, int numElements) {   }
 
-	// Size
+	 
 	int NumAllocated() const { return SIZE; }
 	int Count() const { return SIZE; }
 
-	// Grows the memory, so that at least allocated + num elements are allocated
-	void Grow(int num = 1) { /*Assert(0);*/ }
+	 
+	void Grow(int num = 1) {   }
 
-	// Makes sure we've got at least this much memory
-	void EnsureCapacity(int num) { /*Assert(num <= SIZE);*/ }
+	 
+	void EnsureCapacity(int num) {   }
 
-	// Memory deallocation
+	 
 	void Purge() {}
 
-	// Purge all but the given number of elements (NOT IMPLEMENTED IN CUtlMemoryFixed)
-	void Purge(int numElements) { /*Assert(0);*/ }
+	 
+	void Purge(int numElements) {   }
 
-	// is the memory externally allocated?
+	 
 	bool IsExternallyAllocated() const { return false; }
 
-	// Set the size by which the memory grows
+	 
 	void SetGrowSize(int size) {}
 
 	class Iterator_t
@@ -5859,24 +5859,24 @@ private:
 };
 
 #if defined(POSIX)
-// From Chris Green: Memory is a little fuzzy but I believe this class did
-//	something fishy with respect to msize and alignment that was OK under our
-//	allocator, the glibc allocator, etc but not the valgrind one (which has no
-//	padding because it detects all forms of head/tail overwrite, including
-//	writing 1 byte past a 1 byte allocation).
+ 
+ 
+ 
+ 
+ 
 #define REMEMBER_ALLOC_SIZE_FOR_VALGRIND 1
 #endif
 
-//-----------------------------------------------------------------------------
-// The CUtlMemoryConservative class:
-// A dynamic memory class that tries to minimize overhead (itself small, no custom grow factor)
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 template< typename T >
 class CUtlMemoryConservative
 {
 
 public:
-	// constructor, destructor
+	 
 	CUtlMemoryConservative(int nGrowSize = 0, int nInitSize = 0) : m_pMemory(NULL)
 	{
 #ifdef REMEMBER_ALLOC_SIZE_FOR_VALGRIND
@@ -5884,10 +5884,10 @@ public:
 #endif
 
 	}
-	CUtlMemoryConservative(T* pMemory, int numElements) { /*Assert(0);*/ }
+	CUtlMemoryConservative(T* pMemory, int numElements) {   }
 	~CUtlMemoryConservative() { if (m_pMemory) free(m_pMemory); }
 
-	// Can we use this index?
+	 
 #if _DEBUG
 	bool IsIdxValid(int i) const { return (i >= 0); }
 #else
@@ -5895,20 +5895,20 @@ public:
 #endif
 	static int InvalidIndex() { return -1; }
 
-	// Gets the base address
+	 
 	T* Base() { return m_pMemory; }
 	const T* Base() const { return m_pMemory; }
 
-	// element access
-	T& operator[](int i) { /*Assert(IsIdxValid(i));*/ return Base()[i]; }
-	const T& operator[](int i) const { /*Assert(IsIdxValid(i));*/ return Base()[i]; }
-	T& Element(int i) { /*Assert(IsIdxValid(i));*/ return Base()[i]; }
-	const T& Element(int i) const { /*Assert(IsIdxValid(i));*/ return Base()[i]; }
+	 
+	T& operator[](int i) {   return Base()[i]; }
+	const T& operator[](int i) const {   return Base()[i]; }
+	T& Element(int i) {   return Base()[i]; }
+	const T& Element(int i) const {   return Base()[i]; }
 
-	// Attaches the buffer to external memory....
-	void SetExternalBuffer(T* pMemory, int numElements) { /*Assert(0);*/ }
+	 
+	void SetExternalBuffer(T* pMemory, int numElements) {   }
 
-	// Size
+	 
 	FORCEINLINE void RememberAllocSize(size_t sz)
 	{
 #ifdef REMEMBER_ALLOC_SIZE_FOR_VALGRIND
@@ -5939,21 +5939,21 @@ public:
 		m_pMemory = (T*)realloc(m_pMemory, sz);
 		RememberAllocSize(sz);
 	}
-	// Grows the memory, so that at least allocated + num elements are allocated
+	 
 	void Grow(int num = 1)
 	{
 		int nCurN = NumAllocated();
 		ReAlloc((nCurN + num) * sizeof(T));
 	}
 
-	// Makes sure we've got at least this much memory
+	 
 	void EnsureCapacity(int num)
 	{
 		size_t nSize = sizeof(T) * MAX(num, Count());
 		ReAlloc(nSize);
 	}
 
-	// Memory deallocation
+	 
 	void Purge()
 	{
 		free(m_pMemory);
@@ -5961,13 +5961,13 @@ public:
 		m_pMemory = NULL;
 	}
 
-	// Purge all but the given number of elements
+	 
 	void Purge(int numElements) { ReAlloc(numElements * sizeof(T)); }
 
-	// is the memory externally allocated?
+	 
 	bool IsExternallyAllocated() const { return false; }
 
-	// Set the size by which the memory grows
+	 
 	void SetGrowSize(int size) {}
 
 	class Iterator_t
@@ -5994,16 +5994,16 @@ private:
 
 };
 
-//-----------------------------------------------------------------------------
-// constructor, destructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class I >
 CUtlMemory<T, I>::CUtlMemory(int nGrowSize, int nInitAllocationCount) : m_pMemory(0),
 m_nAllocationCount(nInitAllocationCount), m_nGrowSize(nGrowSize)
 {
 	ValidateGrowSize();
-	//Assert(nGrowSize >= 0);
+	 
 	if (m_nAllocationCount)
 	{
 		UTLMEMORY_TRACK_ALLOC();
@@ -6016,7 +6016,7 @@ template< class T, class I >
 CUtlMemory<T, I>::CUtlMemory(T* pMemory, int numElements) : m_pMemory(pMemory),
 m_nAllocationCount(numElements)
 {
-	// Special marker indicating externally supplied modifyable memory
+	 
 	m_nGrowSize = EXTERNAL_BUFFER_MARKER;
 }
 
@@ -6024,7 +6024,7 @@ template< class T, class I >
 CUtlMemory<T, I>::CUtlMemory(const T* pMemory, int numElements) : m_pMemory((T*)pMemory),
 m_nAllocationCount(numElements)
 {
-	// Special marker indicating externally supplied modifyable memory
+	 
 	m_nGrowSize = EXTERNAL_CONST_BUFFER_MARKER;
 }
 
@@ -6035,14 +6035,14 @@ CUtlMemory<T, I>::~CUtlMemory()
 }
 
 template< class T, class I >
-void CUtlMemory<T, I>::Init(int nGrowSize /*= 0*/, int nInitSize /*= 0*/)
+void CUtlMemory<T, I>::Init(int nGrowSize  , int nInitSize  )
 {
 	Purge();
 
 	m_nGrowSize = nGrowSize;
 	m_nAllocationCount = nInitSize;
 	ValidateGrowSize();
-	//Assert(nGrowSize >= 0);
+	 
 	if (m_nAllocationCount)
 	{
 		UTLMEMORY_TRACK_ALLOC();
@@ -6051,9 +6051,9 @@ void CUtlMemory<T, I>::Init(int nGrowSize /*= 0*/, int nInitSize /*= 0*/)
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Fast swap
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 void CUtlMemory<T, I>::Swap(CUtlMemory<T, I>& mem)
 {
@@ -6062,9 +6062,9 @@ void CUtlMemory<T, I>::Swap(CUtlMemory<T, I>& mem)
 	std::swap(m_nAllocationCount, mem.m_nAllocationCount);
 }
 
-//-----------------------------------------------------------------------------
-// Switches the buffer from an external memory buffer to a reallocatable buffer
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 void CUtlMemory<T, I>::ConvertToGrowableMemory(int nGrowSize)
 {
@@ -6088,95 +6088,95 @@ void CUtlMemory<T, I>::ConvertToGrowableMemory(int nGrowSize)
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Attaches the buffer to external memory....
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 void CUtlMemory<T, I>::SetExternalBuffer(T* pMemory, int numElements)
 {
-	// Blow away any existing allocated memory
+	 
 	Purge();
 
 	m_pMemory = pMemory;
 	m_nAllocationCount = numElements;
 
-	// Indicate that we don't own the memory
+	 
 	m_nGrowSize = EXTERNAL_BUFFER_MARKER;
 }
 
 template< class T, class I >
 void CUtlMemory<T, I>::SetExternalBuffer(const T* pMemory, int numElements)
 {
-	// Blow away any existing allocated memory
+	 
 	Purge();
 
 	m_pMemory = const_cast<T*>(pMemory);
 	m_nAllocationCount = numElements;
 
-	// Indicate that we don't own the memory
+	 
 	m_nGrowSize = EXTERNAL_CONST_BUFFER_MARKER;
 }
 
 template< class T, class I >
 void CUtlMemory<T, I>::AssumeMemory(T* pMemory, int numElements)
 {
-	// Blow away any existing allocated memory
+	 
 	Purge();
 
-	// Simply take the pointer but don't mark us as external
+	 
 	m_pMemory = pMemory;
 	m_nAllocationCount = numElements;
 }
 
-//-----------------------------------------------------------------------------
-// element access
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 inline T& CUtlMemory<T, I>::operator[](I i)
 {
-	// Avoid function calls in the asserts to improve debug build performance
-	//Assert(m_nGrowSize != EXTERNAL_CONST_BUFFER_MARKER); //Assert( !IsReadOnly() );
-	//Assert((uint32)i < (uint32)m_nAllocationCount);
+	 
+	 
+	 
 	return m_pMemory[(uint32)i];
 }
 
 template< class T, class I >
 inline const T& CUtlMemory<T, I>::operator[](I i) const
 {
-	// Avoid function calls in the asserts to improve debug build performance
-	//Assert((uint32)i < (uint32)m_nAllocationCount);
+	 
+	 
 	return m_pMemory[(uint32)i];
 }
 
 template< class T, class I >
 inline T& CUtlMemory<T, I>::Element(I i)
 {
-	// Avoid function calls in the asserts to improve debug build performance
-	//Assert(m_nGrowSize != EXTERNAL_CONST_BUFFER_MARKER); //Assert( !IsReadOnly() );
-	//Assert((uint32)i < (uint32)m_nAllocationCount);
+	 
+	 
+	 
 	return m_pMemory[(uint32)i];
 }
 
 template< class T, class I >
 inline const T& CUtlMemory<T, I>::Element(I i) const
 {
-	// Avoid function calls in the asserts to improve debug build performance
-	//Assert((uint32)i < (uint32)m_nAllocationCount);
+	 
+	 
 	return m_pMemory[(uint32)i];
 }
 
-//-----------------------------------------------------------------------------
-// is the memory externally allocated?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 bool CUtlMemory<T, I>::IsExternallyAllocated() const
 {
 	return (m_nGrowSize < 0);
 }
 
-//-----------------------------------------------------------------------------
-// is the memory read only?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 bool CUtlMemory<T, I>::IsReadOnly() const
 {
@@ -6186,19 +6186,19 @@ bool CUtlMemory<T, I>::IsReadOnly() const
 template< class T, class I >
 void CUtlMemory<T, I>::SetGrowSize(int nSize)
 {
-	//Assert(!IsExternallyAllocated());
-	//Assert(nSize >= 0);
+	 
+	 
 	m_nGrowSize = nSize;
 	ValidateGrowSize();
 }
 
-//-----------------------------------------------------------------------------
-// Gets the base address (can change when adding elements!)
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 inline T* CUtlMemory<T, I>::Base()
 {
-	//Assert(!IsReadOnly());
+	 
 	return m_pMemory;
 }
 
@@ -6208,9 +6208,9 @@ inline const T* CUtlMemory<T, I>::Base() const
 	return m_pMemory;
 }
 
-//-----------------------------------------------------------------------------
-// Size
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 inline int CUtlMemory<T, I>::NumAllocated() const
 {
@@ -6223,21 +6223,21 @@ inline int CUtlMemory<T, I>::Count() const
 	return m_nAllocationCount;
 }
 
-//-----------------------------------------------------------------------------
-// Is element index valid?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 inline bool CUtlMemory<T, I>::IsIdxValid(I i) const
 {
-	// If we always cast 'i' and 'm_nAllocationCount' to unsigned then we can
-	// do our range checking with a single comparison instead of two. This gives
-	// a modest speedup in debug builds.
+	 
+	 
+	 
 	return (uint32)i < (uint32)m_nAllocationCount;
 }
 
-//-----------------------------------------------------------------------------
-// Grows the memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline int UtlMemory_CalcNewAllocationCount(int nAllocationCount, int nGrowSize, int nNewSize, int nBytesItem)
 {
 	if (nGrowSize)
@@ -6248,7 +6248,7 @@ inline int UtlMemory_CalcNewAllocationCount(int nAllocationCount, int nGrowSize,
 	{
 		if (!nAllocationCount)
 		{
-			// Compute an allocation which is at least as big as a cache line...
+			 
 			nAllocationCount = (31 + nBytesItem) / nBytesItem;
 		}
 
@@ -6257,7 +6257,7 @@ inline int UtlMemory_CalcNewAllocationCount(int nAllocationCount, int nGrowSize,
 #ifndef _X360
 			nAllocationCount *= 2;
 #else
-			int nNewAllocationCount = (nAllocationCount * 9) / 8; // 12.5 %
+			int nNewAllocationCount = (nAllocationCount * 9) / 8;  
 			if (nNewAllocationCount > nAllocationCount)
 				nAllocationCount = nNewAllocationCount;
 			else
@@ -6272,36 +6272,36 @@ inline int UtlMemory_CalcNewAllocationCount(int nAllocationCount, int nGrowSize,
 template< class T, class I >
 void CUtlMemory<T, I>::Grow(int num)
 {
-	//Assert(num > 0);
+	 
 
 	if (IsExternallyAllocated())
 	{
-		// Can't grow a buffer whose memory was externally allocated 
-		//Assert(0);
+		 
+		 
 		return;
 	}
 
-	// Make sure we have at least numallocated + num allocations.
-	// Use the grow rules specified for this memory (in m_nGrowSize)
+	 
+	 
 	int nAllocationRequested = m_nAllocationCount + num;
 
 	UTLMEMORY_TRACK_FREE();
 
 	int nNewAllocationCount = UtlMemory_CalcNewAllocationCount(m_nAllocationCount, m_nGrowSize, nAllocationRequested, sizeof(T));
 
-	// if m_nAllocationRequested wraps index type I, recalculate
+	 
 	if ((int)(I)nNewAllocationCount < nAllocationRequested)
 	{
 		if ((int)(I)nNewAllocationCount == 0 && (int)(I)(nNewAllocationCount - 1) >= nAllocationRequested)
 		{
-			--nNewAllocationCount; // deal w/ the common case of m_nAllocationCount == MAX_USHORT + 1
+			--nNewAllocationCount;  
 		}
 		else
 		{
 			if ((int)(I)nAllocationRequested != nAllocationRequested)
 			{
-				// we've been asked to grow memory to a size s.t. the index type can't address the requested amount of memory
-				//Assert(0);
+				 
+				 
 				return;
 			}
 			while ((int)(I)nNewAllocationCount < nAllocationRequested)
@@ -6319,19 +6319,19 @@ void CUtlMemory<T, I>::Grow(int num)
 	{
 		MEM_ALLOC_CREDIT_CLASS();
 		m_pMemory = (T*)realloc(m_pMemory, m_nAllocationCount * sizeof(T));
-		//Assert(m_pMemory);
+		 
 	}
 	else
 	{
 		MEM_ALLOC_CREDIT_CLASS();
 		m_pMemory = (T*)malloc(m_nAllocationCount * sizeof(T));
-		//Assert(m_pMemory);
+		 
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Makes sure we've got at least this much memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 inline void CUtlMemory<T, I>::EnsureCapacity(int num)
 {
@@ -6340,8 +6340,8 @@ inline void CUtlMemory<T, I>::EnsureCapacity(int num)
 
 	if (IsExternallyAllocated())
 	{
-		// Can't grow a buffer whose memory was externally allocated 
-		//Assert(0);
+		 
+		 
 		return;
 	}
 
@@ -6363,9 +6363,9 @@ inline void CUtlMemory<T, I>::EnsureCapacity(int num)
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Memory deallocation
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 void CUtlMemory<T, I>::Purge()
 {
@@ -6384,16 +6384,16 @@ void CUtlMemory<T, I>::Purge()
 template< class T, class I >
 void CUtlMemory<T, I>::Purge(int numElements)
 {
-	//Assert(numElements >= 0);
+	 
 
 	if (numElements > m_nAllocationCount)
 	{
-		// Ensure this isn't a grow request in disguise.
-		//Assert(numElements <= m_nAllocationCount);
+		 
+		 
 		return;
 	}
 
-	// If we have zero elements, simply do a purge:
+	 
 	if (numElements == 0)
 	{
 		Purge();
@@ -6402,11 +6402,11 @@ void CUtlMemory<T, I>::Purge(int numElements)
 
 	if (IsExternallyAllocated())
 	{
-		// Can't shrink a buffer whose memory was externally allocated, fail silently like purge 
+		 
 		return;
 	}
 
-	// If the number of elements is the same as the allocation count, we are done.
+	 
 	if (numElements == m_nAllocationCount)
 	{
 		return;
@@ -6414,8 +6414,8 @@ void CUtlMemory<T, I>::Purge(int numElements)
 
 	if (!m_pMemory)
 	{
-		// Allocation count is non zero, but memory is null.
-		//Assert(m_pMemory);
+		 
+		 
 		return;
 	}
 
@@ -6425,48 +6425,48 @@ void CUtlMemory<T, I>::Purge(int numElements)
 
 	UTLMEMORY_TRACK_ALLOC();
 
-	// Allocation count > 0, shrink it down.
+	 
 	MEM_ALLOC_CREDIT_CLASS();
 	m_pMemory = (T*)realloc(m_pMemory, m_nAllocationCount * sizeof(T));
 }
 
-//-----------------------------------------------------------------------------
-// The CUtlMemory class:
-// A growable memory class which doubles in size by default.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 template< class T, int nAlignment >
 class CUtlMemoryAligned : public CUtlMemory<T>
 {
 public:
-	// constructor, destructor
+	 
 	CUtlMemoryAligned(int nGrowSize = 0, int nInitSize = 0);
 	CUtlMemoryAligned(T* pMemory, int numElements);
 	CUtlMemoryAligned(const T* pMemory, int numElements);
 	~CUtlMemoryAligned();
 
-	// Attaches the buffer to external memory....
+	 
 	void SetExternalBuffer(T* pMemory, int numElements);
 	void SetExternalBuffer(const T* pMemory, int numElements);
 
-	// Grows the memory, so that at least allocated + num elements are allocated
+	 
 	void Grow(int num = 1);
 
-	// Makes sure we've got at least this much memory
+	 
 	void EnsureCapacity(int num);
 
-	// Memory deallocation
+	 
 	void Purge();
 
-	// Purge all but the given number of elements (NOT IMPLEMENTED IN CUtlMemoryAligned)
-	void Purge(int numElements) { /*Assert(0);*/ }
+	 
+	void Purge(int numElements) {   }
 
 private:
 	void* Align(const void* pAddr);
 };
 
-//-----------------------------------------------------------------------------
-// Aligns a pointer
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, int nAlignment >
 void* CUtlMemoryAligned<T, nAlignment>::Align(const void* pAddr)
 {
@@ -6474,9 +6474,9 @@ void* CUtlMemoryAligned<T, nAlignment>::Align(const void* pAddr)
 	return (void*)(((size_t)pAddr + nAlignmentMask) & (~nAlignmentMask));
 }
 
-//-----------------------------------------------------------------------------
-// constructor, destructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, int nAlignment >
 CUtlMemoryAligned<T, nAlignment>::CUtlMemoryAligned(int nGrowSize, int nInitAllocationCount)
 {
@@ -6485,9 +6485,9 @@ CUtlMemoryAligned<T, nAlignment>::CUtlMemoryAligned(int nGrowSize, int nInitAllo
 	CUtlMemory<T>::m_nGrowSize = nGrowSize;
 	this->ValidateGrowSize();
 
-	// Alignment must be a power of two
+	 
 	COMPILE_TIME_ASSERT((nAlignment & (nAlignment - 1)) == 0);
-	//Assert((nGrowSize >= 0) && (nGrowSize != CUtlMemory<T>::EXTERNAL_BUFFER_MARKER));
+	 
 	if (CUtlMemory<T>::m_nAllocationCount)
 	{
 		UTLMEMORY_TRACK_ALLOC();
@@ -6499,7 +6499,7 @@ CUtlMemoryAligned<T, nAlignment>::CUtlMemoryAligned(int nGrowSize, int nInitAllo
 template< class T, int nAlignment >
 CUtlMemoryAligned<T, nAlignment>::CUtlMemoryAligned(T* pMemory, int numElements)
 {
-	// Special marker indicating externally supplied memory
+	 
 	CUtlMemory<T>::m_nGrowSize = CUtlMemory<T>::EXTERNAL_BUFFER_MARKER;
 
 	CUtlMemory<T>::m_pMemory = (T*)Align(pMemory);
@@ -6509,7 +6509,7 @@ CUtlMemoryAligned<T, nAlignment>::CUtlMemoryAligned(T* pMemory, int numElements)
 template< class T, int nAlignment >
 CUtlMemoryAligned<T, nAlignment>::CUtlMemoryAligned(const T* pMemory, int numElements)
 {
-	// Special marker indicating externally supplied memory
+	 
 	CUtlMemory<T>::m_nGrowSize = CUtlMemory<T>::EXTERNAL_CONST_BUFFER_MARKER;
 
 	CUtlMemory<T>::m_pMemory = (T*)Align(pMemory);
@@ -6522,54 +6522,54 @@ CUtlMemoryAligned<T, nAlignment>::~CUtlMemoryAligned()
 	Purge();
 }
 
-//-----------------------------------------------------------------------------
-// Attaches the buffer to external memory....
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, int nAlignment >
 void CUtlMemoryAligned<T, nAlignment>::SetExternalBuffer(T* pMemory, int numElements)
 {
-	// Blow away any existing allocated memory
+	 
 	Purge();
 
 	CUtlMemory<T>::m_pMemory = (T*)Align(pMemory);
 	CUtlMemory<T>::m_nAllocationCount = ((int)(pMemory + numElements) - (int)CUtlMemory<T>::m_pMemory) / sizeof(T);
 
-	// Indicate that we don't own the memory
+	 
 	CUtlMemory<T>::m_nGrowSize = CUtlMemory<T>::EXTERNAL_BUFFER_MARKER;
 }
 
 template< class T, int nAlignment >
 void CUtlMemoryAligned<T, nAlignment>::SetExternalBuffer(const T* pMemory, int numElements)
 {
-	// Blow away any existing allocated memory
+	 
 	Purge();
 
 	CUtlMemory<T>::m_pMemory = (T*)Align(pMemory);
 	CUtlMemory<T>::m_nAllocationCount = ((int)(pMemory + numElements) - (int)CUtlMemory<T>::m_pMemory) / sizeof(T);
 
-	// Indicate that we don't own the memory
+	 
 	CUtlMemory<T>::m_nGrowSize = CUtlMemory<T>::EXTERNAL_CONST_BUFFER_MARKER;
 }
 
-//-----------------------------------------------------------------------------
-// Grows the memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, int nAlignment >
 void CUtlMemoryAligned<T, nAlignment>::Grow(int num)
 {
-	//Assert(num > 0);
+	 
 
 	if (this->IsExternallyAllocated())
 	{
-		// Can't grow a buffer whose memory was externally allocated 
-		//Assert(0);
+		 
+		 
 		return;
 	}
 
 	UTLMEMORY_TRACK_FREE();
 
-	// Make sure we have at least numallocated + num allocations.
-	// Use the grow rules specified for this memory (in m_nGrowSize)
+	 
+	 
 	int nAllocationRequested = CUtlMemory<T>::m_nAllocationCount + num;
 
 	CUtlMemory<T>::m_nAllocationCount = UtlMemory_CalcNewAllocationCount(CUtlMemory<T>::m_nAllocationCount, CUtlMemory<T>::m_nGrowSize, nAllocationRequested, sizeof(T));
@@ -6580,19 +6580,19 @@ void CUtlMemoryAligned<T, nAlignment>::Grow(int num)
 	{
 		MEM_ALLOC_CREDIT_CLASS();
 		CUtlMemory<T>::m_pMemory = (T*)MemAlloc_ReallocAligned(CUtlMemory<T>::m_pMemory, CUtlMemory<T>::m_nAllocationCount * sizeof(T), nAlignment);
-		//Assert(CUtlMemory<T>::m_pMemory);
+		 
 	}
 	else
 	{
 		MEM_ALLOC_CREDIT_CLASS();
 		CUtlMemory<T>::m_pMemory = (T*)MemAlloc_AllocAligned(CUtlMemory<T>::m_nAllocationCount * sizeof(T), nAlignment);
-		//Assert(CUtlMemory<T>::m_pMemory);
+		 
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Makes sure we've got at least this much memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, int nAlignment >
 inline void CUtlMemoryAligned<T, nAlignment>::EnsureCapacity(int num)
 {
@@ -6601,8 +6601,8 @@ inline void CUtlMemoryAligned<T, nAlignment>::EnsureCapacity(int num)
 
 	if (this->IsExternallyAllocated())
 	{
-		// Can't grow a buffer whose memory was externally allocated 
-		//Assert(0);
+		 
+		 
 		return;
 	}
 
@@ -6624,9 +6624,9 @@ inline void CUtlMemoryAligned<T, nAlignment>::EnsureCapacity(int num)
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Memory deallocation
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, int nAlignment >
 void CUtlMemoryAligned<T, nAlignment>::Purge()
 {
@@ -6663,113 +6663,113 @@ class CUtlVector
 public:
 	typedef T ElemType_t;
 
-	// constructor, destructor
+	 
 	CUtlVector(int growSize = 0, int initSize = 0);
 	CUtlVector(T* pMemory, int numElements);
 	~CUtlVector();
 
-	// Copy the array.
+	 
 	CUtlVector<T, A>& operator=(const CUtlVector<T, A>& other);
 
-	// element access
+	 
 	T& operator[](int i);
 	T const& operator[](int i) const;
 	T& Element(int i);
 	T const& Element(int i) const;
 
-	// Gets the base address (can change when adding elements!)
+	 
 	T* Base();
 	T const* Base() const;
 
-	// Returns the number of elements in the vector
-	// SIZE IS DEPRECATED!
+	 
+	 
 	int Count() const;
-	int Size() const;	// don't use me!
+	int Size() const;	 
 
-	// Is element index valid?
+	 
 	bool IsValidIndex(int i) const;
 	static int InvalidIndex(void);
 
-	// Adds an element, uses default constructor
+	 
 	int AddToHead();
 	int AddToTail();
 	int InsertBefore(int elem);
 	int InsertAfter(int elem);
 
-	// Adds an element, uses copy constructor
+	 
 	int AddToHead(T const& src);
 	int AddToTail(T const& src);
 	int InsertBefore(int elem, T const& src);
 	int InsertAfter(int elem, T const& src);
 
-	// Adds multiple elements, uses default constructor
+	 
 	int AddMultipleToHead(int num);
 	int AddMultipleToTail(int num, const T* pToCopy = NULL);
-	int InsertMultipleBefore(int elem, int num, const T* pToCopy = NULL);	// If pToCopy is set, then it's an array of length 'num' and
+	int InsertMultipleBefore(int elem, int num, const T* pToCopy = NULL);	 
 	int InsertMultipleAfter(int elem, int num);
 
-	// Calls RemoveAll() then AddMultipleToTail.
+	 
 	void SetSize(int size);
 	void SetCount(int count);
 
-	// Calls SetSize and copies each element.
+	 
 	void CopyArray(T const* pArray, int size);
 
-	// Add the specified array to the tail.
+	 
 	int AddVectorToTail(CUtlVector<T, A> const& src);
 
-	// Finds an element (element needs operator== defined)
+	 
 	int Find(T const& src) const;
 
 	bool HasElement(T const& src);
 
-	// Makes sure we have at least this many elements
+	 
 	void EnsureCount(int num);
 
-	// Element removal
-	void FastRemove(int elem);	// doesn't preserve order
-	void Remove(int elem);		// preserves order, shifts elements
-	void FindAndRemove(T const& src);	// removes first occurrence of src, preserves order, shifts elements
-	void RemoveMultiple(int elem, int num);	// preserves order, shifts elements
-	void RemoveAll();				// doesn't deallocate memory
+	 
+	void FastRemove(int elem);	 
+	void Remove(int elem);		 
+	void FindAndRemove(T const& src);	 
+	void RemoveMultiple(int elem, int num);	 
+	void RemoveAll();				 
 
-	// Memory deallocation
+	 
 	void Purge();
 
-	// Purges the list and calls delete on each element in it.
+	 
 	void PurgeAndDeleteElements();
 
-	// Set the size by which it grows when it needs to allocate more memory.
+	 
 	void SetGrowSize(int size);
 
-	// Can't copy this unless we explicitly do it!
+	 
 	CUtlVector(CUtlVector const& vec)
 	{
 		assert(0);
 	}
 
 protected:
-	// Grows the vector
+	 
 	void GrowVector(int num = 1);
 
-	// Shifts elements....
+	 
 	void ShiftElementsRight(int elem, int num = 1);
 	void ShiftElementsLeft(int elem, int num = 1);
 
-	// For easier access to the elements through the debugger
+	 
 	void ResetDbgInfo();
 
 	A m_Memory;
 	int m_Size;
 
-	// For easier access to the elements through the debugger
-	// it's in release builds so this can be used in libraries correctly
+	 
+	 
 	T* m_pElements;
 };
 
-//-----------------------------------------------------------------------------
-// For easier access to the elements through the debugger
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 inline void CUtlVector<T, A>::ResetDbgInfo()
@@ -6777,9 +6777,9 @@ inline void CUtlVector<T, A>::ResetDbgInfo()
 	m_pElements = m_Memory.Base();
 }
 
-//-----------------------------------------------------------------------------
-// constructor, destructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 inline CUtlVector<T, A>::CUtlVector(int growSize, int initSize) : m_Memory(growSize, initSize), m_Size(0)
@@ -6806,9 +6806,9 @@ inline CUtlVector<T, A>& CUtlVector<T, A>::operator=(const CUtlVector<T, A>& oth
 	return *this;
 }
 
-//-----------------------------------------------------------------------------
-// element access
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 inline T& CUtlVector<T, A>::operator[](int i)
@@ -6838,9 +6838,9 @@ inline T const& CUtlVector<T, A>::Element(int i) const
 	return m_Memory[i];
 }
 
-//-----------------------------------------------------------------------------
-// Gets the base address (can change when adding elements!)
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 inline T* CUtlVector<T, A>::Base()
@@ -6854,9 +6854,9 @@ inline T const* CUtlVector<T, A>::Base() const
 	return m_Memory.Base();
 }
 
-//-----------------------------------------------------------------------------
-// Count
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 inline int CUtlVector<T, A>::Size() const
@@ -6870,9 +6870,9 @@ inline int CUtlVector<T, A>::Count() const
 	return m_Size;
 }
 
-//-----------------------------------------------------------------------------
-// Is element index valid?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 inline bool CUtlVector<T, A>::IsValidIndex(int i) const
@@ -6880,18 +6880,18 @@ inline bool CUtlVector<T, A>::IsValidIndex(int i) const
 	return (i >= 0) && (i < m_Size);
 }
 
-//-----------------------------------------------------------------------------
-// Returns in invalid index
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class A >
 inline int CUtlVector<T, A>::InvalidIndex(void)
 {
 	return -1;
 }
 
-//-----------------------------------------------------------------------------
-// Grows the vector
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class A >
 void CUtlVector<T, A>::GrowVector(int num)
 {
@@ -6902,9 +6902,9 @@ void CUtlVector<T, A>::GrowVector(int num)
 	ResetDbgInfo();
 }
 
-//-----------------------------------------------------------------------------
-// Makes sure we have at least this many elements
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class A >
 void CUtlVector<T, A>::EnsureCount(int num)
 {
@@ -6912,9 +6912,9 @@ void CUtlVector<T, A>::EnsureCount(int num)
 		AddMultipleToTail(num - Count());
 }
 
-//-----------------------------------------------------------------------------
-// Shifts elements
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class A >
 void CUtlVector<T, A>::ShiftElementsRight(int elem, int num)
 {
@@ -6939,9 +6939,9 @@ void CUtlVector<T, A>::ShiftElementsLeft(int elem, int num)
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Adds an element, uses default constructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 inline int CUtlVector<T, A>::AddToHead()
@@ -6964,7 +6964,7 @@ inline int CUtlVector<T, A>::InsertAfter(int elem)
 template< class T, class A >
 int CUtlVector<T, A>::InsertBefore(int elem)
 {
-	// Can insert at the end
+	 
 	assert((elem == Count()) || IsValidIndex(elem));
 
 	GrowVector();
@@ -6973,9 +6973,9 @@ int CUtlVector<T, A>::InsertBefore(int elem)
 	return elem;
 }
 
-//-----------------------------------------------------------------------------
-// Adds an element, uses copy constructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 inline int CUtlVector<T, A>::AddToHead(T const& src)
@@ -6998,7 +6998,7 @@ inline int CUtlVector<T, A>::InsertAfter(int elem, T const& src)
 template< class T, class A >
 int CUtlVector<T, A>::InsertBefore(int elem, T const& src)
 {
-	// Can insert at the end
+	 
 	assert((elem == Count()) || IsValidIndex(elem));
 
 	GrowVector();
@@ -7007,9 +7007,9 @@ int CUtlVector<T, A>::InsertBefore(int elem, T const& src)
 	return elem;
 }
 
-//-----------------------------------------------------------------------------
-// Adds multiple elements, uses default constructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 inline int CUtlVector<T, A>::AddMultipleToHead(int num)
@@ -7055,10 +7055,10 @@ int CUtlVector<T, A>::AddVectorToTail(CUtlVector const& src)
 {
 	int base = Count();
 
-	// Make space.
+	 
 	AddMultipleToTail(src.Count());
 
-	// Copy the elements.
+	 
 	for (int i = 0; i < src.Count(); i++)
 		(*this)[base + i] = src[i];
 
@@ -7071,17 +7071,17 @@ inline int CUtlVector<T, A>::InsertMultipleBefore(int elem, int num, const T* pT
 	if (num == 0)
 		return elem;
 
-	// Can insert at the end
+	 
 	assert((elem == Count()) || IsValidIndex(elem));
 
 	GrowVector(num);
 	ShiftElementsRight(elem, num);
 
-	// Invoke default constructors
+	 
 	for (int i = 0; i < num; ++i)
 		Construct(&Element(elem + i));
 
-	// Copy stuff in?
+	 
 	if (pToInsert)
 	{
 		for (int i = 0; i < num; i++)
@@ -7093,9 +7093,9 @@ inline int CUtlVector<T, A>::InsertMultipleBefore(int elem, int num, const T* pT
 	return elem;
 }
 
-//-----------------------------------------------------------------------------
-// Finds an element (element needs operator== defined)
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class A >
 int CUtlVector<T, A>::Find(T const& src) const
 {
@@ -7113,9 +7113,9 @@ bool CUtlVector<T, A>::HasElement(T const& src)
 	return (Find(src) >= 0);
 }
 
-//-----------------------------------------------------------------------------
-// Element removal
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 void CUtlVector<T, A>::FastRemove(int elem)
@@ -7168,9 +7168,9 @@ void CUtlVector<T, A>::RemoveAll()
 	m_Size = 0;
 }
 
-//-----------------------------------------------------------------------------
-// Memory deallocation
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class A >
 void CUtlVector<T, A>::Purge()
@@ -7197,9 +7197,9 @@ void CUtlVector<T, A>::SetGrowSize(int size)
 
 #pragma warning (pop)
 
-// ====================================================================================================
-//  Misc/CUtlString.h
-// ====================================================================================================
+ 
+ 
+ 
 
 struct CUtlString
 {
@@ -7406,21 +7406,21 @@ inline const char* ConVar::GetString(void) const
 	return (m_pParent->m_pszString) ? m_pParent->m_pszString : "";
 }
 
-// ====================================================================================================
-//  Classes.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CBaseAnimating.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CBaseEntity.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CBaseHandle.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IHandleEntity;
 
@@ -7451,9 +7451,9 @@ protected:
 	unsigned long m_Index;
 };
 
-// ====================================================================================================
-//  Main/IHandleEntity.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CBaseHandle;
 
@@ -7678,17 +7678,17 @@ T* CHandle<T>::operator ->() const
 
 typedef CBaseHandle EntityHandle_t;
 
-// ====================================================================================================
-//  Main/IClientEntity.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/IClientNetworkable.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/IClientUnknown.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IClientNetworkable;
 class CBaseEntity;
@@ -7708,9 +7708,9 @@ public:
 	virtual IClientThinkable* GetClientThinkable() = 0;
 };
 
-// ====================================================================================================
-//  Misc/ClientClass.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IClientNetworkable;
 
@@ -7731,9 +7731,9 @@ public:
 	int m_ClassID;
 };
 
-// ====================================================================================================
-//  Misc/bitbuf.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include <stdint.h>
 
@@ -7751,19 +7751,19 @@ class Vec3;
 
 #define RESTRICT
 
-//-----------------------------------------------------------------------------
-// You can define a handler function that will be called in case of 
-// out-of-range values and overruns here.
-//
-// NOTE: the handler is only called in debug mode.
-//
-// Call SetBitBufErrorHandler to install a handler.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
 typedef enum
 {
-	BITBUFERROR_VALUE_OUT_OF_RANGE = 0,		// Tried to write a value with too few bits.
-	BITBUFERROR_BUFFER_OVERRUN,				// Was about to overrun a buffer.
+	BITBUFERROR_VALUE_OUT_OF_RANGE = 0,		 
+	BITBUFERROR_BUFFER_OVERRUN,				 
 
 	BITBUFERROR_NUM_ERRORS
 } BitBufErrorType;
@@ -7777,14 +7777,14 @@ extern void InternalBitBufErrorHandler(BitBufErrorType errorType, const char* pD
 #define CallErrorHandler( errorType, pDebugName )
 #endif
 
-// Use this to install the error handler. Call with NULL to uninstall your error handler.
+ 
 void SetBitBufErrorHandler(BitBufErrorHandler fn);
 
 #define BITS_PER_INT 32
 
-//-----------------------------------------------------------------------------
-// Helpers.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <typename T>
 inline T WordSwapC(T w)
 {
@@ -7812,10 +7812,10 @@ inline T DWordSwapC(T dw)
 template <typename T>
 inline T QWordSwapC(T dw)
 {
-	// Assert sizes passed to this are already correct, otherwise
-	// the cast to uint64_t * below is unsafe and may have wrong results 
-	// or even crash.
-	//PLAT_COMPILE_TIME_nullAssert(sizeof(dw) == sizeof(uint64_t));
+	 
+	 
+	 
+	 
 
 	uint64_t temp;
 
@@ -7833,7 +7833,7 @@ inline T QWordSwapC(T dw)
 
 inline int BitByte(int bits)
 {
-	// return PAD_NUMBER( bits, 8 ) >> 3;
+	 
 	return (bits + 7) >> 3;
 }
 
@@ -7856,7 +7856,7 @@ inline uint16_t SwapWord(uint16_t val) { return WordSwap(val); }
 inline long SwapLong(long val) { return DWordSwap(val); }
 inline uint32_t SwapDWord(uint32_t val) { return DWordSwap(val); }
 
-// Pass floats by pointer for swapping to avoid truncation in the fpu
+ 
 inline void BigFloat(float* pOut, const float* pIn) { int test = 1; (*(char*)&test == 1) ? SafeSwapFloat(pOut, pIn) : (*pOut = *pIn); }
 inline void LittleFloat(float* pOut, const float* pIn) { int test = 1; (*(char*)&test == 1) ? (*pOut = *pIn) : SafeSwapFloat(pOut, pIn); }
 inline void SwapFloat(float* pOut, const float* pIn) { SafeSwapFloat(pOut, pIn); }
@@ -7873,38 +7873,38 @@ FORCEINLINE void StoreLittleDWord(unsigned long* base, unsigned int dwordIndex, 
 	base[dwordIndex] = LittleDWord(dword);
 }
 
-//-----------------------------------------------------------------------------
-// namespaced helpers
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 namespace bitbuf
 {
-	// ZigZag Transform:  Encodes signed integers so that they can be
-	// effectively used with varint encoding.
-	//
-	// varint operates on unsigned integers, encoding smaller numbers into
-	// fewer bytes.  If you try to use it on a signed integer, it will treat
-	// this number as a very large unsigned integer, which means that even
-	// small signed numbers like -1 will take the maximum number of bytes
-	// (10) to encode.  ZigZagEncode() maps signed integers to unsigned
-	// in such a way that those with a small absolute value will have smaller
-	// encoded values, making them appropriate for encoding using varint.
-	//
-	//       int32_t ->     uint32_t
-	// -------------------------
-	//           0 ->          0
-	//          -1 ->          1
-	//           1 ->          2
-	//          -2 ->          3
-	//         ... ->        ...
-	//  2147483647 -> 4294967294
-	// -2147483648 -> 4294967295
-	//
-	//        >> encode >>
-	//        << decode <<
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
 
 	inline uint32_t ZigZagEncode32(int32_t n)
 	{
-		// Note:  the right-shift must be arithmetic
+		 
 		return(n << 1) ^ (n >> 31);
 	}
 
@@ -7915,7 +7915,7 @@ namespace bitbuf
 
 	inline uint64_t ZigZagEncode64(int64_t n)
 	{
-		// Note:  the right-shift must be arithmetic
+		 
 		return(n << 1) ^ (n >> 63);
 	}
 
@@ -7996,11 +7996,11 @@ public:
 	const char* m_pDebugName;
 };
 
-//-----------------------------------------------------------------------------
-// Inlined methods
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
-// How many bytes are filled in?
+ 
 inline int bf_write::GetNumBytesWritten() const
 {
 	return BitByte(m_iCurBit);
@@ -8113,7 +8113,7 @@ inline void	bf_write::WriteOneBitAt(int iBit, int nValue)
 BITBUF_INLINE void bf_write::WriteUBitLong(unsigned int curData, int numbits, bool bCheckRange) RESTRICT
 {
 #ifdef _DEBUG
-	// Make sure it doesn't overflow.
+	 
 	if (bCheckRange && numbits < 32)
 	{
 		if (curData >= (unsigned long)(1 << numbits))
@@ -8136,47 +8136,47 @@ BITBUF_INLINE void bf_write::WriteUBitLong(unsigned int curData, int numbits, bo
 	int iDWord = m_iCurBit >> 5;
 	m_iCurBit += numbits;
 
-	// Mask in a dword.
+	 
 	nullAssert((iDWord * 4 + sizeof(long)) <= (unsigned int)m_nDataBytes);
 	unsigned long* RESTRICT pOut = &m_pData[iDWord];
 
-	// Rotate data into dword alignment
+	 
 	curData = (curData << iCurBitMasked) | (curData >> (32 - iCurBitMasked));
 
-	// Calculate bitmasks for first and second word
+	 
 	unsigned int temp = 1 << (numbits - 1);
 	unsigned int mask1 = (temp * 2 - 1) << iCurBitMasked;
 	unsigned int mask2 = (temp - 1) >> (31 - iCurBitMasked);
 
-	// Only look beyond current word if necessary (avoid access violation)
+	 
 	int i = mask2 & 1;
 	unsigned long dword1 = LoadLittleDWord(pOut, 0);
 	unsigned long dword2 = LoadLittleDWord(pOut, i);
 
-	// Drop bits into place
+	 
 	dword1 ^= (mask1 & (curData ^ dword1));
 	dword2 ^= (mask2 & (curData ^ dword2));
 
-	// Note reversed order of writes so that dword1 wins if mask2 == 0 && i == 0
+	 
 	StoreLittleDWord(pOut, i, dword2);
 	StoreLittleDWord(pOut, 0, dword1);
 }
 
-// writes an unsigned integer with variable bit length
+ 
 BITBUF_INLINE void bf_write::WriteUBitVar(unsigned int data)
 {
-	/* Reference:
-	if ( data < 0x10u )
-		WriteUBitLong( 0, 2 ), WriteUBitLong( data, 4 );
-	else if ( data < 0x100u )
-		WriteUBitLong( 1, 2 ), WriteUBitLong( data, 8 );
-	else if ( data < 0x1000u )
-		WriteUBitLong( 2, 2 ), WriteUBitLong( data, 12 );
-	else
-		WriteUBitLong( 3, 2 ), WriteUBitLong( data, 32 );
-	*/
-	// a < b ? -1 : 0 translates into a CMP, SBB instruction pair
-	// with no flow control. should also be branchless on consoles.
+	 
+
+
+
+
+
+
+
+
+
+	 
+	 
 	int n = (data < 0x10u ? -1 : 0) + (data < 0x100u ? -1 : 0) + (data < 0x1000u ? -1 : 0);
 	WriteUBitLong(data * 4 + n + 3, 6 + n * 4 + 12);
 	if (data >= 0x1000u)
@@ -8185,7 +8185,7 @@ BITBUF_INLINE void bf_write::WriteUBitVar(unsigned int data)
 	}
 }
 
-// write raw IEEE float bits in little endian form
+ 
 BITBUF_INLINE void bf_write::WriteBitFloat(float val)
 {
 	long intVal;
@@ -8197,9 +8197,9 @@ BITBUF_INLINE void bf_write::WriteBitFloat(float val)
 	WriteUBitLong(intVal, 32);
 }
 
-//-----------------------------------------------------------------------------
-// This is useful if you just want a buffer to write into on the stack.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template<int SIZE>
 class old_bf_write_static : public bf_write
@@ -8224,8 +8224,8 @@ public:
 	void			ExciseBits(int startbit, int bitstoremove);
 	int				ReadOneBit();
 protected:
-	unsigned int	CheckReadUBitLong(int numbits);		// For debugging.
-	int				ReadOneBitNoCheck();				// Faster version, doesn't check bounds and is inlined.
+	unsigned int	CheckReadUBitLong(int numbits);		 
+	int				ReadOneBitNoCheck();				 
 	bool			CheckForOverflow(int nBits);
 public:
 	const unsigned long* GetBasePointer() { return m_pData; }
@@ -8278,8 +8278,8 @@ public:
 	int				GetNumBitsLeft();
 	int				GetNumBitsRead() const;
 	inline bool		IsOverflowed() const { return m_bOverflow; }
-	inline bool		Seek(int iBit);					// Seek to a specific bit.
-	inline bool		SeekRelative(int iBitDelta);	// Seek to an offset from the current position.
+	inline bool		Seek(int iBit);					 
+	inline bool		SeekRelative(int iBitDelta);	 
 	void			SetOverflowFlag();
 public:
 	unsigned long* m_pData;
@@ -8291,9 +8291,9 @@ public:
 	const char* m_pDebugName;
 };
 
-//-----------------------------------------------------------------------------
-// Inlines.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 inline int bf_read::GetNumBytesRead()
 {
@@ -8330,7 +8330,7 @@ inline bool bf_read::Seek(int iBit)
 	}
 }
 
-// Seek to an offset from the current position.
+ 
 inline bool	bf_read::SeekRelative(int iBitDelta)
 {
 	return Seek(m_iCurBit + iBitDelta);
@@ -8377,12 +8377,12 @@ inline float bf_read::ReadBitFloat()
 
 BITBUF_INLINE unsigned int bf_read::ReadUBitVar()
 {
-	// six bits: low 2 bits for encoding + first 4 bits of value
+	 
 	unsigned int sixbits = ReadUBitLong(6);
 	unsigned int encoding = sixbits & 3;
 	if (encoding)
 	{
-		// this function will seek back four bits and read the full value
+		 
 		return ReadUBitVarInternal(encoding);
 	}
 	return sixbits >> 2;
@@ -8463,9 +8463,9 @@ public:
 	}
 };
 
-// ====================================================================================================
-//  Main/IClientRenderable.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef unsigned short ClientShadowHandle_t;
 
@@ -8543,9 +8543,9 @@ public:
 	virtual bool IgnoresZBuffer(void) const = 0;
 };
 
-// ====================================================================================================
-//  Main/IClientThinkable.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CClientThinkHandlePtr;
 typedef CClientThinkHandlePtr* ClientThinkHandle_t;
@@ -8560,23 +8560,23 @@ public:
 	virtual void Release() = 0;
 };
 
-// ====================================================================================================
-//  Interfaces.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "../Utils/Macros/Macros.h"
 
-// ====================================================================================================
-//  Interfaces/CClientModeShared.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/IClientMode.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/VGUI.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef unsigned long long VPANEL;
 typedef unsigned long HScheme;
@@ -8588,13 +8588,13 @@ typedef unsigned long HFont;
 const HPanel INVALID_PANEL = 0xffffffff;
 const HFont INVALID_FONT = 0;
 
-// ====================================================================================================
-//  Misc/ButtonCode.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/InputEnums.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define MAX_STEAM_CONTROLLERS 8
 
@@ -9065,13 +9065,13 @@ public:
 	virtual void OnDemoRecordStop() = 0;
 };
 
-// ====================================================================================================
-//  Misc/CGameEventListener.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Interfaces/IGameEvents.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define MAX_EVENT_NAME_LENGTH 32
 #define MAX_EVENT_BITS 9
@@ -9262,21 +9262,21 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(CClientModeShared, ClientModeShared, "client.dll", "48 8B 0D ? ? ? ? 48 8B 10 48 8B 19 48 8B C8 FF 92", 0x0, 1);
 
-// ====================================================================================================
-//  Interfaces/CClientState.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/ServerClass.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/dt_send.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/bitvec.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define FORCEINLINE_TEMPLATE __forceinline
 #define COMPILE_TIME_ASSERT( pred ) static_assert( pred, "Compile time assert constraint is not true: " #pred )
@@ -9296,9 +9296,9 @@ private:
 	int	m_iBit;
 };
 
-//-----------------------------------------------------------------------------
-// Support functions
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 #define LOG2_BITS_PER_INT	5
 #define BITS_PER_INT		32
@@ -9314,7 +9314,7 @@ inline int FirstBitInWord(unsigned int elem, int offset)
 	if (!elem)
 		return -1;
 #if defined( _X360 )
-	// this implements CountTrailingZeros() / BitScanForward()
+	 
 	unsigned int mask = elem - 1;
 	unsigned int comp = ~elem;
 	elem = mask & comp;
@@ -9364,7 +9364,7 @@ inline int FirstBitInWord(unsigned int elem, int offset)
 #endif
 }
 
-//-------------------------------------
+ 
 
 inline unsigned GetEndMask(int numBits)
 {
@@ -9471,29 +9471,29 @@ inline int CalcNumIntsForBits(int numBits) { return (numBits + (BITS_PER_INT - 1
 #define BitVec_BitInByte( bitNum ) ( 1 << ( (bitNum) & 7 ) )
 #define BitVec_Int( bitNum ) ( (bitNum) >> LOG2_BITS_PER_INT )
 
-//-----------------------------------------------------------------------------
-// template CBitVecT
-//
-// Defines the operations relevant to any bit array. Simply requires a base
-// class that implements GetNumBits(), Base(), GetNumDWords() & ValidateOperand()
-//
-// CVarBitVec and CBitVec<int> are the actual classes generally used
-// by clients
-//
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
 template <class BASE_OPS>
 class CBitVecT : public BASE_OPS
 {
 public:
 	CBitVecT();
-	CBitVecT(int numBits);			// Must be initialized with the number of bits
+	CBitVecT(int numBits);			 
 
 	void	Init(int val = 0);
 
-	// Access the bits like an array.
+	 
 	CBitVecAccessor	operator[](int i);
 
-	// Do NOT override bitwise operators (see note in header)
+	 
 	void	And(const CBitVecT& andStr, CBitVecT* out) const;
 	void	Or(const CBitVecT& orStr, CBitVecT* out) const;
 	void	Xor(const CBitVecT& orStr, CBitVecT* out) const;
@@ -9504,8 +9504,8 @@ public:
 	void	Copy(const CBitVecT<BASE_OPS>& other, int nBits = -1);
 	bool	Compare(const CBitVecT<BASE_OPS>& other, int nBits = -1) const;
 
-	bool	IsAllClear(void) const;		// Are all bits zero?
-	bool	IsAllSet(void) const;		// Are all bits one?
+	bool	IsAllClear(void) const;		 
+	bool	IsAllSet(void) const;		 
 
 	uint32	Get(uint32 bitNum) const;
 	bool 	IsBitSet(int bitNum) const;
@@ -9519,8 +9519,8 @@ public:
 	void 	Clear(uint32 offset, uint32 mask);
 	uint32	Get(uint32 offset, uint32 mask);
 
-	void	SetAll(void);			// Sets all bits
-	void	ClearAll(void);			// Clears all bits
+	void	SetAll(void);			 
+	void	ClearAll(void);			 
 
 	uint32	GetDWord(int i) const;
 	void	SetDWord(int i, uint32 val);
@@ -9532,17 +9532,17 @@ public:
 	static void GetOffsetMaskForBit(uint32 bitNum, uint32* pOffset, uint32* pMask) { *pOffset = BitVec_Int(bitNum); *pMask = BitVec_Bit(bitNum); }
 };
 
-//-----------------------------------------------------------------------------
-// class CVarBitVecBase
-//
-// Defines the operations necessary for a variable sized bit array
+ 
+ 
+ 
+ 
 template <typename BITCOUNTTYPE>
 class CVarBitVecBase
 {
 public:
 	bool	IsFixedSize() const { return false; }
 	int		GetNumBits(void) const { return m_numBits; }
-	void	Resize(int numBits, bool bClearAll = false);		// resizes bit array
+	void	Resize(int numBits, bool bClearAll = false);		 
 
 	int 	GetNumDWords() const { return m_numInts; }
 	uint32* Base() { return m_pInt; }
@@ -9551,7 +9551,7 @@ public:
 	void Attach(uint32* pBits, int numBits);
 	bool Detach(uint32** ppBits, int* pNumBits);
 
-	int		FindNextSetBit(int iStartBit) const; // returns -1 if no set bit was found
+	int		FindNextSetBit(int iStartBit) const;  
 
 protected:
 	CVarBitVecBase();
@@ -9560,27 +9560,27 @@ protected:
 	CVarBitVecBase& operator=(const CVarBitVecBase<BITCOUNTTYPE>& from);
 	~CVarBitVecBase(void);
 
-	void 		ValidateOperand(const CVarBitVecBase<BITCOUNTTYPE>& operand) const { /*Assert(GetNumBits() == operand.GetNumBits());*/ }
+	void 		ValidateOperand(const CVarBitVecBase<BITCOUNTTYPE>& operand) const {   }
 
 	unsigned	GetEndMask() const { return ::GetEndMask(GetNumBits()); }
 
 private:
 
-	BITCOUNTTYPE	m_numBits;					// Number of bits in the bitstring
-	BITCOUNTTYPE	m_numInts;					// Number of ints to needed to store bitstring
-	uint32			m_iBitStringStorage;		// If the bit string fits in one int, it goes here
-	uint32* m_pInt;					// Array of ints containing the bitstring
+	BITCOUNTTYPE	m_numBits;					 
+	BITCOUNTTYPE	m_numInts;					 
+	uint32			m_iBitStringStorage;		 
+	uint32* m_pInt;					 
 
-	void	AllocInts(int numInts);	// Free the allocated bits
+	void	AllocInts(int numInts);	 
 	void	ReallocInts(int numInts);
-	void	FreeInts(void);			// Free the allocated bits
+	void	FreeInts(void);			 
 };
 
-//-----------------------------------------------------------------------------
-// class CFixedBitVecBase
-//
-// Defines the operations necessary for a fixed sized bit array. 
-// 
+ 
+ 
+ 
+ 
+ 
 
 template <int bits> struct BitCountToEndMask_t { };
 template <> struct BitCountToEndMask_t< 0> { enum { MASK = 0xffffffff }; };
@@ -9616,7 +9616,7 @@ template <> struct BitCountToEndMask_t<29> { enum { MASK = 0x1fffffff }; };
 template <> struct BitCountToEndMask_t<30> { enum { MASK = 0x3fffffff }; };
 template <> struct BitCountToEndMask_t<31> { enum { MASK = 0x7fffffff }; };
 
-//-------------------------------------
+ 
 
 template <int NUM_BITS>
 class CFixedBitVecBase
@@ -9624,21 +9624,21 @@ class CFixedBitVecBase
 public:
 	bool	IsFixedSize() const { return true; }
 	int		GetNumBits(void) const { return NUM_BITS; }
-	void	Resize(int numBits, bool bClearAll = false) { /*Assert(numBits == NUM_BITS);*/ if (bClearAll) Plat_FastMemset(m_Ints, 0, NUM_INTS * sizeof(uint32)); }// for syntatic consistency (for when using templates)
+	void	Resize(int numBits, bool bClearAll = false) {   if (bClearAll) Plat_FastMemset(m_Ints, 0, NUM_INTS * sizeof(uint32)); } 
 
 	int 			GetNumDWords() const { return NUM_INTS; }
 	uint32* Base() { return m_Ints; }
 	const uint32* Base() const { return m_Ints; }
 
-	int		FindNextSetBit(int iStartBit) const; // returns -1 if no set bit was found
+	int		FindNextSetBit(int iStartBit) const;  
 
 protected:
 	CFixedBitVecBase() {}
-	CFixedBitVecBase(int numBits) { /*Assert(numBits == NUM_BITS);*/ } // doesn't make sense, really. Supported to simplify templates & allow easy replacement of variable 
+	CFixedBitVecBase(int numBits) {   }  
 
-	void 		ValidateOperand(const CFixedBitVecBase<NUM_BITS>& operand) const { } // no need, compiler does so statically
+	void 		ValidateOperand(const CFixedBitVecBase<NUM_BITS>& operand) const { }  
 
-public: // for test code
+public:  
 	unsigned	GetEndMask() const { return static_cast<unsigned>(BitCountToEndMask_t<NUM_BITS % BITS_PER_INT>::MASK); }
 
 private:
@@ -9650,12 +9650,12 @@ private:
 	uint32 m_Ints[(NUM_BITS + (BITS_PER_INT - 1)) / BITS_PER_INT];
 };
 
-//-----------------------------------------------------------------------------
-//
-// The actual classes used
-//
+ 
+ 
+ 
+ 
 
-// inheritance instead of typedef to allow forward declarations
+ 
 class CVarBitVec : public CBitVecT< CVarBitVecBase<unsigned short> >
 {
 public:
@@ -9682,7 +9682,7 @@ public:
 	}
 };
 
-//-----------------------------------------------------------------------------
+ 
 
 template < int NUM_BITS >
 class CBitVec : public CBitVecT< CFixedBitVecBase<NUM_BITS> >
@@ -9698,11 +9698,11 @@ public:
 	}
 };
 
-//-----------------------------------------------------------------------------
+ 
 
 typedef CBitVec<32> CDWordBitVec;
 
-//-----------------------------------------------------------------------------
+ 
 
 template <typename BITCOUNTTYPE>
 inline CVarBitVecBase<BITCOUNTTYPE>::CVarBitVecBase()
@@ -9710,21 +9710,21 @@ inline CVarBitVecBase<BITCOUNTTYPE>::CVarBitVecBase()
 	Plat_FastMemset(this, 0, sizeof(*this));
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <typename BITCOUNTTYPE>
 inline CVarBitVecBase<BITCOUNTTYPE>::CVarBitVecBase(int numBits)
 {
-	//Assert(numBits);
+	 
 	m_numBits = numBits;
 
-	// Figure out how many ints are needed
+	 
 	m_numInts = CalcNumIntsForBits(numBits);
 	m_pInt = NULL;
 	AllocInts(m_numInts);
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <typename BITCOUNTTYPE>
 inline CVarBitVecBase<BITCOUNTTYPE>::CVarBitVecBase(const CVarBitVecBase<BITCOUNTTYPE>& from)
@@ -9741,7 +9741,7 @@ inline CVarBitVecBase<BITCOUNTTYPE>::CVarBitVecBase(const CVarBitVecBase<BITCOUN
 		memset(this, 0, sizeof(*this));
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <typename BITCOUNTTYPE>
 inline CVarBitVecBase<BITCOUNTTYPE>& CVarBitVecBase<BITCOUNTTYPE>::operator=(const CVarBitVecBase<BITCOUNTTYPE>& from)
@@ -9752,11 +9752,11 @@ inline CVarBitVecBase<BITCOUNTTYPE>& CVarBitVecBase<BITCOUNTTYPE>::operator=(con
 	return (*this);
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Destructor
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 
 template <typename BITCOUNTTYPE>
 inline CVarBitVecBase<BITCOUNTTYPE>::~CVarBitVecBase(void)
@@ -9764,7 +9764,7 @@ inline CVarBitVecBase<BITCOUNTTYPE>::~CVarBitVecBase(void)
 	FreeInts();
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <typename BITCOUNTTYPE>
 inline void CVarBitVecBase<BITCOUNTTYPE>::Attach(uint32* pBits, int numBits)
@@ -9784,7 +9784,7 @@ inline void CVarBitVecBase<BITCOUNTTYPE>::Attach(uint32* pBits, int numBits)
 	}
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <typename BITCOUNTTYPE>
 inline bool CVarBitVecBase<BITCOUNTTYPE>::Detach(uint32** ppBits, int* pNumBits)
@@ -9810,44 +9810,44 @@ inline bool CVarBitVecBase<BITCOUNTTYPE>::Detach(uint32** ppBits, int* pNumBits)
 	return true;
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline CBitVecT<BASE_OPS>::CBitVecT()
 {
-	// undef this is ints are not 4 bytes
-	// generate a compile error if sizeof(int) is not 4 (HACK: can't use the preprocessor so use the compiler)
+	 
+	 
 
 	COMPILE_TIME_ASSERT(sizeof(int) == 4);
 
-	// Initialize bitstring by clearing all bits
+	 
 	ClearAll();
 }
 
-//-----------------------------------------------------------------------------
+ 
 template <class BASE_OPS>
 inline CBitVecT<BASE_OPS>::CBitVecT(int numBits)
 	: BASE_OPS(numBits)
 {
-	// undef this is ints are not 4 bytes
-	// generate a compile error if sizeof(int) is not 4 (HACK: can't use the preprocessor so use the compiler)
+	 
+	 
 
 	COMPILE_TIME_ASSERT(sizeof(int) == 4);
 
-	// Initialize bitstring by clearing all bits
+	 
 	ClearAll();
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline CBitVecAccessor CBitVecT<BASE_OPS>::operator[](int i)
 {
-	//Assert(i >= 0 && i < this->GetNumBits());
+	 
 	return CBitVecAccessor(this->Base(), i);
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Init(int val)
@@ -9856,42 +9856,42 @@ inline void CBitVecT<BASE_OPS>::Init(int val)
 		Plat_FastMemset(this->Base(), (val) ? 0xff : 0, this->GetNumDWords() * sizeof(int));
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline uint32 CBitVecT<BASE_OPS>::Get(uint32 bitNum) const
 {
-	//Assert(bitNum < (uint32)this->GetNumBits());
+	 
 	const uint32* pInt = this->Base() + BitVec_Int(bitNum);
 	return (*pInt & BitVec_Bit(bitNum));
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline bool CBitVecT<BASE_OPS>::IsBitSet(int bitNum) const
 {
-	//Assert(bitNum >= 0 && bitNum < this->GetNumBits());
+	 
 	const uint32* pInt = this->Base() + BitVec_Int(bitNum);
 	return ((*pInt & BitVec_Bit(bitNum)) != 0);
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Set(int bitNum)
 {
-	//Assert(bitNum >= 0 && bitNum < this->GetNumBits());
+	 
 	uint32* pInt = this->Base() + BitVec_Int(bitNum);
 	*pInt |= BitVec_Bit(bitNum);
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline bool CBitVecT<BASE_OPS>::TestAndSet(int bitNum)
 {
-	//Assert(bitNum >= 0 && bitNum < this->GetNumBits());
+	 
 	uint32 bitVecBit = BitVec_Bit(bitNum);
 	uint32* pInt = this->Base() + BitVec_Int(bitNum);
 	bool bResult = ((*pInt & bitVecBit) != 0);
@@ -9899,17 +9899,17 @@ inline bool CBitVecT<BASE_OPS>::TestAndSet(int bitNum)
 	return bResult;
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Clear(int bitNum)
 {
-	//Assert(bitNum >= 0 && bitNum < this->GetNumBits());
+	 
 	uint32* pInt = this->Base() + BitVec_Int(bitNum);
 	*pInt &= ~BitVec_Bit(bitNum);
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Set(int bitNum, bool bNewVal)
@@ -9926,7 +9926,7 @@ inline void CBitVecT<BASE_OPS>::Set(int bitNum, bool bNewVal)
 	}
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Set(uint32 offset, uint32 mask)
@@ -9935,7 +9935,7 @@ inline void CBitVecT<BASE_OPS>::Set(uint32 offset, uint32 mask)
 	*pInt |= mask;
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Clear(uint32 offset, uint32 mask)
@@ -9944,7 +9944,7 @@ inline void CBitVecT<BASE_OPS>::Clear(uint32 offset, uint32 mask)
 	*pInt &= ~mask;
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <class BASE_OPS>
 inline uint32 CBitVecT<BASE_OPS>::Get(uint32 offset, uint32 mask)
@@ -9953,11 +9953,11 @@ inline uint32 CBitVecT<BASE_OPS>::Get(uint32 offset, uint32 mask)
 	return (*pInt & mask);
 }
 
-//-----------------------------------------------------------------------------
-// Purpose:
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::And(const CBitVecT& addStr, CBitVecT* out) const
 {
@@ -9974,11 +9974,11 @@ inline void CBitVecT<BASE_OPS>::And(const CBitVecT& addStr, CBitVecT* out) const
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose:
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Or(const CBitVecT& orStr, CBitVecT* out) const
 {
@@ -9995,11 +9995,11 @@ inline void CBitVecT<BASE_OPS>::Or(const CBitVecT& orStr, CBitVecT* out) const
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose:
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Xor(const CBitVecT& xorStr, CBitVecT* out) const
 {
@@ -10013,11 +10013,11 @@ inline void CBitVecT<BASE_OPS>::Xor(const CBitVecT& xorStr, CBitVecT* out) const
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose:
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Not(CBitVecT* out) const
 {
@@ -10032,34 +10032,34 @@ inline void CBitVecT<BASE_OPS>::Not(CBitVecT* out) const
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Copy a bit string
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::CopyTo(CBitVecT* out) const
 {
 	out->Resize(this->GetNumBits());
 
 	this->ValidateOperand(*out);
-	//Assert(out != this);
+	 
 
 	memcpy(out->Base(), this->Base(), this->GetNumDWords() * sizeof(int));
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Are all bits zero?
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 template <class BASE_OPS>
 inline bool CBitVecT<BASE_OPS>::IsAllClear(void) const
 {
-	// Number of available bits may be more than the number
-	// actually used, so make sure to mask out unused bits
-	// before testing for zero
-	(const_cast<CBitVecT*>(this))->Base()[this->GetNumDWords() - 1] &= CBitVecT<BASE_OPS>::GetEndMask(); // external semantics of const retained
+	 
+	 
+	 
+	(const_cast<CBitVecT*>(this))->Base()[this->GetNumDWords() - 1] &= CBitVecT<BASE_OPS>::GetEndMask();  
 
 	for (int i = this->GetNumDWords() - 1; i >= 0; --i)
 	{
@@ -10071,18 +10071,18 @@ inline bool CBitVecT<BASE_OPS>::IsAllClear(void) const
 	return true;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Are all bits set?
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 template <class BASE_OPS>
 inline bool CBitVecT<BASE_OPS>::IsAllSet(void) const
 {
-	// Number of available bits may be more than the number
-	// actually used, so make sure to mask out unused bits
-	// before testing for set bits
-	(const_cast<CBitVecT*>(this))->Base()[this->GetNumDWords() - 1] |= ~CBitVecT<BASE_OPS>::GetEndMask();  // external semantics of const retained
+	 
+	 
+	 
+	(const_cast<CBitVecT*>(this))->Base()[this->GetNumDWords() - 1] |= ~CBitVecT<BASE_OPS>::GetEndMask();   
 
 	for (int i = this->GetNumDWords() - 1; i >= 0; --i)
 	{
@@ -10094,11 +10094,11 @@ inline bool CBitVecT<BASE_OPS>::IsAllSet(void) const
 	return true;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Sets all bits
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::SetAll(void)
 {
@@ -10106,11 +10106,11 @@ inline void CBitVecT<BASE_OPS>::SetAll(void)
 		Plat_FastMemset(this->Base(), 0xff, this->GetNumDWords() * sizeof(int));
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Clears all bits
-// Input  :
-// Output :
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::ClearAll(void)
 {
@@ -10118,7 +10118,7 @@ inline void CBitVecT<BASE_OPS>::ClearAll(void)
 		Plat_FastMemset(this->Base(), 0, this->GetNumDWords() * sizeof(int));
 }
 
-//-----------------------------------------------------------------------------
+ 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::Copy(const CBitVecT<BASE_OPS>& other, int nBits)
 {
@@ -10130,12 +10130,12 @@ inline void CBitVecT<BASE_OPS>::Copy(const CBitVecT<BASE_OPS>& other, int nBits)
 	this->Resize(nBits);
 
 	this->ValidateOperand(other);
-	//Assert(&other != this);
+	 
 
 	memcpy(this->Base(), other.Base(), this->GetNumDWords() * sizeof(uint32));
 }
 
-//-----------------------------------------------------------------------------
+ 
 template <class BASE_OPS>
 inline bool CBitVecT<BASE_OPS>::Compare(const CBitVecT<BASE_OPS>& other, int nBits) const
 {
@@ -10154,31 +10154,31 @@ inline bool CBitVecT<BASE_OPS>::Compare(const CBitVecT<BASE_OPS>& other, int nBi
 		return false;
 	}
 
-	(const_cast<CBitVecT*>(this))->Base()[this->GetNumDWords() - 1] &= CBitVecT<BASE_OPS>::GetEndMask(); // external semantics of const retained
-	(const_cast<CBitVecT*>(&other))->Base()[this->GetNumDWords() - 1] &= other.CBitVecT<BASE_OPS>::GetEndMask(); // external semantics of const retained
+	(const_cast<CBitVecT*>(this))->Base()[this->GetNumDWords() - 1] &= CBitVecT<BASE_OPS>::GetEndMask();  
+	(const_cast<CBitVecT*>(&other))->Base()[this->GetNumDWords() - 1] &= other.CBitVecT<BASE_OPS>::GetEndMask();  
 
 	int nBytes = PAD_NUMBER(nBits, 8) >> 3;
 
 	return (memcmp(this->Base(), other.Base(), nBytes) == 0);
 }
 
-//-----------------------------------------------------------------------------
+ 
 template <class BASE_OPS>
 inline uint32 CBitVecT<BASE_OPS>::GetDWord(int i) const
 {
-	//Assert(i >= 0 && i < this->GetNumDWords());
+	 
 	return this->Base()[i];
 }
 
-//-----------------------------------------------------------------------------
+ 
 template <class BASE_OPS>
 inline void CBitVecT<BASE_OPS>::SetDWord(int i, uint32 val)
 {
-	//Assert(i >= 0 && i < this->GetNumDWords());
+	 
 	this->Base()[i] = val;
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 inline unsigned GetStartBitMask(int startBit)
 {
@@ -10230,7 +10230,7 @@ inline int CVarBitVecBase<BITCOUNTTYPE>::FindNextSetBit(int startBit) const
 		unsigned int startMask = GetStartBitMask(startBit);
 		int lastWord = GetNumDWords() - 1;
 
-		// handle non dword lengths
+		 
 		if ((GetNumBits() % BITS_PER_INT) != 0)
 		{
 			unsigned int elem = Base()[wordIndex];
@@ -10238,17 +10238,17 @@ inline int CVarBitVecBase<BITCOUNTTYPE>::FindNextSetBit(int startBit) const
 			if (wordIndex == lastWord)
 			{
 				elem &= (GetEndMask());
-				// there's a bit remaining in this word
+				 
 				if (elem)
 					return FirstBitInWord(elem, wordIndex << 5);
 			}
 			else
 			{
-				// there's a bit remaining in this word
+				 
 				if (elem)
 					return FirstBitInWord(elem, wordIndex << 5);
 
-				// iterate the words
+				 
 				for (int i = wordIndex + 1; i < lastWord; i++)
 				{
 					elem = Base()[i];
@@ -10288,7 +10288,7 @@ inline int CFixedBitVecBase<NUM_BITS>::FindNextSetBit(int startBit) const
 		int wordIndex = BitVec_Int(startBit);
 		unsigned int startMask = GetStartBitMask(startBit);
 
-		// handle non dword lengths
+		 
 		if ((NUM_BITS % BITS_PER_INT) != 0)
 		{
 			unsigned int elem = Base()[wordIndex];
@@ -10296,17 +10296,17 @@ inline int CFixedBitVecBase<NUM_BITS>::FindNextSetBit(int startBit) const
 			if (wordIndex == NUM_INTS - 1)
 			{
 				elem &= (GetEndMask());
-				// there's a bit remaining in this word
+				 
 				if (elem)
 					return FirstBitInWord(elem, wordIndex << 5);
 			}
 			else
 			{
-				// there's a bit remaining in this word
+				 
 				if (elem)
 					return FirstBitInWord(elem, wordIndex << 5);
 
-				// iterate the words
+				 
 				for (int i = wordIndex + 1; i < NUM_INTS - 1; i++)
 				{
 					elem = Base()[i];
@@ -10342,8 +10342,8 @@ inline int CFixedBitVecBase<NUM_BITS>::FindNextSetBit(int startBit) const
 	return -1;
 }
 
-//-----------------------------------------------------------------------------
-// Unrolled loops for some common sizes
+ 
+ 
 
 template<>
 FORCEINLINE_TEMPLATE void CBitVecT< CFixedBitVecBase<256> >::And(const CBitVecT& addStr, CBitVecT* out) const
@@ -10502,7 +10502,7 @@ inline void CBitVecT< CFixedBitVecBase<32> >::CopyTo(CBitVecT* out) const
 	pDest[0] = pInts[0];
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <>
 inline uint32 CBitVecT< CFixedBitVecBase<32> >::Get(uint32 bitNum) const
@@ -10510,7 +10510,7 @@ inline uint32 CBitVecT< CFixedBitVecBase<32> >::Get(uint32 bitNum) const
 	return (*Base() & BitVec_Bit(bitNum));
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <>
 inline bool CBitVecT< CFixedBitVecBase<32> >::IsBitSet(int bitNum) const
@@ -10518,7 +10518,7 @@ inline bool CBitVecT< CFixedBitVecBase<32> >::IsBitSet(int bitNum) const
 	return ((*Base() & BitVec_Bit(bitNum)) != 0);
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <>
 inline void CBitVecT< CFixedBitVecBase<32> >::Set(int bitNum)
@@ -10526,7 +10526,7 @@ inline void CBitVecT< CFixedBitVecBase<32> >::Set(int bitNum)
 	*Base() |= BitVec_Bit(bitNum);
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <>
 inline void CBitVecT< CFixedBitVecBase<32> >::Clear(int bitNum)
@@ -10534,7 +10534,7 @@ inline void CBitVecT< CFixedBitVecBase<32> >::Clear(int bitNum)
 	*Base() &= ~BitVec_Bit(bitNum);
 }
 
-//-----------------------------------------------------------------------------
+ 
 
 template <>
 inline void CBitVecT< CFixedBitVecBase<32> >::Set(int bitNum, bool bNewVal)
@@ -10550,14 +10550,14 @@ inline void CBitVecT< CFixedBitVecBase<32> >::Set(int bitNum, bool bNewVal)
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Resizes the bit string to a new number of bits
-// Input  : resizeNumBits - 
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 template <typename BITCOUNTTYPE>
 inline void CVarBitVecBase<BITCOUNTTYPE>::Resize(int resizeNumBits, bool bClearAll)
 {
-	//Assert(resizeNumBits >= 0 && ((BITCOUNTTYPE)resizeNumBits == resizeNumBits));
+	 
 
 	int newIntCount = CalcNumIntsForBits(resizeNumBits);
 	if (newIntCount != GetNumDWords())
@@ -10573,9 +10573,9 @@ inline void CVarBitVecBase<BITCOUNTTYPE>::Resize(int resizeNumBits, bool bClearA
 		}
 		else
 		{
-			// Figure out how many ints are needed
+			 
 			AllocInts(newIntCount);
-			// Initialize bitstring by clearing all bits
+			 
 			bClearAll = true;
 		}
 
@@ -10591,18 +10591,18 @@ inline void CVarBitVecBase<BITCOUNTTYPE>::Resize(int resizeNumBits, bool bClearA
 		Plat_FastMemset(Base(), 0, newIntCount * sizeof(int));
 	}
 
-	// store the new size and end mask
+	 
 	m_numBits = resizeNumBits;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Allocate the storage for the ints
-// Input  : numInts - 
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 template <typename BITCOUNTTYPE>
 inline void CVarBitVecBase<BITCOUNTTYPE>::AllocInts(int numInts)
 {
-	//Assert(!m_pInt);
+	 
 
 	if (numInts == 0)
 		return;
@@ -10616,14 +10616,14 @@ inline void CVarBitVecBase<BITCOUNTTYPE>::AllocInts(int numInts)
 	m_pInt = (uint32*)malloc(numInts * sizeof(int));
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Reallocate the storage for the ints
-// Input  : numInts - 
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 template <typename BITCOUNTTYPE>
 inline void CVarBitVecBase<BITCOUNTTYPE>::ReallocInts(int numInts)
 {
-	//Assert(Base());
+	 
 	if (numInts == 0)
 	{
 		FreeInts();
@@ -10652,9 +10652,9 @@ inline void CVarBitVecBase<BITCOUNTTYPE>::ReallocInts(int numInts)
 	m_pInt = (uint32*)realloc(m_pInt, numInts * sizeof(int));
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Free storage allocated with AllocInts
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <typename BITCOUNTTYPE>
 inline void CVarBitVecBase<BITCOUNTTYPE>::FreeInts(void)
 {
@@ -10665,9 +10665,9 @@ inline void CVarBitVecBase<BITCOUNTTYPE>::FreeInts(void)
 	m_pInt = NULL;
 }
 
-// ------------------------------------------------------------------------ //
-// CBitVecAccessor inlines.
-// ------------------------------------------------------------------------ //
+ 
+ 
+ 
 
 inline CBitVecAccessor::CBitVecAccessor(uint32* pDWords, int iBit)
 {
@@ -10693,29 +10693,29 @@ inline CBitVecAccessor::operator uint32()
 #define ABSOLUTE_PLAYER_LIMIT 255
 #define SP_MODEL_INDEX_BITS 13
 
-// ------------------------------------------------------------------------ //
-// Send proxies can be used to convert a variable into a networkable type 
-// (a good example is converting an edict pointer into an integer index).
+ 
+ 
+ 
 
-// These allow you to translate data. For example, if you had a user-entered 
-// string number like "10" (call the variable pUserStr) and wanted to encode 
-// it as an integer, you would use a SendPropInt32 and write a proxy that said:
-// pOut->m_Int = atoi(pUserStr);
+ 
+ 
+ 
+ 
 
-// pProp       : the SendProp that has the proxy
-// pStructBase : the base structure (like CBaseEntity*).
-// pData       : the address of the variable to proxy.
-// pOut        : where to output the proxied value.
-// iElement    : the element index if this data is part of an array (or 0 if not).
-// objectID    : entity index for debugging purposes.
+ 
+ 
+ 
+ 
+ 
+ 
 
-// Return false if you don't want the engine to register and send a delta to
-// the clients for this property (regardless of whether it actually changed or not).
-// ------------------------------------------------------------------------ //
+ 
+ 
+ 
 typedef void (*SendVarProxyFn)(const SendProp* pProp, const void* pStructBase, const void* pData, DVariant* pOut, int iElement, int objectID);
 
-// Return the pointer to the data for the datatable.
-// If the proxy returns null, it's the same as if pRecipients->ClearAllRecipients() was called.
+ 
+ 
 class CSendProxyRecipients;
 
 typedef void* (*SendTableProxyFn)(
@@ -10736,10 +10736,10 @@ public:
 	CNonModifiedPointerProxy* m_pNext;
 };
 
-// This tells the engine that the send proxy will not modify the pointer
-// - it only plays with the recipients. This must be set on proxies that work
-// this way, otherwise the engine can't track which properties changed
-// in NetworkStateChanged().
+ 
+ 
+ 
+ 
 #define REGISTER_SEND_PROXY_NON_MODIFIED_POINTER( sendProxyFn ) static CNonModifiedPointerProxy __proxy_##sendProxyFn( sendProxyFn );
 
 class CStandardSendProxiesV1
@@ -10776,30 +10776,30 @@ public:
 
 extern CStandardSendProxies g_StandardSendProxies;
 
-// Max # of datatable send proxies you can have in a tree.
+ 
 #define MAX_DATATABLE_PROXIES	32
 
-// ------------------------------------------------------------------------ //
-// Datatable send proxies are used to tell the engine where the datatable's 
-// data is and to specify which clients should get the data. 
-//
-// pRecipients is the object that allows you to specify which clients will
-// receive the data.
-// ------------------------------------------------------------------------ //
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 class CSendProxyRecipients
 {
 public:
-	void	SetAllRecipients();					// Note: recipients are all set by default when each proxy is called.
+	void	SetAllRecipients();					 
 	void	ClearAllRecipients();
 
-	void	SetRecipient(int iClient);		// Note: these are CLIENT indices, not entity indices (so the first player's index is 0).
+	void	SetRecipient(int iClient);		 
 	void	ClearRecipient(int iClient);
 
-	// Clear all recipients and set only the specified one.
+	 
 	void	SetOnly(int iClient);
 
 public:
-	// Make sure we have enough room for the max possible player count
+	 
 	CBitVec< ABSOLUTE_PLAYER_LIMIT >	m_Bits;
 };
 
@@ -10829,22 +10829,22 @@ inline void CSendProxyRecipients::SetOnly(int iClient)
 	m_Bits.Set(iClient);
 }
 
-// ------------------------------------------------------------------------ //
-// ArrayLengthSendProxies are used when you want to specify an array's length
-// dynamically.
-// ------------------------------------------------------------------------ //
+ 
+ 
+ 
+ 
 typedef int (*ArrayLengthSendProxyFn)(const void* pStruct, int objectID);
 
 class RecvProp;
 class SendTable;
 class CSendTablePrecalc;
 
-// -------------------------------------------------------------------------------------------------------------- //
-// SendProp.
-// -------------------------------------------------------------------------------------------------------------- //
+ 
+ 
+ 
 
-// If SendProp::GetDataTableProxyIndex() returns this, then the proxy is one that always sends
-// the data to all clients, so we don't need to store the results.
+ 
+ 
 #define DATATABLE_PROXY_INDEX_NOPROXY	255
 #define DATATABLE_PROXY_INDEX_INVALID	254
 
@@ -10889,8 +10889,8 @@ public:
 
 	char const* GetExcludeDTName() const;
 
-	// If it's one of the numbered "000", "001", etc properties in an array, then
-	// these can be used to get its array property name for debugging.
+	 
+	 
 	const char* GetParentArrayPropName() const;
 	void				SetParentArrayPropName(char* pArrayPropName);
 
@@ -10900,21 +10900,21 @@ public:
 
 	bool				IsExcludeProp() const;
 
-	bool				IsInsideArray() const;	// Returns true if SPROP_INSIDEARRAY is set.
+	bool				IsInsideArray() const;	 
 	void				SetInsideArray();
 
-	// Arrays only.
+	 
 	void				SetArrayProp(SendProp* pProp);
 	SendProp* GetArrayProp() const;
 
-	// Arrays only.
+	 
 	void					SetArrayLengthProxy(ArrayLengthSendProxyFn fn);
 	ArrayLengthSendProxyFn	GetArrayLengthProxy() const;
 
 	int					GetNumElements() const;
 	void				SetNumElements(int nElements);
 
-	// Return the # of bits to encode an array length (must hold GetNumElements()).
+	 
 	int					GetNumArrayLengthBits() const;
 
 	int					GetElementStride() const;
@@ -10924,27 +10924,27 @@ public:
 	int					GetFlags() const;
 	void				SetFlags(int flags);
 
-	// Some property types bind more data to the SendProp in here.
+	 
 	const void* GetExtraData() const;
 	void				SetExtraData(const void* pData);
 
 public:
 
-	RecvProp* m_pMatchingRecvProp;	// This is temporary and only used while precalculating
-	// data for the decoders.
+	RecvProp* m_pMatchingRecvProp;	 
+	 
 
 	SendPropType	m_Type;
 	int				m_nBits;
 	float			m_fLowValue;
 	float			m_fHighValue;
 
-	SendProp* m_pArrayProp;					// If this is an array, this is the property that defines each array element.
-	ArrayLengthSendProxyFn	m_ArrayLengthProxy;	// This callback returns the array length.
+	SendProp* m_pArrayProp;					 
+	ArrayLengthSendProxyFn	m_ArrayLengthProxy;	 
 
-	int				m_nElements;		// Number of elements in the array (or 1 if it's not an array).
-	int				m_ElementStride;	// Pointer distance between array elements.
+	int				m_nElements;		 
+	int				m_ElementStride;	 
 
-	const char* m_pExcludeDTName;			// If this is an exclude prop, then this is the name of the datatable to exclude a prop from.
+	const char* m_pExcludeDTName;			 
 	const char* m_pParentArrayPropName;
 
 	const char* m_pVarName;
@@ -10952,18 +10952,18 @@ public:
 
 private:
 
-	int					m_Flags;				// SPROP_ flags.
+	int					m_Flags;				 
 
-	SendVarProxyFn		m_ProxyFn;				// NULL for DPT_DataTable.
-	SendTableProxyFn	m_DataTableProxyFn;		// Valid for DPT_DataTable.
+	SendVarProxyFn		m_ProxyFn;				 
+	SendTableProxyFn	m_DataTableProxyFn;		 
 
 	SendTable* m_pDataTable;
 
-	// SENDPROP_VECTORELEM makes this negative to start with so we can detect that and
-	// set the SPROP_IS_VECTOR_ELEM flag.
+	 
+	 
 	int					m_Offset;
 
-	// Extra data bound to this property.
+	 
 	const void* m_pExtraData;
 };
 
@@ -10979,7 +10979,7 @@ inline void SendProp::SetOffset(int i)
 
 inline SendVarProxyFn SendProp::GetProxyFn() const
 {
-	//Assert(m_Type != DPT_DataTable);
+	 
 	return m_ProxyFn;
 }
 
@@ -10990,7 +10990,7 @@ inline void SendProp::SetProxyFn(SendVarProxyFn f)
 
 inline SendTableProxyFn SendProp::GetDataTableProxyFn() const
 {
-	//Assert(m_Type == DPT_DataTable);
+	 
 	return m_DataTableProxyFn;
 }
 
@@ -11021,7 +11021,7 @@ inline const char* SendProp::GetParentArrayPropName() const
 
 inline void	SendProp::SetParentArrayPropName(char* pArrayPropName)
 {
-	//Assert(!m_pParentArrayPropName);
+	 
 	m_pParentArrayPropName = pArrayPropName;
 }
 
@@ -11097,8 +11097,8 @@ inline int SendProp::GetFlags() const
 
 inline void SendProp::SetFlags(int flags)
 {
-	// Make sure they're using something from the valid set of flags.
-	//Assert(!(flags & ~((1 << SPROP_NUMFLAGBITS) - 1)));
+	 
+	 
 	m_Flags = flags;
 }
 
@@ -11112,9 +11112,9 @@ inline void SendProp::SetExtraData(const void* pData)
 	m_pExtraData = pData;
 }
 
-// -------------------------------------------------------------------------------------------------------------- //
-// SendTable.
-// -------------------------------------------------------------------------------------------------------------- //
+ 
+ 
+ 
 
 class SendTable
 {
@@ -11133,11 +11133,11 @@ public:
 	int			GetNumProps() const;
 	SendProp* GetProp(int i);
 
-	// Used by the engine.
+	 
 	bool		IsInitialized() const;
 	void		SetInitialized(bool bInitialized);
 
-	// Used by the engine while writing info into the signon.
+	 
 	void		SetWriteFlag(bool bHasBeenWritten);
 	bool		GetWriteFlag() const;
 
@@ -11149,15 +11149,15 @@ public:
 	SendProp* m_pProps;
 	int			m_nProps;
 
-	const char* m_pNetTableName;	// The name matched between client and server.
+	const char* m_pNetTableName;	 
 
-	// The engine hooks the SendTable here.
+	 
 	CSendTablePrecalc* m_pPrecalc;
 
 protected:
 	bool		m_bInitialized : 1;
 	bool		m_bHasBeenWritten : 1;
-	bool		m_bHasPropsEncodedAgainstCurrentTickCount : 1; // m_flSimulationTime and m_flAnimTime, e.g.
+	bool		m_bHasPropsEncodedAgainstCurrentTickCount : 1;  
 };
 
 inline const char* SendTable::GetName() const
@@ -11172,7 +11172,7 @@ inline int SendTable::GetNumProps() const
 
 inline SendProp* SendTable::GetProp(int i)
 {
-	//Assert(i >= 0 && i < m_nProps);
+	 
 	return &m_pProps[i];
 }
 
@@ -11206,21 +11206,21 @@ inline void SendTable::SetHasPropsEncodedAgainstTickcount(bool bState)
 	m_bHasPropsEncodedAgainstCurrentTickCount = bState;
 }
 
-// ------------------------------------------------------------------------------------------------------ //
-// Use BEGIN_SEND_TABLE if you want to declare a SendTable and have it inherit all the properties from
-// its base class. There are two requirements for this to work:
+ 
+ 
+ 
 
-// 1. Its base class must have a static SendTable pointer member variable called m_pClassSendTable which
-//    points to its send table. The DECLARE_SERVERCLASS and IMPLEMENT_SERVERCLASS macros do this automatically.
+ 
+ 
 
-// 2. Your class must typedef its base class as BaseClass. So it would look like this:
-//    class Derived : public CBaseEntity
-//    {
-//    typedef CBaseEntity BaseClass;
-//    };
+ 
+ 
+ 
+ 
+ 
 
-// If you don't want to interit a base class's properties, use BEGIN_SEND_TABLE_NOBASE.
-// ------------------------------------------------------------------------------------------------------ //
+ 
+ 
 #define BEGIN_SEND_TABLE(className, tableName) \
 	BEGIN_SEND_TABLE_NOBASE(className, tableName) \
 		SendPropDataTable("baseclass", 0, className::BaseClass::m_pClassSendTable, SendProxy_DataTableToDataTable),
@@ -11241,7 +11241,7 @@ inline void SendTable::SetHasPropsEncodedAgainstTickcount(bool bState)
 		static const char *g_pSendTableName = #tableName; \
 		SendTable &sendTable = tableName::g_SendTable; \
 		static SendProp g_SendProps[] = { \
-			SendPropInt("should_never_see_this", 0, sizeof(int)),		// It adds a dummy property at the start so you can define "empty" SendTables.
+			SendPropInt("should_never_see_this", 0, sizeof(int)),		 
 
 #define END_SEND_TABLE() \
 		};\
@@ -11249,45 +11249,45 @@ inline void SendTable::SetHasPropsEncodedAgainstTickcount(bool bState)
 		return 1; \
 	} 
 
-// Normal offset of is invalid on non-array-types, this is dubious as hell. The rest of the codebase converted to the
-// legit offsetof from the C headers, so we'll use the old impl here to avoid exposing temptation to others
+ 
+ 
 #define _hacky_dtsend_offsetof(s,m)	((size_t)&(((s *)0)->m))
 
-// These can simplify creating the variables.
-// Note: currentSendDTClass::MakeANetworkVar_##varName equates to currentSendDTClass. It's
-// there as a check to make sure all networked variables use the CNetworkXXXX macros in network_var.h.
+ 
+ 
+ 
 #define SENDINFO(varName)					#varName, _hacky_dtsend_offsetof(currentSendDTClass::MakeANetworkVar_##varName, varName), sizeof(((currentSendDTClass*)0)->varName)
 #define SENDINFO_ARRAY(varName)				#varName, _hacky_dtsend_offsetof(currentSendDTClass::MakeANetworkVar_##varName, varName), sizeof(((currentSendDTClass*)0)->varName[0])
 #define SENDINFO_ARRAY3(varName)			#varName, _hacky_dtsend_offsetof(currentSendDTClass::MakeANetworkVar_##varName, varName), sizeof(((currentSendDTClass*)0)->varName[0]), sizeof(((currentSendDTClass*)0)->varName)/sizeof(((currentSendDTClass*)0)->varName[0])
 #define SENDINFO_ARRAYELEM(varName, i)		#varName "[" #i "]", _hacky_dtsend_offsetof(currentSendDTClass::MakeANetworkVar_##varName, varName[i]), sizeof(((currentSendDTClass*)0)->varName[0])
 #define SENDINFO_NETWORKARRAYELEM(varName, i)#varName "[" #i "]", _hacky_dtsend_offsetof(currentSendDTClass::MakeANetworkVar_##varName, varName.m_Value[i]), sizeof(((currentSendDTClass*)0)->varName.m_Value[0])
 
-// NOTE: Be VERY careful to specify any other vector elems for the same vector IN ORDER and 
-// right after each other, otherwise it might miss the Y or Z component in SP.
-//
-// Note: this macro specifies a negative offset so the engine can detect it and setup m_pNext
+ 
+ 
+ 
+ 
 #define SENDINFO_VECTORELEM(varName, i)		#varName "[" #i "]", -(int)_hacky_dtsend_offsetof(currentSendDTClass::MakeANetworkVar_##varName, varName.m_Value[i]), sizeof(((currentSendDTClass*)0)->varName.m_Value[0])
 
 #define SENDINFO_STRUCTELEM(varName)		#varName, _hacky_dtsend_offsetof(currentSendDTClass, varName), sizeof(((currentSendDTClass*)0)->varName.m_Value)
 #define SENDINFO_STRUCTARRAYELEM(varName, i)#varName "[" #i "]", _hacky_dtsend_offsetof(currentSendDTClass, varName.m_Value[i]), sizeof(((currentSendDTClass*)0)->varName.m_Value[0])
 
-// Use this when you're not using a CNetworkVar to represent the data you're sending.
+ 
 #define SENDINFO_NOCHECK(varName)						#varName, _hacky_dtsend_offsetof(currentSendDTClass, varName), sizeof(((currentSendDTClass*)0)->varName)
 #define SENDINFO_STRING_NOCHECK(varName)				#varName, _hacky_dtsend_offsetof(currentSendDTClass, varName)
 #define SENDINFO_DT(varName)							#varName, _hacky_dtsend_offsetof(currentSendDTClass, varName)
 #define SENDINFO_DT_NAME(varName, remoteVarName)		#remoteVarName, _hacky_dtsend_offsetof(currentSendDTClass, varName)
 #define SENDINFO_NAME(varName,remoteVarName)			#remoteVarName, _hacky_dtsend_offsetof(currentSendDTClass, varName), sizeof(((currentSendDTClass*)0)->varName)
 
-// ------------------------------------------------------------------------ //
-// Built-in proxy types.
-// See the definition of SendVarProxyFn for information about these.
-// ------------------------------------------------------------------------ //
+ 
+ 
+ 
+ 
 void SendProxy_QAngles(const SendProp* pProp, const void* pStruct, const void* pData, DVariant* pOut, int iElement, int objectID);
 void SendProxy_AngleToFloat(const SendProp* pProp, const void* pStruct, const void* pData, DVariant* pOut, int iElement, int objectID);
 void SendProxy_FloatToFloat(const SendProp* pProp, const void* pStruct, const void* pData, DVariant* pOut, int iElement, int objectID);
 void SendProxy_VectorToVector(const SendProp* pProp, const void* pStruct, const void* pData, DVariant* pOut, int iElement, int objectID);
 void SendProxy_VectorXYToVectorXY(const SendProp* pProp, const void* pStruct, const void* pData, DVariant* pOut, int iElement, int objectID);
-#if 0 // We can't ship this since it changes the size of DTVariant to be 20 bytes instead of 16 and that breaks MODs!!!
+#if 0  
 void SendProxy_QuaternionToQuaternion(const SendProp* pProp, const void* pStruct, const void* pData, DVariant* pOut, int iElement, int objectID);
 #endif
 
@@ -11299,26 +11299,26 @@ void SendProxy_Int64ToInt64(const SendProp* pProp, const void* pStruct, const vo
 #endif
 void SendProxy_StringToString(const SendProp* pProp, const void* pStruct, const void* pData, DVariant* pOut, int iElement, int objectID);
 
-// pData is the address of a data table.
+ 
 void* SendProxy_DataTableToDataTable(const SendProp* pProp, const void* pStructBase, const void* pData, CSendProxyRecipients* pRecipients, int objectID);
 
-// pData is the address of a pointer to a data table.
+ 
 void* SendProxy_DataTablePtrToDataTable(const SendProp* pProp, const void* pStructBase, const void* pData, CSendProxyRecipients* pRecipients, int objectID);
 
-// Used on player entities - only sends the data to the local player (objectID-1).
+ 
 void* SendProxy_SendLocalDataTable(const SendProp* pProp, const void* pStruct, const void* pVarData, CSendProxyRecipients* pRecipients, int objectID);
 
-// ------------------------------------------------------------------------ //
-// Use these functions to setup your data tables.
-// ------------------------------------------------------------------------ //
+ 
+ 
+ 
 SendProp SendPropFloat(
-	const char* pVarName,		// Variable name.
-	int offset,					// Offset into container structure.
+	const char* pVarName,		 
+	int offset,					 
 	int sizeofVar = SIZEOF_IGNORE,
-	int nBits = 32,				// Number of bits to use when encoding.
+	int nBits = 32,				 
 	int flags = 0,
-	float fLowValue = 0.0f,			// For floating point, low and high values.
-	float fHighValue = HIGH_DEFAULT,	// High value. If HIGH_DEFAULT, it's (1<<nBits).
+	float fLowValue = 0.0f,			 
+	float fHighValue = HIGH_DEFAULT,	 
 	SendVarProxyFn varProxy = SendProxy_FloatToFloat
 );
 
@@ -11326,10 +11326,10 @@ SendProp SendPropVector(
 	const char* pVarName,
 	int offset,
 	int sizeofVar = SIZEOF_IGNORE,
-	int nBits = 32,					// Number of bits (for each floating-point component) to use when encoding.
+	int nBits = 32,					 
 	int flags = SPROP_NOSCALE,
-	float fLowValue = 0.0f,			// For floating point, low and high values.
-	float fHighValue = HIGH_DEFAULT,	// High value. If HIGH_DEFAULT, it's (1<<nBits).
+	float fLowValue = 0.0f,			 
+	float fHighValue = HIGH_DEFAULT,	 
 	SendVarProxyFn varProxy = SendProxy_VectorToVector
 );
 
@@ -11337,22 +11337,22 @@ SendProp SendPropVectorXY(
 	const char* pVarName,
 	int offset,
 	int sizeofVar = SIZEOF_IGNORE,
-	int nBits = 32,					// Number of bits (for each floating-point component) to use when encoding.
+	int nBits = 32,					 
 	int flags = SPROP_NOSCALE,
-	float fLowValue = 0.0f,			// For floating point, low and high values.
-	float fHighValue = HIGH_DEFAULT,	// High value. If HIGH_DEFAULT, it's (1<<nBits).
+	float fLowValue = 0.0f,			 
+	float fHighValue = HIGH_DEFAULT,	 
 	SendVarProxyFn varProxy = SendProxy_VectorXYToVectorXY
 );
 
-#if 0 // We can't ship this since it changes the size of DTVariant to be 20 bytes instead of 16 and that breaks MODs!!!
+#if 0  
 SendProp SendPropQuaternion(
 	const char* pVarName,
 	int offset,
 	int sizeofVar = SIZEOF_IGNORE,
-	int nBits = 32,					// Number of bits (for each floating-point component) to use when encoding.
+	int nBits = 32,					 
 	int flags = SPROP_NOSCALE,
-	float fLowValue = 0.0f,			// For floating point, low and high values.
-	float fHighValue = HIGH_DEFAULT,	// High value. If HIGH_DEFAULT, it's (1<<nBits).
+	float fLowValue = 0.0f,			 
+	float fHighValue = HIGH_DEFAULT,	 
 	SendVarProxyFn varProxy = SendProxy_QuaternionToQuaternion
 );
 #endif
@@ -11378,8 +11378,8 @@ SendProp SendPropQAngles(
 SendProp SendPropInt(
 	const char* pVarName,
 	int offset,
-	int sizeofVar = SIZEOF_IGNORE,	// Handled by SENDINFO macro.
-	int nBits = -1,					// Set to -1 to automatically pick (max) number of bits based on size of element.
+	int sizeofVar = SIZEOF_IGNORE,	 
+	int nBits = -1,					 
 	int flags = 0,
 	SendVarProxyFn varProxy = 0
 );
@@ -11396,7 +11396,7 @@ SendProp SendPropString(
 	int flags = 0,
 	SendVarProxyFn varProxy = SendProxy_StringToString);
 
-// The data table encoder looks at DVariant::m_pData.
+ 
 SendProp SendPropDataTable(
 	const char* pVarName,
 	int offset,
@@ -11413,9 +11413,9 @@ SendProp SendPropArray3(
 	SendTableProxyFn varProxy = SendProxy_DataTableToDataTable
 );
 
-// Use the macro to let it automatically generate a table name. You shouldn't 
-// ever need to reference the table name. If you want to exclude this array, then
-// reference the name of the variable in varTemplate.
+ 
+ 
+ 
 SendProp InternalSendPropArray(
 	const int elementCount,
 	const int elementStride,
@@ -11423,22 +11423,22 @@ SendProp InternalSendPropArray(
 	ArrayLengthSendProxyFn proxy
 );
 
-// Use this and pass the array name and it will figure out the count and stride automatically.
+ 
 #define SendPropArray( varTemplate, arrayName )			\
 	SendPropVariableLengthArray(						\
 		0,												\
 		varTemplate,									\
 		arrayName )
 
-//
-// Use this when you want to send a variable-length array of data but there is no physical array you can point it at.
-// You need to provide:
-// 1. A proxy function that returns the current length of the array.
-// 2. The maximum length the array will ever be.
-// 2. A SendProp describing what the elements are comprised of.
-// 3. In the SendProp, you'll want to specify a proxy function so you can go grab the data from wherever it is.
-// 4. A property name that matches the definition on the client.
-//
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 #define SendPropVirtualArray( arrayLengthSendProxy, maxArrayLength, varTemplate, propertyName )	\
 	varTemplate,										\
 	InternalSendPropArray(								\
@@ -11457,19 +11457,19 @@ SendProp InternalSendPropArray(
 		arrayLengthSendProxy							\
 		)
 
-// Use this one to specify the element count and stride manually.
+ 
 #define SendPropArray2( arrayLengthSendProxy, varTemplate, elementCount, elementStride, arrayName )		\
 	varTemplate,																	\
 	InternalSendPropArray( elementCount, elementStride, #arrayName, arrayLengthSendProxy )
 
-// Use these to create properties that exclude other properties. This is useful if you want to use most of 
-// a base class's datatable data, but you want to override some of its variables.
+ 
+ 
 SendProp SendPropExclude(
-	const char* pDataTableName,	// Data table name (given to BEGIN_SEND_TABLE and BEGIN_RECV_TABLE).
-	const char* pPropName		// Name of the property to exclude.
+	const char* pDataTableName,	 
+	const char* pPropName		 
 );
 
-#endif // DATATABLE_SEND_H
+#endif  
 
 class ServerClass
 {
@@ -11484,7 +11484,7 @@ public:
 	int	m_InstanceBaselineIndex;
 };
 
-#define	MAX_OSPATH 260 // max length of a filesystem pathname
+#define	MAX_OSPATH 260  
 
 class INetChannel;
 class IChangeFrameList;
@@ -11577,17 +11577,17 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(CClientState, ClientState, "engine.dll", "48 8D 0D ? ? ? ? E8 ? ? ? ? F3 0F 5E 05", 0x0, 0);
 
-// ====================================================================================================
-//  Interfaces/CCollisionBSPData.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CModel.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/Ray.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class __declspec(align(16))VectorAligned : public Vec3
 {
@@ -11663,20 +11663,20 @@ struct Ray_t
 	}
 };
 
-// ====================================================================================================
-//  Misc/BSPFlags.h
-// ====================================================================================================
+ 
+ 
+ 
 
-#define	CONTENTS_EMPTY			0		// No contents
+#define	CONTENTS_EMPTY			0		 
 
-#define	CONTENTS_SOLID			0x1		// an eye is never valid in a solid
-#define	CONTENTS_WINDOW			0x2		// translucent, but not watery (glass)
+#define	CONTENTS_SOLID			0x1		 
+#define	CONTENTS_WINDOW			0x2		 
 #define	CONTENTS_AUX			0x4
-#define	CONTENTS_GRATE			0x8		// alpha-tested "grate" textures.  Bullets/sight pass through, but solids don't
+#define	CONTENTS_GRATE			0x8		 
 #define	CONTENTS_SLIME			0x10
 #define	CONTENTS_WATER			0x20
-#define	CONTENTS_BLOCKLOS		0x40	// block AI line of sight
-#define CONTENTS_OPAQUE			0x80	// things that cannot be seen through (may be non-solid though)
+#define	CONTENTS_BLOCKLOS		0x40	 
+#define CONTENTS_OPAQUE			0x80	 
 #define	LAST_VISIBLE_CONTENTS	0x80
 
 #define ALL_VISIBLE_CONTENTS (LAST_VISIBLE_CONTENTS | (LAST_VISIBLE_CONTENTS-1))
@@ -11684,29 +11684,29 @@ struct Ray_t
 #define CONTENTS_TESTFOGVOLUME	0x100
 #define CONTENTS_UNUSED			0x200	
 
-// unused 
-// NOTE: If it's visible, grab from the top + update LAST_VISIBLE_CONTENTS
-// if not visible, then grab from the bottom.
+ 
+ 
+ 
 #define CONTENTS_UNUSED6		0x400
 
-#define CONTENTS_TEAM1			0x800	// per team contents used to differentiate collisions 
-#define CONTENTS_TEAM2			0x1000	// between players and objects on different teams
+#define CONTENTS_TEAM1			0x800	 
+#define CONTENTS_TEAM2			0x1000	 
 #define CONTENTS_REDTEAM		CONTENTS_TEAM1
 #define CONTENTS_BLUETEAM		CONTENTS_TEAM2
 
-// ignore CONTENTS_OPAQUE on surfaces that have SURF_NODRAW
+ 
 #define CONTENTS_IGNORE_NODRAW_OPAQUE	0x2000
 
-// hits entities which are MOVETYPE_PUSH (doors, plats, etc.)
+ 
 #define CONTENTS_MOVEABLE		0x4000
 
-// remaining contents are non-visible, and don't eat brushes
+ 
 #define	CONTENTS_AREAPORTAL		0x8000
 
 #define	CONTENTS_PLAYERCLIP		0x10000
 #define	CONTENTS_MONSTERCLIP	0x20000
 
-// currents can be added to any other contents, and may be mixed
+ 
 #define	CONTENTS_CURRENT_0		0x40000
 #define	CONTENTS_CURRENT_90		0x80000
 #define	CONTENTS_CURRENT_180	0x100000
@@ -11714,87 +11714,87 @@ struct Ray_t
 #define	CONTENTS_CURRENT_UP		0x400000
 #define	CONTENTS_CURRENT_DOWN	0x800000
 
-#define	CONTENTS_ORIGIN			0x1000000	// removed before bsping an entity
+#define	CONTENTS_ORIGIN			0x1000000	 
 
-#define	CONTENTS_MONSTER		0x2000000	// should never be on a brush, only in game
+#define	CONTENTS_MONSTER		0x2000000	 
 #define	CONTENTS_DEBRIS			0x4000000
-#define	CONTENTS_DETAIL			0x8000000	// brushes to be added after vis leafs
-#define	CONTENTS_TRANSLUCENT	0x10000000	// auto set if any surface has trans
+#define	CONTENTS_DETAIL			0x8000000	 
+#define	CONTENTS_TRANSLUCENT	0x10000000	 
 #define	CONTENTS_LADDER			0x20000000
-#define CONTENTS_HITBOX			0x40000000	// use accurate hitboxes on trace
-#define CONTENTS_DISPSOLID		0x80000000	// no normal checks when tracing against displacements
+#define CONTENTS_HITBOX			0x40000000	 
+#define CONTENTS_DISPSOLID		0x80000000	 
 
-// NOTE: These are stored in a short in the engine now.  Don't use more than 16 bits
-#define	SURF_LIGHT		0x0001		// value will hold the light strength
-#define	SURF_SKY2D		0x0002		// don't draw, indicates we should skylight + draw 2d sky but not draw the 3D skybox
-#define	SURF_SKY		0x0004		// don't draw, but add to skybox
-#define	SURF_WARP		0x0008		// turbulent water warp
+ 
+#define	SURF_LIGHT		0x0001		 
+#define	SURF_SKY2D		0x0002		 
+#define	SURF_SKY		0x0004		 
+#define	SURF_WARP		0x0008		 
 #define	SURF_TRANS		0x0010
-#define SURF_NOPORTAL	0x0020	// the surface can not have a portal placed on it
-#define	SURF_TRIGGER	0x0040	// FIXME: This is an xbox hack to work around elimination of trigger surfaces, which breaks occluders
-#define	SURF_NODRAW		0x0080	// don't bother referencing the texture
+#define SURF_NOPORTAL	0x0020	 
+#define	SURF_TRIGGER	0x0040	 
+#define	SURF_NODRAW		0x0080	 
 
-#define	SURF_HINT		0x0100	// make a primary bsp splitter
+#define	SURF_HINT		0x0100	 
 
-#define	SURF_SKIP		0x0200	// completely ignore, allowing non-closed brushes
-#define SURF_NOLIGHT	0x0400	// Don't calculate light
-#define SURF_BUMPLIGHT	0x0800	// calculate three lightmaps for the surface for bumpmapping
-#define SURF_NOSHADOWS	0x1000	// Don't receive shadows
-#define SURF_NODECALS	0x2000	// Don't receive decals
-#define SURF_NOCHOP		0x4000	// Don't subdivide patches on this surface 
-#define SURF_HITBOX		0x8000	// surface is part of a hitbox
+#define	SURF_SKIP		0x0200	 
+#define SURF_NOLIGHT	0x0400	 
+#define SURF_BUMPLIGHT	0x0800	 
+#define SURF_NOSHADOWS	0x1000	 
+#define SURF_NODECALS	0x2000	 
+#define SURF_NOCHOP		0x4000	 
+#define SURF_HITBOX		0x8000	 
 
-// -----------------------------------------------------
-// spatial content masks - used for spatial queries (traceline,etc.)
-// -----------------------------------------------------
+ 
+ 
+ 
 #define	MASK_ALL					(0xFFFFFFFF)
-// everything that is normally solid
+ 
 #define	MASK_SOLID					(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_WINDOW|CONTENTS_MONSTER|CONTENTS_GRATE)
-// everything that blocks player movement
+ 
 #define	MASK_PLAYERSOLID			(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_PLAYERCLIP|CONTENTS_WINDOW|CONTENTS_MONSTER|CONTENTS_GRATE)
-// blocks npc movement
+ 
 #define	MASK_NPCSOLID				(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_MONSTERCLIP|CONTENTS_WINDOW|CONTENTS_MONSTER|CONTENTS_GRATE)
-// water physics in these contents
+ 
 #define	MASK_WATER					(CONTENTS_WATER|CONTENTS_MOVEABLE|CONTENTS_SLIME)
-// everything that blocks lighting
+ 
 #define	MASK_OPAQUE					(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_OPAQUE)
-// everything that blocks lighting, but with monsters added.
+ 
 #define MASK_OPAQUE_AND_NPCS		(MASK_OPAQUE|CONTENTS_MONSTER)
-// everything that blocks line of sight for AI
+ 
 #define MASK_BLOCKLOS				(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_BLOCKLOS)
-// everything that blocks line of sight for AI plus NPCs
+ 
 #define MASK_BLOCKLOS_AND_NPCS		(MASK_BLOCKLOS|CONTENTS_MONSTER)
-// everything that blocks line of sight for players
+ 
 #define	MASK_VISIBLE					(MASK_OPAQUE|CONTENTS_IGNORE_NODRAW_OPAQUE)
-// everything that blocks line of sight for players, but with monsters added.
+ 
 #define MASK_VISIBLE_AND_NPCS		(MASK_OPAQUE_AND_NPCS|CONTENTS_IGNORE_NODRAW_OPAQUE)
-// bullets see these as solid
+ 
 #define	MASK_SHOT					(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_MONSTER|CONTENTS_WINDOW|CONTENTS_DEBRIS|CONTENTS_HITBOX)
-// non-raycasted weapons see this as solid (includes grates)
+ 
 #define MASK_SHOT_HULL				(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_MONSTER|CONTENTS_WINDOW|CONTENTS_DEBRIS|CONTENTS_GRATE)
-// hits solids (not grates) and passes through everything else
+ 
 #define MASK_SHOT_PORTAL			(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_WINDOW|CONTENTS_MONSTER)
-// everything normally solid, except monsters (world+brush only)
+ 
 #define MASK_SOLID_BRUSHONLY		(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_WINDOW|CONTENTS_GRATE)
-// everything normally solid for player movement, except monsters (world+brush only)
+ 
 #define MASK_PLAYERSOLID_BRUSHONLY	(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_WINDOW|CONTENTS_PLAYERCLIP|CONTENTS_GRATE)
-// everything normally solid for npc movement, except monsters (world+brush only)
+ 
 #define MASK_NPCSOLID_BRUSHONLY		(CONTENTS_SOLID|CONTENTS_MOVEABLE|CONTENTS_WINDOW|CONTENTS_MONSTERCLIP|CONTENTS_GRATE)
-// just the world, used for route rebuilding
+ 
 #define MASK_NPCWORLDSTATIC			(CONTENTS_SOLID|CONTENTS_WINDOW|CONTENTS_MONSTERCLIP|CONTENTS_GRATE)
-// These are things that can split areaportals
+ 
 #define MASK_SPLITAREAPORTAL		(CONTENTS_WATER|CONTENTS_SLIME)
 
-// UNDONE: This is untested, any moving water
+ 
 #define MASK_CURRENT				(CONTENTS_CURRENT_0|CONTENTS_CURRENT_90|CONTENTS_CURRENT_180|CONTENTS_CURRENT_270|CONTENTS_CURRENT_UP|CONTENTS_CURRENT_DOWN)
 
-// everything that blocks corpse movement
-// UNDONE: Not used yet / may be deleted
+ 
+ 
 #define	MASK_DEADSOLID				(CONTENTS_SOLID|CONTENTS_PLAYERCLIP|CONTENTS_WINDOW|CONTENTS_GRATE)
 
-// ====================================================================================================
-//  Misc/VCollide.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CPhysCollide;
 
@@ -11853,7 +11853,7 @@ typedef unsigned short OverlayFragmentHandle_t;
 typedef void* FileNameHandle_t;
 typedef unsigned short MDLHandle_t;
 typedef void* HDISPINFOARRAY;
-typedef void*/*CCubeMap<LightShadowZBufferSample_t, SHADOW_ZBUF_RES>*/ lightzbuffer_t;
+typedef void*  lightzbuffer_t;
 
 enum modtype_t
 {
@@ -11940,11 +11940,11 @@ struct dface_t
 	int firstedge;
 	short numedges;
 	short texinfo;
-	//union
-	//{
+	 
+	 
 	short dispinfo;
 	short surfaceFogVolumeID;
-	//};
+	 
 	byte styles[MAXLIGHTMAPS];
 	int lightofs;
 	float area;
@@ -12070,8 +12070,8 @@ struct msurface1_t
 struct msurface2_t
 {
 	unsigned int flags;
-	//unsigned char vertCount;
-	//unsigned char sortGroup;
+	 
+	 
 	cplane_t* plane;
 	int firstvertindex;
 	WorldDecalHandle_t decals;
@@ -12104,8 +12104,8 @@ struct msurfacelighting_t
 struct msurfacenormal_t
 {
 	unsigned int firstvertnormal;
-	//unsigned short firstvertnormal;
-	//short fogVolumeID;
+	 
+	 
 };
 #pragma pack()
 
@@ -12253,8 +12253,8 @@ struct worldbrushdata_t
 	csurface_t* texdata;
 	int numDispInfos;
 	HDISPINFOARRAY hDispInfos;
-	//int numOrigSurfaces;
-	//msurface_t *pOrigSurfaces;
+	 
+	 
 	int numsurfaces;
 	msurface1_t* surfaces1;
 	msurface2_t* surfaces2;
@@ -12334,9 +12334,9 @@ struct model_t
 	};
 };
 
-// ====================================================================================================
-//  Misc/CRangeValidatedArray.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define DBGFLAG_ASSERT
 
@@ -12363,14 +12363,14 @@ private:
 template <class T>
 inline T& CRangeValidatedArray<T>::operator[](int i)
 {
-	//Assert((i >= 0) && (i < m_nCount));
+	 
 	return m_pArray[i];
 }
 
 template <class T>
 inline const T& CRangeValidatedArray<T>::operator[](int i) const
 {
-	//Assert((i >= 0) && (i < m_nCount));
+	 
 	return m_pArray[i];
 }
 
@@ -12400,17 +12400,17 @@ inline T* CRangeValidatedArray<T>::Base()
 	return m_pArray;
 }
 
-// ====================================================================================================
-//  Misc/CDiscardableArray.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/CUtlBuffer.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/CUtlCharConversion.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CUtlCharConversion
 {
@@ -12430,7 +12430,7 @@ public:
 	int GetConversionLength(char c) const;
 	int MaxConversionLength() const;
 
-	// Finds a conversion for the passed-in string, returns length
+	 
 	virtual char FindConversion(const char* pString, int* pLength);
 
 protected:
@@ -12449,13 +12449,13 @@ protected:
 	ConversionInfo_t m_pReplacements[256];
 };
 
-// ====================================================================================================
-//  Misc/CByteSwap.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/Datamap.h
-// ====================================================================================================
+ 
+ 
+ 
 
 struct inputdata_t;
 
@@ -12580,21 +12580,21 @@ class CByteswap
 public:
 	CByteswap()
 	{
-		// Default behavior sets the target endian to match the machine native endian (no swap).
+		 
 		SetTargetBigEndian(IsMachineBigEndian());
 	}
 
-	//-----------------------------------------------------------------------------
-	// Write a single field.
-	//-----------------------------------------------------------------------------
+	 
+	 
+	 
 	void SwapFieldToTargetEndian(void* pOutputBuffer, void* pData, typedescription_t* pField);
 
-	//-----------------------------------------------------------------------------
-	// Write a block of fields.  Works a bit like the saverestore code.  
-	//-----------------------------------------------------------------------------
+	 
+	 
+	 
 	void SwapFieldsToTargetEndian(void* pOutputBuffer, void* pBaseData, datamap_t* pDataMap);
 
-	// Swaps fields for the templated type to the output buffer.
+	 
 	template<typename T> inline void SwapFieldsToTargetEndian(T* pOutputBuffer, void* pBaseData, unsigned int objectCount = 1)
 	{
 		for (unsigned int i = 0; i < objectCount; ++i, ++pOutputBuffer)
@@ -12604,84 +12604,84 @@ public:
 		}
 	}
 
-	// Swaps fields for the templated type in place.
+	 
 	template<typename T> inline void SwapFieldsToTargetEndian(T* pOutputBuffer, unsigned int objectCount = 1)
 	{
 		SwapFieldsToTargetEndian<T>(pOutputBuffer, (void*)pOutputBuffer, objectCount);
 	}
 
-	//-----------------------------------------------------------------------------
-	// True if the current machine is detected as big endian. 
-	// (Endienness is effectively detected at compile time when optimizations are
-	// enabled)
-	//-----------------------------------------------------------------------------
+	 
+	 
+	 
+	 
+	 
 	static bool IsMachineBigEndian()
 	{
 		short nIsBigEndian = 1;
 
-		// if we are big endian, the first byte will be a 0, if little endian, it will be a one.
+		 
 		return (bool)(0 == *(char*)&nIsBigEndian);
 	}
 
-	//-----------------------------------------------------------------------------
-	// Sets the target byte ordering we are swapping to or from.
-	//
-	// Braindead Endian Reference:
-	//		x86 is LITTLE Endian
-	//		PowerPC is BIG Endian
-	//-----------------------------------------------------------------------------
+	 
+	 
+	 
+	 
+	 
+	 
+	 
 	inline void SetTargetBigEndian(bool bigEndian)
 	{
 		m_bBigEndian = bigEndian;
 		m_bSwapBytes = IsMachineBigEndian() != bigEndian;
 	}
 
-	// Changes target endian
+	 
 	inline void FlipTargetEndian(void)
 	{
 		m_bSwapBytes = !m_bSwapBytes;
 		m_bBigEndian = !m_bBigEndian;
 	}
 
-	// Forces byte swapping state, regardless of endianess
+	 
 	inline void ActivateByteSwapping(bool bActivate)
 	{
 		SetTargetBigEndian(IsMachineBigEndian() != bActivate);
 	}
 
-	//-----------------------------------------------------------------------------
-	// Returns true if the target machine is the same as this one in endianness.
-	//
-	// Used to determine when a byteswap needs to take place.
-	//-----------------------------------------------------------------------------
-	inline bool IsSwappingBytes(void)	// Are bytes being swapped?
+	 
+	 
+	 
+	 
+	 
+	inline bool IsSwappingBytes(void)	 
 	{
 		return m_bSwapBytes;
 	}
 
-	inline bool IsTargetBigEndian(void)	// What is the current target endian?
+	inline bool IsTargetBigEndian(void)	 
 	{
 		return m_bBigEndian;
 	}
 
-	//-----------------------------------------------------------------------------
-	// IsByteSwapped()
-	//
-	// When supplied with a chunk of input data and a constant or magic number
-	// (in native format) determines the endienness of the current machine in
-	// relation to the given input data.
-	//
-	// Returns:
-	//		1  if input is the same as nativeConstant.
-	//		0  if input is byteswapped relative to nativeConstant.
-	//		-1 if input is not the same as nativeConstant and not byteswapped either.
-	//
-	// ( This is useful for detecting byteswapping in magic numbers in structure 
-	// headers for example. )
-	//-----------------------------------------------------------------------------
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
 	template<typename T> inline int SourceIsNativeEndian(T input, T nativeConstant)
 	{
-		// If it's the same, it isn't byteswapped:
+		 
 		if (input == nativeConstant)
 			return 1;
 
@@ -12690,75 +12690,75 @@ public:
 		if (output == nativeConstant)
 			return 0;
 
-		assert(0);		// if we get here, input is neither a swapped nor unswapped version of nativeConstant.
+		assert(0);		 
 		return -1;
 	}
 
-	//-----------------------------------------------------------------------------
-	// Swaps an input buffer full of type T into the given output buffer.
-	//
-	// Swaps [count] items from the inputBuffer to the outputBuffer.
-	// If inputBuffer is omitted or NULL, then it is assumed to be the same as
-	// outputBuffer - effectively swapping the contents of the buffer in place.
-	//-----------------------------------------------------------------------------
+	 
+	 
+	 
+	 
+	 
+	 
+	 
 	template<typename T> inline void SwapBuffer(T* outputBuffer, T* inputBuffer = NULL, int count = 1)
 	{
 		assert(count >= 0);
 		assert(outputBuffer);
 
-		// Fail gracefully in release:
+		 
 		if (count <= 0 || !outputBuffer)
 			return;
 
-		// Optimization for the case when we are swapping in place.
+		 
 		if (inputBuffer == NULL)
 		{
 			inputBuffer = outputBuffer;
 		}
 
-		// Swap everything in the buffer:
+		 
 		for (int i = 0; i < count; i++)
 		{
 			LowLevelByteSwap<T>(&outputBuffer[i], &inputBuffer[i]);
 		}
 	}
 
-	//-----------------------------------------------------------------------------
-	// Swaps an input buffer full of type T into the given output buffer.
-	//
-	// Swaps [count] items from the inputBuffer to the outputBuffer.
-	// If inputBuffer is omitted or NULL, then it is assumed to be the same as
-	// outputBuffer - effectively swapping the contents of the buffer in place.
-	//-----------------------------------------------------------------------------
+	 
+	 
+	 
+	 
+	 
+	 
+	 
 	template<typename T> inline void SwapBufferToTargetEndian(T* outputBuffer, T* inputBuffer = NULL, int count = 1)
 	{
 		assert(count >= 0);
 		assert(outputBuffer);
 
-		// Fail gracefully in release:
+		 
 		if (count <= 0 || !outputBuffer)
 			return;
 
-		// Optimization for the case when we are swapping in place.
+		 
 		if (inputBuffer == NULL)
 		{
 			inputBuffer = outputBuffer;
 		}
 
-		// Are we already the correct endienness? ( or are we swapping 1 byte items? )
+		 
 		if (!m_bSwapBytes || (sizeof(T) == 1))
 		{
-			// If we were just going to swap in place then return.
+			 
 			if (!inputBuffer)
 				return;
 
-			// Otherwise copy the inputBuffer to the outputBuffer:
+			 
 			memcpy(outputBuffer, inputBuffer, count * sizeof(T));
 			return;
 
 		}
 
-		// Swap everything in the buffer:
+		 
 		for (int i = 0; i < count; i++)
 		{
 			LowLevelByteSwap<T>(&outputBuffer[i], &inputBuffer[i]);
@@ -12766,15 +12766,15 @@ public:
 	}
 
 private:
-	//-----------------------------------------------------------------------------
-	// The lowest level byte swapping workhorse of doom.  output always contains the 
-	// swapped version of input.  ( Doesn't compare machine to target endianness )
-	//-----------------------------------------------------------------------------
+	 
+	 
+	 
+	 
 	template<typename T> static void LowLevelByteSwap(T* output, T* input)
 	{
 		T temp = *output;
 #if defined( _X360 )
-		// Intrinsics need the source type to be fixed-point
+		 
 		DWORD* word = (DWORD*)input;
 		switch (sizeof(T))
 		{
@@ -12794,7 +12794,7 @@ private:
 			break;
 
 		default:
-			//Assert("Invalid size in CByteswap::LowLevelByteSwap" && 0);
+			 
 		}
 #else
 		for (size_t i = 0; i < sizeof(T); i++)
@@ -12827,41 +12827,41 @@ public:
 		SEEK_TAIL
 	};
 
-	// flags
+	 
 	enum BufferFlags_t
 	{
-		TEXT_BUFFER = 0x1,			// Describes how get + put work (as strings, or binary)
-		EXTERNAL_GROWABLE = 0x2,	// This is used w/ external buffers and causes the utlbuf to switch to reallocatable memory if an overflow happens when Putting.
-		CONTAINS_CRLF = 0x4,		// For text buffers only, does this contain \n or \n\r?
-		READ_ONLY = 0x8,			// For external buffers; prevents null termination from happening.
-		AUTO_TABS_DISABLED = 0x10,	// Used to disable/enable push/pop tabs
+		TEXT_BUFFER = 0x1,			 
+		EXTERNAL_GROWABLE = 0x2,	 
+		CONTAINS_CRLF = 0x4,		 
+		READ_ONLY = 0x8,			 
+		AUTO_TABS_DISABLED = 0x10,	 
 	};
 
-	// Overflow functions when a get or put overflows
+	 
 	typedef bool (CUtlBuffer::* UtlBufferOverflowFunc_t)(int nSize);
 
-	// Constructors for growable + external buffers for serialization/unserialization
+	 
 	CUtlBuffer(int growSize = 0, int initSize = 0, int nFlags = 0);
 	CUtlBuffer(const void* pBuffer, int size, int nFlags = 0);
-	// This one isn't actually defined so that we catch contructors that are trying to pass a bool in as the third param.
+	 
 	CUtlBuffer(const void* pBuffer, int size, bool crap);
 
 	unsigned char	GetFlags() const;
 
-	// NOTE: This will assert if you attempt to recast it in a way that
-	// is not compatible. The only valid conversion is binary-> text w/CRLF
+	 
+	 
 	void			SetBufferType(bool bIsText, bool bContainsCRLF);
 
-	// Makes sure we've got at least this much memory
+	 
 	void			EnsureCapacity(int num);
 
-	// Attaches the buffer to external memory....
+	 
 	void			SetExternalBuffer(void* pMemory, int nSize, int nInitialPut, int nFlags = 0);
 	bool			IsExternallyAllocated() const;
-	// Takes ownership of the passed memory, including freeing it when this buffer is destroyed.
+	 
 	void			AssumeMemory(void* pMemory, int nSize, int nInitialPut, int nFlags = 0);
 
-	// copies data from another buffer
+	 
 	void			CopyBuffer(const CUtlBuffer& buffer);
 	void			CopyBuffer(const void* pubData, int cubData);
 
@@ -12873,22 +12873,22 @@ public:
 
 	}
 
-	// Controls endian-ness of binary utlbufs - default matches the current platform
+	 
 	void			ActivateByteSwapping(bool bActivate);
 	void			SetBigEndian(bool bigEndian);
 	bool			IsBigEndian(void);
 
-	// Resets the buffer; but doesn't free memory
+	 
 	void			Clear();
 
-	// Clears out the buffer; frees memory
+	 
 	void			Purge();
 
-	// Read stuff out.
-	// Binary mode: it'll just read the bits directly in, and characters will be
-	//		read for strings until a null character is reached.
-	// Text mode: it'll parse the file, turning text #s into real numbers.
-	//		GetString will read a string until a space is reached
+	 
+	 
+	 
+	 
+	 
 	char			GetChar();
 	unsigned char	GetUnsignedChar();
 	short			GetShort();
@@ -12912,66 +12912,66 @@ public:
 	void			Get(void* pMem, int size);
 	void			GetLine(char* pLine, int nMaxChars = 0);
 
-	// Used for getting objects that have a byteswap datadesc defined
+	 
 	template <typename T> void GetObjects(T* dest, int count = 1);
 
-	// This will get at least 1 byte and up to nSize bytes. 
-	// It will return the number of bytes actually read.
+	 
+	 
 	int				GetUpTo(void* pMem, int nSize);
 
-	// This version of GetString converts \" to \\ and " to \, etc.
-	// It also reads a " at the beginning and end of the string
+	 
+	 
 	void			GetDelimitedString(CUtlCharConversion* pConv, char* pString, int nMaxChars = 0);
 	char			GetDelimitedChar(CUtlCharConversion* pConv);
 
-	// This will return the # of characters of the string about to be read out
-	// NOTE: The count will *include* the terminating 0!!
-	// In binary mode, it's the number of characters until the next 0
-	// In text mode, it's the number of characters until the next space.
+	 
+	 
+	 
+	 
 	int				PeekStringLength();
 
-	// This version of PeekStringLength converts \" to \\ and " to \, etc.
-	// It also reads a " at the beginning and end of the string
-	// NOTE: The count will *include* the terminating 0!!
-	// In binary mode, it's the number of characters until the next 0
-	// In text mode, it's the number of characters between "s (checking for \")
-	// Specifying false for bActualSize will return the pre-translated number of characters
-	// including the delimiters and the escape characters. So, \n counts as 2 characters when bActualSize == false
-	// and only 1 character when bActualSize == true
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
 	int				PeekDelimitedStringLength(CUtlCharConversion* pConv, bool bActualSize = true);
 
-	// Just like scanf, but doesn't work in binary mode
+	 
 	int				Scanf(const char* pFmt, ...);
 	int				VaScanf(const char* pFmt, va_list list);
 
-	// Eats white space, advances Get index
+	 
 	void			EatWhiteSpace();
 
-	// Eats C++ style comments
+	 
 	bool			EatCPPComment();
 
-	// (For text buffers only)
-	// Parse a token from the buffer:
-	// Grab all text that lies between a starting delimiter + ending delimiter
-	// (skipping whitespace that leads + trails both delimiters).
-	// If successful, the get index is advanced and the function returns true,
-	// otherwise the index is not advanced and the function returns false.
+	 
+	 
+	 
+	 
+	 
+	 
 	bool			ParseToken(const char* pStartingDelim, const char* pEndingDelim, char* pString, int nMaxLen);
 
-	// Advance the get index until after the particular string is found
-	// Do not eat whitespace before starting. Return false if it failed
-	// String test is case-insensitive.
+	 
+	 
+	 
 	bool			GetToken(const char* pToken);
 
-	// Parses the next token, given a set of character breaks to stop at
-	// Returns the length of the token parsed in bytes (-1 if none parsed)
+	 
+	 
 	int				ParseToken(characterset_t* pBreaks, char* pTokenBuf, int nMaxLen, bool bParseComments = true);
 
-	// Write stuff in
-	// Binary mode: it'll just write the bits directly in, and strings will be
-	//		written with a null terminating character
-	// Text mode: it'll convert the numbers to text versions
-	//		PutString will not write a terminating character
+	 
+	 
+	 
+	 
+	 
 	void			PutChar(char c);
 	void			PutUnsignedChar(unsigned char uc);
 	void			PutUint64(uint64 ub);
@@ -12986,77 +12986,77 @@ public:
 	void			PutString(const char* pString);
 	void			Put(const void* pMem, int size);
 
-	// Used for putting objects that have a byteswap datadesc defined
+	 
 	template <typename T> void PutObjects(T* src, int count = 1);
 
-	// This version of PutString converts \ to \\ and " to \", etc.
-	// It also places " at the beginning and end of the string
+	 
+	 
 	void			PutDelimitedString(CUtlCharConversion* pConv, const char* pString);
 	void			PutDelimitedChar(CUtlCharConversion* pConv, char c);
 
-	// Just like printf, writes a terminating zero in binary mode
+	 
 	void			Printf(const char* pFmt, ...);
 	void			VaPrintf(const char* pFmt, va_list list);
 
-	// What am I writing (put)/reading (get)?
+	 
 	void* PeekPut(int offset = 0);
 	const void* PeekGet(int offset = 0) const;
 	const void* PeekGet(int nMaxSize, int nOffset);
 
-	// Where am I writing (put)/reading (get)?
+	 
 	int TellPut() const;
 	int TellGet() const;
 
-	// What's the most I've ever written?
+	 
 	int TellMaxPut() const;
 
-	// How many bytes remain to be read?
-	// NOTE: This is not accurate for streaming text files; it overshoots
+	 
+	 
 	int GetBytesRemaining() const;
 
-	// Change where I'm writing (put)/reading (get)
+	 
 	void SeekPut(SeekType_t type, int offset);
 	void SeekGet(SeekType_t type, int offset);
 
-	// Buffer base
+	 
 	const void* Base() const;
 	void* Base();
-	// Returns the base as a const char*, only valid in text mode.
+	 
 	const char* String() const;
 
-	// memory allocation size, does *not* reflect size written or read,
-	//	use TellPut or TellGet for that
+	 
+	 
 	int Size() const;
 
-	// Am I a text buffer?
+	 
 	bool IsText() const;
 
-	// Can I grow if I'm externally allocated?
+	 
 	bool IsGrowable() const;
 
-	// Am I valid? (overflow or underflow error), Once invalid it stays invalid
+	 
 	bool IsValid() const;
 
-	// Do I contain carriage return/linefeeds? 
+	 
 	bool ContainsCRLF() const;
 
-	// Am I read-only
+	 
 	bool IsReadOnly() const;
 
-	// Converts a buffer from a CRLF buffer to a CR buffer (and back)
-	// Returns false if no conversion was necessary (and outBuf is left untouched)
-	// If the conversion occurs, outBuf will be cleared.
+	 
+	 
+	 
 	bool ConvertCRLF(CUtlBuffer& outBuf);
 
-	// Push/pop pretty-printing tabs
+	 
 	void PushTab();
 	void PopTab();
 
-	// Temporarily disables pretty print
+	 
 	void EnableTabs(bool bEnable);
 
 protected:
-	// error flags
+	 
 	enum
 	{
 		PUT_OVERFLOW = 0x1,
@@ -13070,38 +13070,38 @@ protected:
 	bool OnGetOverflow(int nSize);
 
 protected:
-	// Checks if a get/put is ok
+	 
 	bool CheckPut(int size);
 	bool CheckGet(int size);
 
 	void AddNullTermination();
 
-	// Methods to help with pretty-printing
+	 
 	bool WasLastCharacterCR();
 	void PutTabs();
 
-	// Help with delimited stuff
+	 
 	char GetDelimitedCharInternal(CUtlCharConversion* pConv);
 	void PutDelimitedCharInternal(CUtlCharConversion* pConv, char c);
 
-	// Default overflow funcs
+	 
 	bool PutOverflow(int nSize);
 	bool GetOverflow(int nSize);
 
-	// Does the next bytes of the buffer match a pattern?
+	 
 	bool PeekStringMatch(int nOffset, const char* pString, int nLen);
 
-	// Peek size of line to come, check memory bound
+	 
 	int	PeekLineLength();
 
-	// How much whitespace should I skip?
+	 
 	int PeekWhiteSpace(int nOffset);
 
-	// Checks if a peek get is ok
+	 
 	bool CheckPeekGet(int nOffset, int nSize);
 
-	// Call this to peek arbitrarily long into memory. It doesn't fail unless
-	// it can't read *anything* new
+	 
+	 
 	bool CheckArbitraryPeekGet(int nOffset, int& nIncrement);
 	void GetStringInternal(char* pString, size_t maxLenInChars);
 
@@ -13134,7 +13134,7 @@ protected:
 	CByteswap	m_Byteswap;
 };
 
-// Stream style output operators for CUtlBuffer
+ 
 inline CUtlBuffer& operator<<(CUtlBuffer& b, char v)
 {
 	b.PutChar(v);
@@ -13206,94 +13206,94 @@ class CUtlInplaceBuffer : public CUtlBuffer
 public:
 	CUtlInplaceBuffer(int growSize = 0, int initSize = 0, int nFlags = 0);
 
-	//
-	// Routines returning buffer-inplace-pointers
-	//
+	 
+	 
+	 
 public:
-	//
-	// Upon success, determines the line length, fills out the pointer to the
-	// beginning of the line and the line length, advances the "get" pointer
-	// offset by the line length and returns "true".
-	//
-	// If end of file is reached or upon error returns "false".
-	//
-	// Note:	the returned length of the line is at least one character because the
-	//			trailing newline characters are also included as part of the line.
-	//
-	// Note:	the pointer returned points into the local memory of this buffer, in
-	//			case the buffer gets relocated or destroyed the pointer becomes invalid.
-	//
-	// e.g.:	-------------
-	//
-	//			char *pszLine;
-	//			int nLineLen;
-	//			while ( pUtlInplaceBuffer->InplaceGetLinePtr( &pszLine, &nLineLen ) )
-	//			{
-	//				...
-	//			}
-	//
-	//			-------------
-	//
-	// @param	ppszInBufferPtr		on return points into this buffer at start of line
-	// @param	pnLineLength		on return holds num bytes accessible via (*ppszInBufferPtr)
-	//
-	// @returns	true				if line was successfully read
-	//			false				when EOF is reached or error occurs
-	//
-	bool InplaceGetLinePtr( /* out */ char** ppszInBufferPtr, /* out */ int* pnLineLength);
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	bool InplaceGetLinePtr(   char** ppszInBufferPtr,   int* pnLineLength);
 
-	//
-	// Determines the line length, advances the "get" pointer offset by the line length,
-	// replaces the newline character with null-terminator and returns the initial pointer
-	// to now null-terminated line.
-	//
-	// If end of file is reached or upon error returns NULL.
-	//
-	// Note:	the pointer returned points into the local memory of this buffer, in
-	//			case the buffer gets relocated or destroyed the pointer becomes invalid.
-	//
-	// e.g.:	-------------
-	//
-	//			while ( char *pszLine = pUtlInplaceBuffer->InplaceGetLinePtr() )
-	//			{
-	//				...
-	//			}
-	//
-	//			-------------
-	//
-	// @returns	ptr-to-zero-terminated-line		if line was successfully read and buffer modified
-	//			NULL							when EOF is reached or error occurs
-	//
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
 	char* InplaceGetLinePtr(void);
 };
 
-//-----------------------------------------------------------------------------
-// Where am I reading?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline int CUtlBuffer::TellGet() const
 {
 	return m_Get;
 }
 
-//-----------------------------------------------------------------------------
-// How many bytes remain to be read?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline int CUtlBuffer::GetBytesRemaining() const
 {
 	return m_nMaxPut - TellGet();
 }
 
-//-----------------------------------------------------------------------------
-// What am I reading?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline const void* CUtlBuffer::PeekGet(int offset) const
 {
 	return &m_Memory[m_Get + offset - m_nOffset];
 }
 
-//-----------------------------------------------------------------------------
-// Unserialization
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <typename T>
 inline void CUtlBuffer::GetObject(T* dest)
@@ -13353,7 +13353,7 @@ inline void CUtlBuffer::GetTypeBin< float >(float& dest)
 	{
 		uintptr_t pData = (uintptr_t)PeekGet();
 		{
-			// aligned read
+			 
 			dest = *(float*)pData;
 		}
 		if (m_Byteswap.IsSwappingBytes())
@@ -13452,49 +13452,49 @@ inline double CUtlBuffer::GetDouble()
 	return d;
 }
 
-//-----------------------------------------------------------------------------
-// Where am I writing?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline unsigned char CUtlBuffer::GetFlags() const
 {
 	return m_Flags;
 }
 
-//-----------------------------------------------------------------------------
-// 
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline bool CUtlBuffer::IsExternallyAllocated() const
 {
 	return m_Memory.IsExternallyAllocated();
 }
 
-//-----------------------------------------------------------------------------
-// Where am I writing?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline int CUtlBuffer::TellPut() const
 {
 	return m_Put;
 }
 
-//-----------------------------------------------------------------------------
-// What's the most I've ever written?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline int CUtlBuffer::TellMaxPut() const
 {
 	return m_nMaxPut;
 }
 
-//-----------------------------------------------------------------------------
-// What am I reading?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline void* CUtlBuffer::PeekPut(int offset)
 {
 	return &m_Memory[m_Put + offset - m_nOffset];
 }
 
-//-----------------------------------------------------------------------------
-// Various put methods
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <typename T>
 inline void CUtlBuffer::PutObject(T* src)
@@ -13554,9 +13554,9 @@ inline void CUtlBuffer::PutType(T src, const char* pszFmt)
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Methods to help with pretty-printing
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline bool CUtlBuffer::WasLastCharacterCR()
 {
 	if (!IsText() || (TellPut() == 0))
@@ -13573,9 +13573,9 @@ inline void CUtlBuffer::PutTabs()
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Push/pop pretty-printing tabs
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline void CUtlBuffer::PushTab()
 {
 	++m_nTab;
@@ -13589,9 +13589,9 @@ inline void CUtlBuffer::PopTab()
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Temporarily disables pretty print
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline void CUtlBuffer::EnableTabs(bool bEnable)
 {
 	if (bEnable)
@@ -13664,49 +13664,49 @@ inline void CUtlBuffer::PutDouble(double d)
 	PutType(d, "%f");
 }
 
-//-----------------------------------------------------------------------------
-// Am I a text buffer?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline bool CUtlBuffer::IsText() const
 {
 	return (m_Flags & TEXT_BUFFER) != 0;
 }
 
-//-----------------------------------------------------------------------------
-// Can I grow if I'm externally allocated?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline bool CUtlBuffer::IsGrowable() const
 {
 	return (m_Flags & EXTERNAL_GROWABLE) != 0;
 }
 
-//-----------------------------------------------------------------------------
-// Am I valid? (overflow or underflow error), Once invalid it stays invalid
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline bool CUtlBuffer::IsValid() const
 {
 	return m_Error == 0;
 }
 
-//-----------------------------------------------------------------------------
-// Do I contain carriage return/linefeeds? 
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline bool CUtlBuffer::ContainsCRLF() const
 {
 	return IsText() && ((m_Flags & CONTAINS_CRLF) != 0);
 }
 
-//-----------------------------------------------------------------------------
-// Am I read-only
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline bool CUtlBuffer::IsReadOnly() const
 {
 	return (m_Flags & READ_ONLY) != 0;
 }
 
-//-----------------------------------------------------------------------------
-// Buffer base and size
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline const void* CUtlBuffer::Base() const
 {
 	return m_Memory.Base();
@@ -13717,10 +13717,10 @@ inline void* CUtlBuffer::Base()
 	return m_Memory.Base();
 }
 
-// Returns the base as a const char*, only valid in text mode.
+ 
 inline const char* CUtlBuffer::String() const
 {
-	//Assert(IsText());
+	 
 	return reinterpret_cast<const char*>(m_Memory.Base());
 }
 
@@ -13729,9 +13729,9 @@ inline int CUtlBuffer::Size() const
 	return m_Memory.NumAllocated();
 }
 
-//-----------------------------------------------------------------------------
-// Clears out the buffer; frees memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 inline void CUtlBuffer::Clear()
 {
 	m_Get = 0;
@@ -13766,13 +13766,13 @@ inline void	CUtlBuffer::CopyBuffer(const void* pubData, int cubData)
 	}
 }
 
-// ====================================================================================================
-//  Interfaces/IFileSystem.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/IAppSystem.h
-// ====================================================================================================
+ 
+ 
+ 
 
 enum InitReturnVal_t
 {
@@ -13827,9 +13827,9 @@ class CTier3AppSystem : public CTier2AppSystem<IInterface, ConVarFlag>
 	typedef CTier2AppSystem<IInterface, ConVarFlag> BaseClass;
 };
 
-// ====================================================================================================
-//  Main/MD5.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define MD5_DIGEST_LENGTH 16
 #define MD5_BIT_LENGTH ( MD5_DIGEST_LENGTH * sizeof(unsigned char) )
@@ -14064,7 +14064,7 @@ public:
 	virtual void			AsyncAddRef(FSAsyncControl_t hControl) = 0;
 	virtual void			AsyncRelease(FSAsyncControl_t hControl) = 0;
 	virtual WaitForResourcesHandle_t WaitForResources(const char* resourcelist) = 0;
-	virtual bool			GetWaitForResourcesProgress(WaitForResourcesHandle_t handle, float* progress /* out */ , bool* complete /* out */) = 0;
+	virtual bool			GetWaitForResourcesProgress(WaitForResourcesHandle_t handle, float* progress   , bool* complete  ) = 0;
 	virtual void			CancelWaitForResources(WaitForResourcesHandle_t handle) = 0;
 	virtual int				HintResourceNeed(const char* hintlist, int forgetEverything) = 0;
 	virtual bool			IsFileImmediatelyAvailable(const char* pFileName) = 0;
@@ -14152,9 +14152,9 @@ public:
 
 MAKE_INTERFACE_VERSION(IFileSystem, FileSystem, "filesystem_stdio.dll", "VFileSystem022");
 
-//-----------------------------------------------------------------------------
-// A dumpable version of RangeValidatedArray
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T>
 class CDiscardableArray
 {
@@ -14181,14 +14181,14 @@ public:
 		strcpy_s(m_pFilename, pFilename);
 		m_nOffset = nOffset;
 
-		// can preload as required
+		 
 		if (pData)
 		{
 			m_buf.Put(pData, nCount);
 		}
 	}
 
-	// Either get or load the array as needed:
+	 
 	T* Get()
 	{
 		if (!m_buf.TellPut())
@@ -14204,10 +14204,10 @@ public:
 
 	void Discard()
 	{
-		// TODO(johns): Neutered -- Tear this class out. This can no longer be discarded with transparently compressed
-		//              BSPs. This is on the range of 500k of memory, and is probably overly complex for the savings in
-		//              the current era.
-		// m_buf.Purge();
+		 
+		 
+		 
+		 
 	}
 
 protected:
@@ -14264,9 +14264,9 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(CCollisionBSPData, BSPData, "engine.dll", "48 8D 15 ? ? ? ? 4C 03 05", 0x0, 0);
 
-// ====================================================================================================
-//  Interfaces/CDispCollTree.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef __m128 fltx4;
 
@@ -14379,9 +14379,9 @@ public:
 MAKE_INTERFACE_SIGNATURE(CDispCollTree*, DispCollTrees, "engine.dll", "48 89 05 ? ? ? ? E8 ? ? ? ? 48 8B D0", 0x0, 0, false);
 MAKE_INTERFACE_SIGNATURE(int, DispCollTreeCount, "engine.dll", "44 89 35 ? ? ? ? E8", 0x0, 0, false);
 
-// ====================================================================================================
-//  Interfaces/CGlobalVarsBase.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CSaveRestoreData;
 
@@ -14407,13 +14407,13 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(CGlobalVarsBase, GlobalVars, "engine.dll", "48 8D 05 ? ? ? ? C3 CC CC CC CC CC CC CC CC 48 8B CA", 0x0, 0);
 
-// ====================================================================================================
-//  Interfaces/CHLClient.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/CViewSetup.h
-// ====================================================================================================
+ 
+ 
+ 
 
 enum StereoEye_t
 {
@@ -14607,9 +14607,9 @@ public:
 
 MAKE_INTERFACE_VERSION(IBaseClientDLL, Client, "client.dll", "VClient017");
 
-// ====================================================================================================
-//  Interfaces/CHLTVCamera.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CHLTVCamera : CGameEventListener
 {
@@ -14635,13 +14635,13 @@ public:
 	Vector		m_vecVelocity;
 };
 
-// ====================================================================================================
-//  Interfaces/CMDLCache.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/IMDLCache.h
-// ====================================================================================================
+ 
+ 
+ 
 
 struct studiohdr_t;
 struct studiohwdata_t;
@@ -14749,9 +14749,9 @@ private:
 	IMDLCache* m_pCache;
 };
 
-// ====================================================================================================
-//  Misc/IStudioDataCache.h
-// ====================================================================================================
+ 
+ 
+ 
 
 struct studiohdr_t;
 struct vertexFileHeader_t;
@@ -14763,9 +14763,9 @@ public:
 	virtual vertexFileHeader_t* CacheVertexData(studiohdr_t* pStudioHdr) = 0;
 };
 
-// ====================================================================================================
-//  Misc/CDefaultDataCacheClient.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef uint32 DataCacheClientID_t;
 
@@ -14795,7 +14795,7 @@ public:
 	virtual bool GetItemName(DataCacheClientID_t clientId, const void* pItem, char* pDest, unsigned nMaxLen) = 0;
 };
 
-//-------------------------------------
+ 
 
 class CDefaultDataCacheClient : public IDataCacheClient
 {
@@ -14808,7 +14808,7 @@ public:
 		case DC_FLUSH_DISCARD:
 		case DC_REMOVED:
 		default:
-			//Assert(0);
+			 
 			return false;
 		}
 		return false;
@@ -14820,13 +14820,13 @@ public:
 	}
 };
 
-// ====================================================================================================
-//  Misc/Studio.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/LocalFlexController.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #pragma warning (disable : 26812)
 
@@ -15483,17 +15483,17 @@ struct mstudiovertanim_t
 	byte speed;
 	byte side;
 
-	/*union
-	{
-		short delta[3];
-		float16 flDelta[3];
-	};
+	 
 
-	union
-	{
-		short ndelta[3];
-		float16 flNDelta[3];
-	};*/
+
+
+
+
+
+
+
+
+
 };
 
 struct mstudiovertanim_wrinkle_t : public mstudiovertanim_t
@@ -16138,21 +16138,21 @@ struct flexsettinghdr_t
 #define STUDIO_AL_LOCAL 0x1000
 #define STUDIO_AL_POSE 0x4000
 
-// ====================================================================================================
-//  Misc/CUtlDict.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/CUtlMap.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/CUtlRBTree.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/CUtlFixedMemory.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "Steam/SteamTypes.h"
 
@@ -16172,14 +16172,14 @@ template< class T >
 class CUtlFixedMemory
 {
 public:
-	// constructor, destructor
+	 
 	CUtlFixedMemory(int nGrowSize = 0, int nInitSize = 0);
 	~CUtlFixedMemory();
 
-	// Set the size by which the memory grows
+	 
 	void Init(int nGrowSize = 0, int nInitSize = 0);
 
-	// here to match CUtlMemory, but only used by ResetDbgInfo, so it can just return NULL
+	 
 	T* Base() { return NULL; }
 	const T* Base() const { return NULL; }
 
@@ -16200,7 +16200,7 @@ public:
 	Iterator_t First() const { return m_pBlocks ? Iterator_t(m_pBlocks, 0) : InvalidIterator(); }
 	Iterator_t Next(const Iterator_t& it) const
 	{
-		//Assert(IsValidIterator(it));
+		 
 		if (!IsValidIterator(it))
 			return InvalidIterator();
 
@@ -16212,7 +16212,7 @@ public:
 	}
 	intp GetIndex(const Iterator_t& it) const
 	{
-		//Assert(IsValidIterator(it));
+		 
 		if (!IsValidIterator(it))
 			return InvalidIndex();
 
@@ -16220,7 +16220,7 @@ public:
 	}
 	bool IsIdxAfter(intp i, const Iterator_t& it) const
 	{
-		//Assert(IsValidIterator(it));
+		 
 		if (!IsValidIterator(it))
 			return false;
 
@@ -16237,34 +16237,34 @@ public:
 	bool IsValidIterator(const Iterator_t& it) const { return it.m_pBlockHeader && it.m_nIndex >= 0 && it.m_nIndex < it.m_pBlockHeader->m_nBlockSize; }
 	Iterator_t InvalidIterator() const { return Iterator_t(NULL, INVALID_INDEX); }
 
-	// element access
+	 
 	T& operator[](intp i);
 	const T& operator[](intp i) const;
 	T& Element(intp i);
 	const T& Element(intp i) const;
 
-	// Can we use this index?
+	 
 	bool IsIdxValid(intp i) const;
 
-	// Specify the invalid ('null') index that we'll only return on failure
-	static const intp INVALID_INDEX = 0; // For use with COMPILE_TIME_ASSERT
+	 
+	static const intp INVALID_INDEX = 0;  
 	static intp InvalidIndex() { return INVALID_INDEX; }
 
-	// Size
+	 
 	int NumAllocated() const;
 	int Count() const { return NumAllocated(); }
 
-	// Grows memory by max(num,growsize), and returns the allocation index/ptr
+	 
 	void Grow(int num = 1);
 
-	// Makes sure we've got at least this much memory
+	 
 	void EnsureCapacity(int num);
 
-	// Memory deallocation
+	 
 	void Purge();
 
 protected:
-	// Fast swap - WARNING: Swap invalidates all ptr-based indices!!!
+	 
 	void Swap(CUtlFixedMemory< T >& mem);
 
 	bool IsInBlock(intp i, BlockHeader_t* pBlockHeader) const
@@ -16288,9 +16288,9 @@ protected:
 	int m_nGrowSize;
 };
 
-//-----------------------------------------------------------------------------
-// constructor, destructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T >
 CUtlFixedMemory<T>::CUtlFixedMemory(int nGrowSize, int nInitAllocationCount)
@@ -16305,9 +16305,9 @@ CUtlFixedMemory<T>::~CUtlFixedMemory()
 	Purge();
 }
 
-//-----------------------------------------------------------------------------
-// Fast swap - WARNING: Swap invalidates all ptr-based indices!!!
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T >
 void CUtlFixedMemory<T>::Swap(CUtlFixedMemory< T >& mem)
 {
@@ -16316,11 +16316,11 @@ void CUtlFixedMemory<T>::Swap(CUtlFixedMemory< T >& mem)
 	V_swap(m_nGrowSize, mem.m_nGrowSize);
 }
 
-//-----------------------------------------------------------------------------
-// Set the size by which the memory grows - round up to the next power of 2
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T >
-void CUtlFixedMemory<T>::Init(int nGrowSize /* = 0 */, int nInitSize /* = 0 */)
+void CUtlFixedMemory<T>::Init(int nGrowSize  , int nInitSize  )
 {
 	Purge();
 
@@ -16329,49 +16329,49 @@ void CUtlFixedMemory<T>::Init(int nGrowSize /* = 0 */, int nInitSize /* = 0 */)
 	Grow(nInitSize);
 }
 
-//-----------------------------------------------------------------------------
-// element access
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T >
 inline T& CUtlFixedMemory<T>::operator[](intp i)
 {
-	//Assert(IsIdxValid(i));
+	 
 	return *(T*)i;
 }
 
 template< class T >
 inline const T& CUtlFixedMemory<T>::operator[](intp i) const
 {
-	//Assert(IsIdxValid(i));
+	 
 	return *(T*)i;
 }
 
 template< class T >
 inline T& CUtlFixedMemory<T>::Element(intp i)
 {
-	//Assert(IsIdxValid(i));
+	 
 	return *(T*)i;
 }
 
 template< class T >
 inline const T& CUtlFixedMemory<T>::Element(intp i) const
 {
-	//Assert(IsIdxValid(i));
+	 
 	return *(T*)i;
 }
 
-//-----------------------------------------------------------------------------
-// Size
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T >
 inline int CUtlFixedMemory<T>::NumAllocated() const
 {
 	return m_nAllocationCount;
 }
 
-//-----------------------------------------------------------------------------
-// Is element index valid?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T >
 inline bool CUtlFixedMemory<T>::IsIdxValid(intp i) const
 {
@@ -16402,16 +16402,16 @@ void CUtlFixedMemory<T>::Grow(int num)
 		}
 		else
 		{
-			// Compute an allocation which is at least as big as a cache line...
+			 
 			nBlockSize = (31 + sizeof(T)) / sizeof(T);
-			//Assert(nBlockSize);
+			 
 		}
 	}
 	if (nBlockSize < num)
 	{
 		int n = (num + nBlockSize - 1) / nBlockSize;
-		//Assert(n * nBlockSize >= num);
-		//Assert((n - 1) * nBlockSize < num);
+		 
+		 
 		nBlockSize *= n;
 	}
 	m_nAllocationCount += nBlockSize;
@@ -16420,7 +16420,7 @@ void CUtlFixedMemory<T>::Grow(int num)
 	BlockHeader_t* RESTRICT pBlockHeader = (BlockHeader_t*)malloc(sizeof(BlockHeader_t) + nBlockSize * sizeof(T));
 	if (!pBlockHeader)
 	{
-		//Error("CUtlFixedMemory overflow!\n");
+		 
 	}
 	pBlockHeader->m_pNext = NULL;
 	pBlockHeader->m_nBlockSize = nBlockSize;
@@ -16431,7 +16431,7 @@ void CUtlFixedMemory<T>::Grow(int num)
 	}
 	else
 	{
-#if 1	// IsIdxAfter assumes that newly allocated blocks are at the end
+#if 1	 
 		BlockHeader_t* RESTRICT  pbh = m_pBlocks;
 		while (pbh->m_pNext)
 		{
@@ -16445,18 +16445,18 @@ void CUtlFixedMemory<T>::Grow(int num)
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Makes sure we've got at least this much memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T >
 inline void CUtlFixedMemory<T>::EnsureCapacity(int num)
 {
 	Grow(num - NumAllocated());
 }
 
-//-----------------------------------------------------------------------------
-// Memory deallocation
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T >
 void CUtlFixedMemory<T>::Purge()
 {
@@ -16475,9 +16475,9 @@ void CUtlFixedMemory<T>::Purge()
 
 #pragma warning (pop)
 
-// ====================================================================================================
-//  Misc/CUtlBlockMemory.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #pragma warning (push)
 #pragma warning (disable:4100)
@@ -16506,14 +16506,14 @@ template< class T, class I >
 class CUtlBlockMemory
 {
 public:
-	// constructor, destructor
+	 
 	CUtlBlockMemory(int nGrowSize = 0, int nInitSize = 0);
 	~CUtlBlockMemory();
 
-	// Set the size by which the memory grows - round up to the next power of 2
+	 
 	void Init(int nGrowSize = 0, int nInitSize = 0);
 
-	// here to match CUtlMemory, but only used by ResetDbgInfo, so it can just return NULL
+	 
 	T* Base() { return NULL; }
 	const T* Base() const { return NULL; }
 
@@ -16533,32 +16533,32 @@ public:
 	bool IsValidIterator(const Iterator_t& it) const { return IsIdxValid(it.index); }
 	Iterator_t InvalidIterator() const { return Iterator_t(InvalidIndex()); }
 
-	// element access
+	 
 	T& operator[](I i);
 	const T& operator[](I i) const;
 	T& Element(I i);
 	const T& Element(I i) const;
 
-	// Can we use this index?
+	 
 	bool IsIdxValid(I i) const;
 	static I InvalidIndex() { return (I)-1; }
 
 	void Swap(CUtlBlockMemory< T, I >& mem);
 
-	// Size
+	 
 	int NumAllocated() const;
 	int Count() const { return NumAllocated(); }
 
-	// Grows memory by max(num,growsize) rounded up to the next power of 2, and returns the allocation index/ptr
+	 
 	void Grow(int num = 1);
 
-	// Makes sure we've got at least this much memory
+	 
 	void EnsureCapacity(int num);
 
-	// Memory deallocation
+	 
 	void Purge();
 
-	// Purge all but the given number of elements
+	 
 	void Purge(int numElements);
 
 protected:
@@ -16574,9 +16574,9 @@ protected:
 	int m_nIndexShift : 5;
 };
 
-//-----------------------------------------------------------------------------
-// constructor, destructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template< class T, class I >
 CUtlBlockMemory<T, I>::CUtlBlockMemory(int nGrowSize, int nInitAllocationCount)
@@ -16591,9 +16591,9 @@ CUtlBlockMemory<T, I>::~CUtlBlockMemory()
 	Purge();
 }
 
-//-----------------------------------------------------------------------------
-// Fast swap
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 void CUtlBlockMemory<T, I>::Swap(CUtlBlockMemory< T, I >& mem)
 {
@@ -16603,17 +16603,17 @@ void CUtlBlockMemory<T, I>::Swap(CUtlBlockMemory< T, I >& mem)
 	std::swap(m_nIndexShift, mem.m_nIndexShift);
 }
 
-//-----------------------------------------------------------------------------
-// Set the size by which the memory grows - round up to the next power of 2
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
-void CUtlBlockMemory<T, I>::Init(int nGrowSize /* = 0 */, int nInitSize /* = 0 */)
+void CUtlBlockMemory<T, I>::Init(int nGrowSize  , int nInitSize  )
 {
 	Purge();
 
 	if (nGrowSize == 0)
 	{
-		// default grow size is smallest size s.t. c++ allocation overhead is ~6% of block size
+		 
 		nGrowSize = (127 + sizeof(T)) / sizeof(T);
 	}
 	nGrowSize = SmallestPowerOfTwoGreaterOrEqual(nGrowSize);
@@ -16625,18 +16625,18 @@ void CUtlBlockMemory<T, I>::Init(int nGrowSize /* = 0 */, int nInitSize /* = 0 *
 		nGrowSize >>= 1;
 		++m_nIndexShift;
 	}
-	//Assert(m_nIndexMask + 1 == (1 << m_nIndexShift));
+	 
 
 	Grow(nInitSize);
 }
 
-//-----------------------------------------------------------------------------
-// element access
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 inline T& CUtlBlockMemory<T, I>::operator[](I i)
 {
-	//Assert(IsIdxValid(i));
+	 
 	T* pBlock = m_pMemory[MajorIndex(i)];
 	return pBlock[MinorIndex(i)];
 }
@@ -16644,7 +16644,7 @@ inline T& CUtlBlockMemory<T, I>::operator[](I i)
 template< class T, class I >
 inline const T& CUtlBlockMemory<T, I>::operator[](I i) const
 {
-	//Assert(IsIdxValid(i));
+	 
 	const T* pBlock = m_pMemory[MajorIndex(i)];
 	return pBlock[MinorIndex(i)];
 }
@@ -16652,7 +16652,7 @@ inline const T& CUtlBlockMemory<T, I>::operator[](I i) const
 template< class T, class I >
 inline T& CUtlBlockMemory<T, I>::Element(I i)
 {
-	//Assert(IsIdxValid(i));
+	 
 	T* pBlock = m_pMemory[MajorIndex(i)];
 	return pBlock[MinorIndex(i)];
 }
@@ -16660,23 +16660,23 @@ inline T& CUtlBlockMemory<T, I>::Element(I i)
 template< class T, class I >
 inline const T& CUtlBlockMemory<T, I>::Element(I i) const
 {
-	//Assert(IsIdxValid(i));
+	 
 	const T* pBlock = m_pMemory[MajorIndex(i)];
 	return pBlock[MinorIndex(i)];
 }
 
-//-----------------------------------------------------------------------------
-// Size
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 inline int CUtlBlockMemory<T, I>::NumAllocated() const
 {
 	return m_nBlocks * NumElementsInBlock();
 }
 
-//-----------------------------------------------------------------------------
-// Is element index valid?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 inline bool CUtlBlockMemory<T, I>::IsIdxValid(I i) const
 {
@@ -16698,17 +16698,17 @@ void CUtlBlockMemory<T, I>::Grow(int num)
 template< class T, class I >
 void CUtlBlockMemory<T, I>::ChangeSize(int nBlocks)
 {
-	UTLBLOCKMEMORY_TRACK_FREE(); // this must stay before the recalculation of m_nBlocks, since it implicitly uses the old value
+	UTLBLOCKMEMORY_TRACK_FREE();  
 
 	int nBlocksOld = m_nBlocks;
 	m_nBlocks = nBlocks;
 
-	UTLBLOCKMEMORY_TRACK_ALLOC(); // this must stay after the recalculation of m_nBlocks, since it implicitly uses the new value
+	UTLBLOCKMEMORY_TRACK_ALLOC();  
 
 	if (m_pMemory)
 	{
-		// free old blocks if shrinking
-		// Only possible if m_pMemory is non-NULL (and avoids PVS-Studio warning)
+		 
+		 
 		for (int i = m_nBlocks; i < nBlocksOld; ++i)
 		{
 			UTLBLOCKMEMORY_TRACK_FREE();
@@ -16717,42 +16717,42 @@ void CUtlBlockMemory<T, I>::ChangeSize(int nBlocks)
 
 		MEM_ALLOC_CREDIT_CLASS();
 		m_pMemory = (T**)realloc(m_pMemory, m_nBlocks * sizeof(T*));
-		//Assert(m_pMemory);
+		 
 	}
 	else
 	{
 		MEM_ALLOC_CREDIT_CLASS();
 		m_pMemory = (T**)malloc(m_nBlocks * sizeof(T*));
-		//Assert(m_pMemory);
+		 
 	}
 
 	if (!m_pMemory)
 	{
-		//Error("CUtlBlockMemory overflow!\n");
+		 
 	}
 
-	// allocate new blocks if growing
+	 
 	int nBlockSize = NumElementsInBlock();
 	for (int i = nBlocksOld; i < m_nBlocks; ++i)
 	{
 		MEM_ALLOC_CREDIT_CLASS();
 		m_pMemory[i] = (T*)malloc(nBlockSize * sizeof(T));
-		//Assert(m_pMemory[i]);
+		 
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Makes sure we've got at least this much memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 inline void CUtlBlockMemory<T, I>::EnsureCapacity(int num)
 {
 	Grow(num - NumAllocated());
 }
 
-//-----------------------------------------------------------------------------
-// Memory deallocation
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template< class T, class I >
 void CUtlBlockMemory<T, I>::Purge()
 {
@@ -16774,13 +16774,13 @@ void CUtlBlockMemory<T, I>::Purge()
 template< class T, class I >
 void CUtlBlockMemory<T, I>::Purge(int numElements)
 {
-	//Assert(numElements >= 0);
+	 
 
 	int nAllocated = NumAllocated();
 	if (numElements > nAllocated)
 	{
-		// Ensure this isn't a grow request in disguise.
-		//Assert(numElements <= nAllocated);
+		 
+		 
 		return;
 	}
 
@@ -16794,7 +16794,7 @@ void CUtlBlockMemory<T, I>::Purge(int numElements)
 	int nBlocksOld = m_nBlocks;
 	int nBlocks = (numElements + nBlockSize - 1) / nBlockSize;
 
-	// If the number of blocks is the same as the allocated number of blocks, we are done.
+	 
 	if (nBlocks == m_nBlocks)
 		return;
 
@@ -16825,7 +16825,7 @@ public:
 	inline bool operator!() const { return false; }
 };
 
-//-------------------------------------
+ 
 
 inline bool StringLessThan(const char* const& lhs, const char* const& rhs) {
 	if (!lhs) return false;
@@ -16839,7 +16839,7 @@ inline bool CaselessStringLessThan(const char* const& lhs, const char* const& rh
 	return (stricmp(lhs, rhs) < 0);
 }
 
-// Same as CaselessStringLessThan, but it ignores differences in / and \.
+ 
 inline bool CaselessStringLessThanIgnoreSlashes(const char* const& lhs, const char* const& rhs)
 {
 	const char* pa = lhs;
@@ -16849,7 +16849,7 @@ inline bool CaselessStringLessThanIgnoreSlashes(const char* const& lhs, const ch
 		char a = *pa;
 		char b = *pb;
 
-		// Check for dir slashes.
+		 
 		if (a == '/' || a == '\\')
 		{
 			if (b != '/' && b != '\\')
@@ -16872,22 +16872,22 @@ inline bool CaselessStringLessThanIgnoreSlashes(const char* const& lhs, const ch
 		++pb;
 	}
 
-	// Filenames also must be the same length.
+	 
 	if (*pa != *pb)
 	{
-		// If pa shorter than pb then it's "less"
+		 
 		return (!*pa);
 	}
 
 	return false;
 }
 
-//-------------------------------------
-// inline these two templates to stop multiple definitions of the same code
+ 
+ 
 template <> inline bool CDefOps<const char*>::LessFunc(const char* const& lhs, const char* const& rhs) { return StringLessThan(lhs, rhs); }
 template <> inline bool CDefOps<char*>::LessFunc(char* const& lhs, char* const& rhs) { return StringLessThan(lhs, rhs); }
 
-//-------------------------------------
+ 
 
 template <typename RBTREE_T>
 void SetDefLessFunc(RBTREE_T& RBTree)
@@ -16895,9 +16895,9 @@ void SetDefLessFunc(RBTREE_T& RBTree)
 	RBTree.SetLessFunc(DefLessFunc(typename RBTREE_T::KeyType_t));
 }
 
-//-----------------------------------------------------------------------------
-// A red-black binary search tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class I >
 struct UtlRBTreeLinks_t
@@ -16923,14 +16923,14 @@ public:
 	typedef T ElemType_t;
 	typedef I IndexType_t;
 
-	// Less func typedef
-	// Returns true if the first parameter is "less" than the second
+	 
+	 
 	typedef L LessFunc_t;
 
-	// constructor, destructor
-	// Left at growSize = 0, the memory will first allocate 1 element and double in size
-	// at each increment.
-	// LessFunc_t is required, but may be set after the constructor using SetLessFunc() below
+	 
+	 
+	 
+	 
 	CUtlRBTree(int growSize = 0, int initSize = 0, const LessFunc_t& lessfunc = 0);
 	CUtlRBTree(const LessFunc_t& lessfunc);
 	~CUtlRBTree();
@@ -16939,65 +16939,65 @@ public:
 
 	void CopyFrom(const CUtlRBTree<T, I, L, M>& other);
 
-	// gets particular elements
+	 
 	T& Element(I i);
 	T const& Element(I i) const;
 	T& operator[](I i);
 	T const& operator[](I i) const;
 
-	// Gets the root
+	 
 	I  Root() const;
 
-	// Num elements
+	 
 	unsigned int Count() const;
 
-	// Max "size" of the vector
-	// it's not generally safe to iterate from index 0 to MaxElement()-1
-	// it IS safe to do so when using CUtlMemory as the allocator,
-	// but we should really remove patterns using this anyways, for safety and generality
+	 
+	 
+	 
+	 
 	I  MaxElement() const;
 
-	// Gets the children                               
+	 
 	I  Parent(I i) const;
 	I  LeftChild(I i) const;
 	I  RightChild(I i) const;
 
-	// Tests if a node is a left or right child
+	 
 	bool  IsLeftChild(I i) const;
 	bool  IsRightChild(I i) const;
 
-	// Tests if root or leaf
+	 
 	bool  IsRoot(I i) const;
 	bool  IsLeaf(I i) const;
 
-	// Checks if a node is valid and in the tree
+	 
 	bool  IsValidIndex(I i) const;
 
-	// Checks if the tree as a whole is valid
+	 
 	bool  IsValid() const;
 
-	// Invalid index
+	 
 	static I InvalidIndex();
 
-	// returns the tree depth (not a very fast operation)
+	 
 	int   Depth(I node) const;
 	int   Depth() const;
 
-	// Sets the less func
+	 
 	void SetLessFunc(const LessFunc_t& func);
 
-	// Allocation method
+	 
 	I  NewNode();
 
-	// Insert method (inserts in order)
+	 
 	I  Insert(T const& insert);
 	void Insert(const T* pArray, int nItems);
 	I  InsertIfNotFound(T const& insert);
 
-	// Find method
+	 
 	I  Find(T const& search) const;
 
-	// Remove methods
+	 
 	void     RemoveAt(I i);
 	bool     Remove(T const& remove);
 	void     RemoveAll();
@@ -17005,10 +17005,10 @@ public:
 
 	bool HasElement(T const& search) const { return Find(search) != InvalidIndex(); }
 
-	// Allocation, deletion
+	 
 	void  FreeNode(I i);
 
-	// Iteration
+	 
 	I  FirstInorder() const;
 	I  NextInorder(I i) const;
 	I  PrevInorder(I i) const;
@@ -17022,15 +17022,15 @@ public:
 	I  FirstPostorder() const;
 	I  NextPostorder(I i) const;
 
-	// If you change the search key, this can be used to reinsert the 
-	// element into the tree.
+	 
+	 
 	void	Reinsert(I elem);
 
-	// swap in place
+	 
 	void Swap(CUtlRBTree< T, I, L >& that);
 
 private:
-	// Can't copy the tree this way!
+	 
 	CUtlRBTree<T, I, L, M>& operator=(const CUtlRBTree<T, I, L, M>& other);
 
 protected:
@@ -17043,51 +17043,51 @@ protected:
 	typedef UtlRBTreeNode_t< T, I > Node_t;
 	typedef UtlRBTreeLinks_t< I > Links_t;
 
-	// Sets the children
+	 
 	void  SetParent(I i, I parent);
 	void  SetLeftChild(I i, I child);
 	void  SetRightChild(I i, I child);
 	void  LinkToParent(I i, I parent, bool isLeft);
 
-	// Gets at the links
+	 
 	Links_t const& Links(I i) const;
 	Links_t& Links(I i);
 
-	// Checks if a link is red or black
+	 
 	bool IsRed(I i) const;
 	bool IsBlack(I i) const;
 
-	// Sets/gets node color
+	 
 	NodeColor_t Color(I i) const;
 	void        SetColor(I i, NodeColor_t c);
 
-	// operations required to preserve tree balance
+	 
 	void RotateLeft(I i);
 	void RotateRight(I i);
 	void InsertRebalance(I i);
 	void RemoveRebalance(I i);
 
-	// Insertion, removal
+	 
 	I  InsertAt(I parent, bool leftchild);
 
-	// copy constructors not allowed
+	 
 	CUtlRBTree(CUtlRBTree<T, I, L, M> const& tree);
 
-	// Inserts a node into the tree, doesn't copy the data in.
+	 
 	void FindInsertionPosition(T const& insert, I& parent, bool& leftchild);
 
-	// Remove and add back an element in the tree.
+	 
 	void	Unlink(I elem);
 	void	Link(I elem);
 
-	// Used for sorting.
+	 
 	LessFunc_t m_LessFunc;
 
 	M m_Elements;
 	I m_Root;
 	I m_NumElements;
 	I m_FirstFree;
-	typename M::Iterator_t m_LastAlloc; // the last index allocated
+	typename M::Iterator_t m_LastAlloc;  
 
 	Node_t* m_pElements;
 
@@ -17102,7 +17102,7 @@ protected:
 	}
 };
 
-// this is kind of ugly, but until C++ gets templatized typedefs in C++0x, it's our only choice
+ 
 template < class T, class I = int, typename L = bool (*)(const T&, const T&)  >
 class CUtlFixedRBTree : public CUtlRBTree< T, I, L, CUtlFixedMemory< UtlRBTreeNode_t< T, I > > >
 {
@@ -17121,11 +17121,11 @@ public:
 		if (!BaseClass::Elements().IsIdxValid(i))
 			return false;
 
-#ifdef _DEBUG // it's safe to skip this here, since the only way to get indices after m_LastAlloc is to use MaxElement()
+#ifdef _DEBUG  
 		if (BaseClass::Elements().IsIdxAfter(i, this->m_LastAlloc))
 		{
-			//Assert(0);
-			return false; // don't read values that have been allocated, but not constructed
+			 
+			return false;  
 		}
 #endif
 
@@ -17136,11 +17136,11 @@ protected:
 	void ResetDbgInfo() {}
 
 private:
-	// this doesn't make sense for fixed rbtrees, since there's no useful max pointer, and the index space isn't contiguous anyways
+	 
 	I  MaxElement() const;
 };
 
-// this is kind of ugly, but until C++ gets templatized typedefs in C++0x, it's our only choice
+ 
 template < class T, class I = unsigned short, typename L = bool (*)(const T&, const T&)  >
 class CUtlBlockRBTree : public CUtlRBTree< T, I, L, CUtlBlockMemory< UtlRBTreeNode_t< T, I >, I > >
 {
@@ -17154,9 +17154,9 @@ protected:
 	void ResetDbgInfo() {}
 };
 
-//-----------------------------------------------------------------------------
-// constructor, destructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline CUtlRBTree<T, I, L, M>::CUtlRBTree(int growSize, int initSize, const LessFunc_t& lessfunc) :
@@ -17208,9 +17208,9 @@ inline void CUtlRBTree<T, I, L, M>::CopyFrom(const CUtlRBTree<T, I, L, M>& other
 	ResetDbgInfo();
 }
 
-//-----------------------------------------------------------------------------
-// gets particular elements
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline T& CUtlRBTree<T, I, L, M>::Element(I i)
@@ -17236,15 +17236,15 @@ inline T const& CUtlRBTree<T, I, L, M>::operator[](I i) const
 	return Element(i);
 }
 
-//-----------------------------------------------------------------------------
-//
-// various accessors
-//
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
 
-//-----------------------------------------------------------------------------
-// Gets the root
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline	I  CUtlRBTree<T, I, L, M>::Root() const
@@ -17252,9 +17252,9 @@ inline	I  CUtlRBTree<T, I, L, M>::Root() const
 	return m_Root;
 }
 
-//-----------------------------------------------------------------------------
-// Num elements
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline	unsigned int CUtlRBTree<T, I, L, M>::Count() const
@@ -17262,9 +17262,9 @@ inline	unsigned int CUtlRBTree<T, I, L, M>::Count() const
 	return (unsigned int)m_NumElements;
 }
 
-//-----------------------------------------------------------------------------
-// Max "size" of the vector
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline	I  CUtlRBTree<T, I, L, M>::MaxElement() const
@@ -17272,9 +17272,9 @@ inline	I  CUtlRBTree<T, I, L, M>::MaxElement() const
 	return (I)m_Elements.NumAllocated();
 }
 
-//-----------------------------------------------------------------------------
-// Gets the children                               
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline	I CUtlRBTree<T, I, L, M>::Parent(I i) const
@@ -17294,9 +17294,9 @@ inline	I CUtlRBTree<T, I, L, M>::RightChild(I i) const
 	return Links(i).m_Right;
 }
 
-//-----------------------------------------------------------------------------
-// Tests if a node is a left or right child
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline	bool CUtlRBTree<T, I, L, M>::IsLeftChild(I i) const
@@ -17310,9 +17310,9 @@ inline	bool CUtlRBTree<T, I, L, M>::IsRightChild(I i) const
 	return RightChild(Parent(i)) == i;
 }
 
-//-----------------------------------------------------------------------------
-// Tests if root or leaf
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline	bool CUtlRBTree<T, I, L, M>::IsRoot(I i) const
@@ -17326,9 +17326,9 @@ inline	bool CUtlRBTree<T, I, L, M>::IsLeaf(I i) const
 	return (LeftChild(i) == InvalidIndex()) && (RightChild(i) == InvalidIndex());
 }
 
-//-----------------------------------------------------------------------------
-// Checks if a node is valid and in the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline	bool CUtlRBTree<T, I, L, M>::IsValidIndex(I i) const
@@ -17337,14 +17337,14 @@ inline	bool CUtlRBTree<T, I, L, M>::IsValidIndex(I i) const
 		return false;
 
 	if (m_LastAlloc == m_Elements.InvalidIndex() || m_Elements.IsIdxAfter(i, m_LastAlloc))
-		return false; // don't read values that have been allocated, but not constructed
+		return false;  
 
 	return LeftChild(i) != i;
 }
 
-//-----------------------------------------------------------------------------
-// Invalid index
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline I CUtlRBTree<T, I, L, M>::InvalidIndex()
@@ -17352,9 +17352,9 @@ inline I CUtlRBTree<T, I, L, M>::InvalidIndex()
 	return (I)M::InvalidIndex();
 }
 
-//-----------------------------------------------------------------------------
-// returns the tree depth (not a very fast operation)
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline int CUtlRBTree<T, I, L, M>::Depth() const
@@ -17362,9 +17362,9 @@ inline int CUtlRBTree<T, I, L, M>::Depth() const
 	return Depth(Root());
 }
 
-//-----------------------------------------------------------------------------
-// Sets the children
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline void  CUtlRBTree<T, I, L, M>::SetParent(I i, I parent)
@@ -17384,14 +17384,14 @@ inline void  CUtlRBTree<T, I, L, M>::SetRightChild(I i, I child)
 	Links(i).m_Right = child;
 }
 
-//-----------------------------------------------------------------------------
-// Gets at the links
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline typename CUtlRBTree<T, I, L, M>::Links_t const& CUtlRBTree<T, I, L, M>::Links(I i) const
 {
-	// Sentinel node, makes life easier
+	 
 	static Links_t s_Sentinel =
 	{
 		InvalidIndex(), InvalidIndex(), InvalidIndex(), CUtlRBTree<T, I, L, M>::BLACK
@@ -17403,13 +17403,13 @@ inline typename CUtlRBTree<T, I, L, M>::Links_t const& CUtlRBTree<T, I, L, M>::L
 template < class T, class I, typename L, class M >
 inline typename CUtlRBTree<T, I, L, M>::Links_t& CUtlRBTree<T, I, L, M>::Links(I i)
 {
-	//Assert(i != InvalidIndex());
+	 
 	return *(Links_t*)&m_Elements[i];
 }
 
-//-----------------------------------------------------------------------------
-// Checks if a link is red or black
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline bool CUtlRBTree<T, I, L, M>::IsRed(I i) const
@@ -17423,9 +17423,9 @@ inline bool CUtlRBTree<T, I, L, M>::IsBlack(I i) const
 	return (Links(i).m_Tag == BLACK);
 }
 
-//-----------------------------------------------------------------------------
-// Sets/gets node color
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 inline typename CUtlRBTree<T, I, L, M>::NodeColor_t  CUtlRBTree<T, I, L, M>::Color(I i) const
@@ -17439,20 +17439,20 @@ inline void CUtlRBTree<T, I, L, M>::SetColor(I i, typename CUtlRBTree<T, I, L, M
 	Links(i).m_Tag = (I)c;
 }
 
-//-----------------------------------------------------------------------------
-// Allocates/ deallocates nodes
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 #pragma warning(push)
-#pragma warning(disable:4389) // '==' : signed/unsigned mismatch
+#pragma warning(disable:4389)  
 template < class T, class I, typename L, class M >
 I  CUtlRBTree<T, I, L, M>::NewNode()
 {
 	I elem;
 
-	// Nothing in the free list; add.
+	 
 	if (m_FirstFree == InvalidIndex())
 	{
-		//Assert(m_Elements.IsValidIterator(m_LastAlloc) || m_NumElements == 0);
+		 
 		typename M::Iterator_t it = m_Elements.IsValidIterator(m_LastAlloc) ? m_Elements.Next(m_LastAlloc) : m_Elements.First();
 		if (!m_Elements.IsValidIterator(it))
 		{
@@ -17461,15 +17461,15 @@ I  CUtlRBTree<T, I, L, M>::NewNode()
 
 			it = m_Elements.IsValidIterator(m_LastAlloc) ? m_Elements.Next(m_LastAlloc) : m_Elements.First();
 
-			//Assert(m_Elements.IsValidIterator(it));
+			 
 			if (!m_Elements.IsValidIterator(it))
 			{
-				//Error("CUtlRBTree overflow!\n");
+				 
 			}
 		}
 		m_LastAlloc = it;
 		elem = m_Elements.GetIndex(m_LastAlloc);
-		//Assert(m_Elements.IsValidIterator(m_LastAlloc));
+		 
 	}
 	else
 	{
@@ -17478,7 +17478,7 @@ I  CUtlRBTree<T, I, L, M>::NewNode()
 	}
 
 #ifdef _DEBUG
-	// reset links to invalid....
+	 
 	Links_t& node = Links(elem);
 	node.m_Left = node.m_Right = node.m_Parent = InvalidIndex();
 #endif
@@ -17493,16 +17493,16 @@ I  CUtlRBTree<T, I, L, M>::NewNode()
 template < class T, class I, typename L, class M >
 void  CUtlRBTree<T, I, L, M>::FreeNode(I i)
 {
-	//Assert(IsValidIndex(i) && (i != InvalidIndex()));
+	 
 	Destruct(&Element(i));
-	SetLeftChild(i, i); // indicates it's in not in the tree
+	SetLeftChild(i, i);  
 	SetRightChild(i, m_FirstFree);
 	m_FirstFree = i;
 }
 
-//-----------------------------------------------------------------------------
-// Rotates node i to the left
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::RotateLeft(I elem)
@@ -17529,9 +17529,9 @@ void CUtlRBTree<T, I, L, M>::RotateLeft(I elem)
 		SetParent(elem, rightchild);
 }
 
-//-----------------------------------------------------------------------------
-// Rotates node i to the right
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::RotateRight(I elem)
@@ -17558,9 +17558,9 @@ void CUtlRBTree<T, I, L, M>::RotateRight(I elem)
 		SetParent(elem, leftchild);
 }
 
-//-----------------------------------------------------------------------------
-// Rebalances the tree after an insertion
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::InsertRebalance(I elem)
@@ -17570,13 +17570,13 @@ void CUtlRBTree<T, I, L, M>::InsertRebalance(I elem)
 		I parent = Parent(elem);
 		I grandparent = Parent(parent);
 
-		/* we have a violation */
+		 
 		if (IsLeftChild(parent))
 		{
 			I uncle = RightChild(grandparent);
 			if (IsRed(uncle))
 			{
-				/* uncle is RED */
+				 
 				SetColor(parent, BLACK);
 				SetColor(uncle, BLACK);
 				SetColor(grandparent, RED);
@@ -17584,16 +17584,16 @@ void CUtlRBTree<T, I, L, M>::InsertRebalance(I elem)
 			}
 			else
 			{
-				/* uncle is BLACK */
+				 
 				if (IsRightChild(elem))
 				{
-					/* make x a left child, will change parent and grandparent */
+					 
 					elem = parent;
 					RotateLeft(elem);
 					parent = Parent(elem);
 					grandparent = Parent(parent);
 				}
-				/* recolor and rotate */
+				 
 				SetColor(parent, BLACK);
 				SetColor(grandparent, RED);
 				RotateRight(grandparent);
@@ -17601,11 +17601,11 @@ void CUtlRBTree<T, I, L, M>::InsertRebalance(I elem)
 		}
 		else
 		{
-			/* mirror image of above code */
+			 
 			I uncle = LeftChild(grandparent);
 			if (IsRed(uncle))
 			{
-				/* uncle is RED */
+				 
 				SetColor(parent, BLACK);
 				SetColor(uncle, BLACK);
 				SetColor(grandparent, RED);
@@ -17613,16 +17613,16 @@ void CUtlRBTree<T, I, L, M>::InsertRebalance(I elem)
 			}
 			else
 			{
-				/* uncle is BLACK */
+				 
 				if (IsLeftChild(elem))
 				{
-					/* make x a right child, will change parent and grandparent */
+					 
 					elem = parent;
 					RotateRight(parent);
 					parent = Parent(elem);
 					grandparent = Parent(parent);
 				}
-				/* recolor and rotate */
+				 
 				SetColor(parent, BLACK);
 				SetColor(grandparent, RED);
 				RotateLeft(grandparent);
@@ -17632,9 +17632,9 @@ void CUtlRBTree<T, I, L, M>::InsertRebalance(I elem)
 	SetColor(m_Root, BLACK);
 }
 
-//-----------------------------------------------------------------------------
-// Insert a node into the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 I CUtlRBTree<T, I, L, M>::InsertAt(I parent, bool leftchild)
@@ -17643,7 +17643,7 @@ I CUtlRBTree<T, I, L, M>::InsertAt(I parent, bool leftchild)
 	LinkToParent(i, parent, leftchild);
 	++m_NumElements;
 
-	//Assert(IsValid());
+	 
 
 	return i;
 }
@@ -17656,7 +17656,7 @@ void CUtlRBTree<T, I, L, M>::LinkToParent(I i, I parent, bool isLeft)
 	elem.m_Left = elem.m_Right = InvalidIndex();
 	elem.m_Tag = RED;
 
-	/* insert node in tree */
+	 
 	if (parent != InvalidIndex())
 	{
 		if (isLeft)
@@ -17672,9 +17672,9 @@ void CUtlRBTree<T, I, L, M>::LinkToParent(I i, I parent, bool isLeft)
 	InsertRebalance(i);
 }
 
-//-----------------------------------------------------------------------------
-// Rebalance the tree after a deletion
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::RemoveRebalance(I elem)
@@ -17683,10 +17683,10 @@ void CUtlRBTree<T, I, L, M>::RemoveRebalance(I elem)
 	{
 		I parent = Parent(elem);
 
-		// If elem is the left child of the parent
+		 
 		if (elem == LeftChild(parent))
 		{
-			// Get our sibling
+			 
 			I sibling = RightChild(parent);
 			if (IsRed(sibling))
 			{
@@ -17694,7 +17694,7 @@ void CUtlRBTree<T, I, L, M>::RemoveRebalance(I elem)
 				SetColor(parent, RED);
 				RotateLeft(parent);
 
-				// We may have a new parent now
+				 
 				parent = Parent(elem);
 				sibling = RightChild(parent);
 			}
@@ -17712,7 +17712,7 @@ void CUtlRBTree<T, I, L, M>::RemoveRebalance(I elem)
 					SetColor(sibling, RED);
 					RotateRight(sibling);
 
-					// rotation may have changed this
+					 
 					parent = Parent(elem);
 					sibling = RightChild(parent);
 				}
@@ -17725,7 +17725,7 @@ void CUtlRBTree<T, I, L, M>::RemoveRebalance(I elem)
 		}
 		else
 		{
-			// Elem is the right child of the parent
+			 
 			I sibling = LeftChild(parent);
 			if (IsRed(sibling))
 			{
@@ -17733,7 +17733,7 @@ void CUtlRBTree<T, I, L, M>::RemoveRebalance(I elem)
 				SetColor(parent, RED);
 				RotateRight(parent);
 
-				// We may have a new parent now
+				 
 				parent = Parent(elem);
 				sibling = LeftChild(parent);
 			}
@@ -17751,7 +17751,7 @@ void CUtlRBTree<T, I, L, M>::RemoveRebalance(I elem)
 					SetColor(sibling, RED);
 					RotateLeft(sibling);
 
-					// rotation may have changed this
+					 
 					parent = Parent(elem);
 					sibling = LeftChild(parent);
 				}
@@ -17776,24 +17776,24 @@ void CUtlRBTree<T, I, L, M>::Unlink(I elem)
 		if ((LeftChild(elem) == InvalidIndex()) ||
 			(RightChild(elem) == InvalidIndex()))
 		{
-			/* y has a NIL node as a child */
+			 
 			y = elem;
 		}
 		else
 		{
-			/* find tree successor with a NIL node as a child */
+			 
 			y = RightChild(elem);
 			while (LeftChild(y) != InvalidIndex())
 				y = LeftChild(y);
 		}
 
-		/* x is y's only child */
+		 
 		if (LeftChild(y) != InvalidIndex())
 			x = LeftChild(y);
 		else
 			x = RightChild(y);
 
-		/* remove y from the parent chain */
+		 
 		if (x != InvalidIndex())
 			SetParent(x, Parent(y));
 		if (!IsRoot(y))
@@ -17806,12 +17806,12 @@ void CUtlRBTree<T, I, L, M>::Unlink(I elem)
 		else
 			m_Root = x;
 
-		// need to store this off now, we'll be resetting y's color
+		 
 		NodeColor_t ycolor = Color(y);
 		if (y != elem)
 		{
-			// Standard implementations copy the data around, we cannot here.
-			// Hook in y to link to the same stuff elem used to.
+			 
+			 
 			SetParent(y, Parent(elem));
 			SetRightChild(y, RightChild(elem));
 			SetLeftChild(y, LeftChild(elem));
@@ -17849,13 +17849,13 @@ void CUtlRBTree<T, I, L, M>::Link(I elem)
 
 		LinkToParent(elem, parent, leftchild);
 
-		//Assert(IsValid());
+		 
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Delete a node from the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::RemoveAt(I elem)
@@ -17867,13 +17867,13 @@ void CUtlRBTree<T, I, L, M>::RemoveAt(I elem)
 		FreeNode(elem);
 		--m_NumElements;
 
-		//Assert(IsValid());
+		 
 	}
 }
 
-//-----------------------------------------------------------------------------
-// remove a node in the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M > bool CUtlRBTree<T, I, L, M>::Remove(T const& search)
 {
@@ -17886,29 +17886,29 @@ template < class T, class I, typename L, class M > bool CUtlRBTree<T, I, L, M>::
 	return false;
 }
 
-//-----------------------------------------------------------------------------
-// Removes all nodes from the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::RemoveAll()
 {
-	// Have to do some convoluted stuff to invoke the destructor on all
-	// valid elements for the multilist case (since we don't have all elements
-	// connected to each other in a list).
+	 
+	 
+	 
 
 	if (m_LastAlloc == m_Elements.InvalidIterator())
 	{
-		//Assert(m_Root == InvalidIndex());
-		//Assert(m_FirstFree == InvalidIndex());
-		//Assert(m_NumElements == 0);
+		 
+		 
+		 
 		return;
 	}
 
 	for (typename M::Iterator_t it = m_Elements.First(); it != m_Elements.InvalidIterator(); it = m_Elements.Next(it))
 	{
 		I i = m_Elements.GetIndex(it);
-		if (IsValidIndex(i)) // skip elements in the free list
+		if (IsValidIndex(i))  
 		{
 			Destruct(&Element(i));
 			SetRightChild(i, m_FirstFree);
@@ -17917,24 +17917,24 @@ void CUtlRBTree<T, I, L, M>::RemoveAll()
 		}
 
 		if (it == m_LastAlloc)
-			break; // don't destruct elements that haven't ever been constucted
+			break;  
 	}
 
-	// Clear everything else out
+	 
 	m_Root = InvalidIndex();
-	// Technically, this iterator could become invalid. It will not, because it's 
-	// always the same iterator. If we don't clear this here, the state of this
-	// container will be invalid after we start inserting elements again.
+	 
+	 
+	 
 	m_LastAlloc = m_Elements.InvalidIterator();
 	m_FirstFree = InvalidIndex();
 	m_NumElements = 0;
 
-	//Assert(IsValid());
+	 
 }
 
-//-----------------------------------------------------------------------------
-// Removes all nodes from the tree and purges memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::Purge()
@@ -17943,9 +17943,9 @@ void CUtlRBTree<T, I, L, M>::Purge()
 	m_Elements.Purge();
 }
 
-//-----------------------------------------------------------------------------
-// iteration
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 I CUtlRBTree<T, I, L, M>::FirstInorder() const
@@ -17959,8 +17959,8 @@ I CUtlRBTree<T, I, L, M>::FirstInorder() const
 template < class T, class I, typename L, class M >
 I CUtlRBTree<T, I, L, M>::NextInorder(I i) const
 {
-	// Don't go into an infinite loop if it's a bad index
-	//Assert(IsValidIndex(i));
+	 
+	 
 	if (!IsValidIndex(i))
 		return InvalidIndex();
 
@@ -17985,8 +17985,8 @@ I CUtlRBTree<T, I, L, M>::NextInorder(I i) const
 template < class T, class I, typename L, class M >
 I CUtlRBTree<T, I, L, M>::PrevInorder(I i) const
 {
-	// Don't go into an infinite loop if it's a bad index
-	//Assert(IsValidIndex(i));
+	 
+	 
 	if (!IsValidIndex(i))
 		return InvalidIndex();
 
@@ -18046,7 +18046,7 @@ I CUtlRBTree<T, I, L, M>::NextPreorder(I i) const
 template < class T, class I, typename L, class M >
 I CUtlRBTree<T, I, L, M>::PrevPreorder(I i) const
 {
-	//Assert(0);  // not implemented yet
+	 
 	return InvalidIndex();
 }
 
@@ -18112,9 +18112,9 @@ void CUtlRBTree<T, I, L, M>::Reinsert(I elem)
 	Link(elem);
 }
 
-//-----------------------------------------------------------------------------
-// returns the tree depth (not a very fast operation)
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 int CUtlRBTree<T, I, L, M>::Depth(I node) const
@@ -18127,11 +18127,11 @@ int CUtlRBTree<T, I, L, M>::Depth(I node) const
 	return Max(depthright, depthleft) + 1;
 }
 
-//#define UTLTREE_PARANOID
+ 
 
-//-----------------------------------------------------------------------------
-// Makes sure the tree is valid after every operation
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 bool CUtlRBTree<T, I, L, M>::IsValid() const
@@ -18150,8 +18150,8 @@ bool CUtlRBTree<T, I, L, M>::IsValid() const
 
 #ifdef UTLTREE_PARANOID
 
-	// First check to see that mNumEntries matches reality.
-	// count items on the free list
+	 
+	 
 	int numFree = 0;
 	for (int i = m_FirstFree; i != InvalidIndex(); i = RightChild(i))
 	{
@@ -18160,8 +18160,8 @@ bool CUtlRBTree<T, I, L, M>::IsValid() const
 			return false;
 	}
 
-	// iterate over all elements, looking for validity 
-	// based on the self pointers
+	 
+	 
 	int nElements = 0;
 	int numFree2 = 0;
 	for (M::Iterator_t it = m_Elements.First(); it != m_Elements.InvalidIterator(); it = m_Elements.Next(it))
@@ -18210,14 +18210,14 @@ bool CUtlRBTree<T, I, L, M>::IsValid() const
 	if (nElements != m_NumElements)
 		return false;
 
-#endif // UTLTREE_PARANOID
+#endif  
 
 	return true;
 }
 
-//-----------------------------------------------------------------------------
-// Sets the less func
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::SetLessFunc(const typename CUtlRBTree<T, I, L, M>::LessFunc_t& func)
@@ -18228,22 +18228,22 @@ void CUtlRBTree<T, I, L, M>::SetLessFunc(const typename CUtlRBTree<T, I, L, M>::
 	}
 	else if (Count() > 0)
 	{
-		// need to re-sort the tree here....
-		//Assert(0);
+		 
+		 
 	}
 }
 
-//-----------------------------------------------------------------------------
-// inserts a node into the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
-// Inserts a node into the tree, doesn't copy the data in.
+ 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::FindInsertionPosition(T const& insert, I& parent, bool& leftchild)
 {
-	//Assert(m_LessFunc);
+	 
 
-	/* find where node belongs */
+	 
 	I current = m_Root;
 	parent = InvalidIndex();
 	leftchild = false;
@@ -18264,7 +18264,7 @@ void CUtlRBTree<T, I, L, M>::FindInsertionPosition(T const& insert, I& parent, b
 template < class T, class I, typename L, class M >
 I CUtlRBTree<T, I, L, M>::Insert(T const& insert)
 {
-	// use copy constructor to copy it in
+	 
 	I parent;
 	bool leftchild;
 	FindInsertionPosition(insert, parent, leftchild);
@@ -18285,7 +18285,7 @@ void CUtlRBTree<T, I, L, M>::Insert(const T* pArray, int nItems)
 template < class T, class I, typename L, class M >
 I CUtlRBTree<T, I, L, M>::InsertIfNotFound(T const& insert)
 {
-	// use copy constructor to copy it in
+	 
 	I parent;
 	bool leftchild;
 
@@ -18304,7 +18304,7 @@ I CUtlRBTree<T, I, L, M>::InsertIfNotFound(T const& insert)
 			leftchild = false; current = RightChild(current);
 		}
 		else
-			// Match found, no insertion
+			 
 			return InvalidIndex();
 	}
 
@@ -18313,13 +18313,13 @@ I CUtlRBTree<T, I, L, M>::InsertIfNotFound(T const& insert)
 	return newNode;
 }
 
-//-----------------------------------------------------------------------------
-// finds a node in the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template < class T, class I, typename L, class M >
 I CUtlRBTree<T, I, L, M>::Find(T const& search) const
 {
-	//Assert(m_LessFunc);
+	 
 
 	I current = m_Root;
 	while (current != InvalidIndex())
@@ -18334,9 +18334,9 @@ I CUtlRBTree<T, I, L, M>::Find(T const& search) const
 	return current;
 }
 
-//-----------------------------------------------------------------------------
-// swap in place
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template < class T, class I, typename L, class M >
 void CUtlRBTree<T, I, L, M>::Swap(CUtlRBTree< T, I, L >& that)
 {
@@ -18347,8 +18347,8 @@ void CUtlRBTree<T, I, L, M>::Swap(CUtlRBTree< T, I, L >& that)
 	V_swap(m_FirstFree, that.m_FirstFree);
 	V_swap(m_pElements, that.m_pElements);
 	V_swap(m_LastAlloc, that.m_LastAlloc);
-	//Assert(IsValid());
-	//Assert(m_Elements.IsValidIterator(m_LastAlloc) || (m_NumElements == 0 && m_FirstFree == InvalidIndex()));
+	 
+	 
 }
 
 #pragma warning (pop)
@@ -18362,11 +18362,11 @@ void CUtlRBTree<T, I, L, M>::Swap(CUtlRBTree< T, I, L >& that)
 struct base_utlmap_t
 {
 public:
-	// This enum exists so that FOR_EACH_MAP and FOR_EACH_MAP_FAST cannot accidentally
-	// be used on a type that is not a CUtlMap. If the code compiles then all is well.
-	// The check for IsUtlMap being true should be free.
-	// Using an enum rather than a static const bool ensures that this trick works even
-	// with optimizations disabled on gcc.
+	 
+	 
+	 
+	 
+	 
 	enum CompileTimeCheck
 	{
 		IsUtlMap = 1
@@ -18381,14 +18381,14 @@ public:
 	typedef T ElemType_t;
 	typedef I IndexType_t;
 
-	// Less func typedef
-	// Returns true if the first parameter is "less" than the second
+	 
+	 
 	typedef bool (*LessFunc_t)(const KeyType_t&, const KeyType_t&);
 
-	// constructor, destructor
-	// Left at growSize = 0, the memory will first allocate 1 element and double in size
-	// at each increment.
-	// LessFunc_t is required, but may be set after the constructor using SetLessFunc() below
+	 
+	 
+	 
+	 
 	CUtlMap(int growSize = 0, int initSize = 0, LessFunc_t lessfunc = 0)
 		: m_Tree(growSize, initSize, CKeyLess(lessfunc))
 	{
@@ -18401,7 +18401,7 @@ public:
 
 	void EnsureCapacity(int num) { m_Tree.EnsureCapacity(num); }
 
-	// gets particular elements
+	 
 	ElemType_t& Element(IndexType_t i) { return m_Tree.Element(i).elem; }
 	const ElemType_t& Element(IndexType_t i) const { return m_Tree.Element(i).elem; }
 	ElemType_t& operator[](IndexType_t i) { return m_Tree.Element(i).elem; }
@@ -18409,28 +18409,28 @@ public:
 	KeyType_t& Key(IndexType_t i) { return m_Tree.Element(i).key; }
 	const KeyType_t& Key(IndexType_t i) const { return m_Tree.Element(i).key; }
 
-	// Num elements
+	 
 	unsigned int Count() const { return m_Tree.Count(); }
 
-	// Max "size" of the vector
+	 
 	IndexType_t  MaxElement() const { return m_Tree.MaxElement(); }
 
-	// Checks if a node is valid and in the map
+	 
 	bool  IsValidIndex(IndexType_t i) const { return m_Tree.IsValidIndex(i); }
 
-	// Checks if the map as a whole is valid
+	 
 	bool  IsValid() const { return m_Tree.IsValid(); }
 
-	// Invalid index
+	 
 	static IndexType_t InvalidIndex() { return CTree::InvalidIndex(); }
 
-	// Sets the less func
+	 
 	void SetLessFunc(LessFunc_t func)
 	{
 		m_Tree.SetLessFunc(CKeyLess(func));
 	}
 
-	// Insert method (inserts in order)
+	 
 	IndexType_t  Insert(const KeyType_t& key, const ElemType_t& insert)
 	{
 		Node_t node;
@@ -18446,7 +18446,7 @@ public:
 		return m_Tree.Insert(node);
 	}
 
-	// Find method
+	 
 	IndexType_t  Find(const KeyType_t& key) const
 	{
 		Node_t dummyNode;
@@ -18454,7 +18454,7 @@ public:
 		return m_Tree.Find(dummyNode);
 	}
 
-	// Remove methods
+	 
 	void     RemoveAt(IndexType_t i) { m_Tree.RemoveAt(i); }
 	bool     Remove(const KeyType_t& key)
 	{
@@ -18466,17 +18466,17 @@ public:
 	void     RemoveAll() { m_Tree.RemoveAll(); }
 	void     Purge() { m_Tree.Purge(); }
 
-	// Purges the list and calls delete on each element in it.
+	 
 	void PurgeAndDeleteElements();
 
-	// Iteration
+	 
 	IndexType_t  FirstInorder() const { return m_Tree.FirstInorder(); }
 	IndexType_t  NextInorder(IndexType_t i) const { return m_Tree.NextInorder(i); }
 	IndexType_t  PrevInorder(IndexType_t i) const { return m_Tree.PrevInorder(i); }
 	IndexType_t  LastInorder() const { return m_Tree.LastInorder(); }
 
-	// If you change the search key, this can be used to reinsert the 
-	// element into the map.
+	 
+	 
 	void	Reinsert(const KeyType_t& key, IndexType_t i)
 	{
 		m_Tree[i].key = key;
@@ -18542,9 +18542,9 @@ protected:
 	CTree 	   m_Tree;
 };
 
-//-----------------------------------------------------------------------------
+ 
 
-// Purges the list and calls delete on each element in it.
+ 
 template< typename K, typename T, typename I >
 inline void CUtlMap<K, T, I>::PurgeAndDeleteElements()
 {
@@ -18559,11 +18559,11 @@ inline void CUtlMap<K, T, I>::PurgeAndDeleteElements()
 	Purge();
 }
 
-//-----------------------------------------------------------------------------
+ 
 
-// This is horrible and slow and meant to be used only when you're dealing with really
-// non-time/memory-critical code and desperately want to copy a whole map element-by-element
-// for whatever reason.
+ 
+ 
+ 
 template < typename K, typename T, typename I >
 void DeepCopyMap(const CUtlMap<K, T, I>& pmapIn, CUtlMap<K, T, I>* out_pmapOut)
 {
@@ -18593,61 +18593,61 @@ template <class T, class I = int >
 class CUtlDict
 {
 public:
-	// constructor, destructor
-	// Left at growSize = 0, the memory will first allocate 1 element and double in size
-	// at each increment.
+	 
+	 
+	 
 	CUtlDict(int compareType = k_eDictCompareTypeCaseInsensitive, int growSize = 0, int initSize = 0);
 	~CUtlDict();
 
 	void EnsureCapacity(int);
 
-	// gets particular elements
+	 
 	T& Element(I i);
 	const T& Element(I i) const;
 	T& operator[](I i);
 	const T& operator[](I i) const;
 
-	// gets element names
+	 
 	char* GetElementName(I i);
 	char const* GetElementName(I i) const;
 
 	void		SetElementName(I i, char const* pName);
 
-	// Number of elements
+	 
 	unsigned int Count() const;
 
-	// Number of allocated slots
+	 
 	I MaxElement() const;
 
-	// Checks if a node is valid and in the tree
+	 
 	bool  IsValidIndex(I i) const;
 
-	// Invalid index
+	 
 	static I InvalidIndex();
 
-	// Insert method (inserts in order)
+	 
 	I  Insert(const char* pName, const T& element);
 	I  Insert(const char* pName);
 
-	// Find method
+	 
 	I  Find(const char* pName) const;
 	bool HasElement(const char* pName) const;
 
-	// Remove methods
+	 
 	void	RemoveAt(I i);
 	void	Remove(const char* pName);
 	void	RemoveAll();
 
-	// Purge memory
+	 
 	void	Purge();
-	void	PurgeAndDeleteElements();	// Call delete on each element.
+	void	PurgeAndDeleteElements();	 
 
-	// Iteration methods
+	 
 	I		First() const;
 	I		Next(I i) const;
 
-	// Nested typedefs, for code that might need 
-	// to fish out the index type from a given dict
+	 
+	 
 	typedef I IndexType_t;
 
 protected:
@@ -18655,9 +18655,9 @@ protected:
 	DictElementMap_t m_Elements;
 };
 
-//-----------------------------------------------------------------------------
-// constructor, destructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 CUtlDict<T, I>::CUtlDict(int compareType, int growSize, int initSize) : m_Elements(growSize, initSize)
 {
@@ -18687,9 +18687,9 @@ inline void CUtlDict<T, I>::EnsureCapacity(int num)
 	return m_Elements.EnsureCapacity(num);
 }
 
-//-----------------------------------------------------------------------------
-// gets particular elements
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 inline T& CUtlDict<T, I>::Element(I i)
 {
@@ -18702,9 +18702,9 @@ inline const T& CUtlDict<T, I>::Element(I i) const
 	return m_Elements[i];
 }
 
-//-----------------------------------------------------------------------------
-// gets element names
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 inline char* CUtlDict<T, I>::GetElementName(I i)
 {
@@ -18733,52 +18733,52 @@ template <class T, class I>
 inline void CUtlDict<T, I>::SetElementName(I i, char const* pName)
 {
 	MEM_ALLOC_CREDIT_CLASS();
-	// TODO:  This makes a copy of the old element
-	// TODO:  This relies on the rb tree putting the most recently
-	//  removed element at the head of the insert list
+	 
+	 
+	 
 	free((void*)m_Elements.Key(i));
 	m_Elements.Reinsert(strdup(pName), i);
 }
 
-//-----------------------------------------------------------------------------
-// Num elements
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 inline	unsigned int CUtlDict<T, I>::Count() const
 {
 	return m_Elements.Count();
 }
 
-//-----------------------------------------------------------------------------
-// Number of allocated slots
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 inline I CUtlDict<T, I>::MaxElement() const
 {
 	return m_Elements.MaxElement();
 }
 
-//-----------------------------------------------------------------------------
-// Checks if a node is valid and in the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 inline	bool CUtlDict<T, I>::IsValidIndex(I i) const
 {
 	return m_Elements.IsValidIndex(i);
 }
 
-//-----------------------------------------------------------------------------
-// Invalid index
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 inline I CUtlDict<T, I>::InvalidIndex()
 {
 	return DictElementMap_t::InvalidIndex();
 }
 
-//-----------------------------------------------------------------------------
-// Delete a node from the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 void CUtlDict<T, I>::RemoveAt(I elem)
 {
@@ -18786,9 +18786,9 @@ void CUtlDict<T, I>::RemoveAt(I elem)
 	m_Elements.RemoveAt(elem);
 }
 
-//-----------------------------------------------------------------------------
-// remove a node in the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I> void CUtlDict<T, I>::Remove(const char* search)
 {
 	I node = Find(search);
@@ -18798,9 +18798,9 @@ template <class T, class I> void CUtlDict<T, I>::Remove(const char* search)
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Removes all nodes from the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 void CUtlDict<T, I>::RemoveAll()
 {
@@ -18823,7 +18823,7 @@ void CUtlDict<T, I>::Purge()
 template <class T, class I>
 void CUtlDict<T, I>::PurgeAndDeleteElements()
 {
-	// Delete all the elements.
+	 
 	I index = m_Elements.FirstInorder();
 	while (index != m_Elements.InvalidIndex())
 	{
@@ -18835,9 +18835,9 @@ void CUtlDict<T, I>::PurgeAndDeleteElements()
 	m_Elements.RemoveAll();
 }
 
-//-----------------------------------------------------------------------------
-// inserts a node into the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 I CUtlDict<T, I>::Insert(const char* pName, const T& element)
 {
@@ -18852,9 +18852,9 @@ I CUtlDict<T, I>::Insert(const char* pName)
 	return m_Elements.Insert(strdup(pName));
 }
 
-//-----------------------------------------------------------------------------
-// finds a node in the tree
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 I CUtlDict<T, I>::Find(const char* pName) const
 {
@@ -18865,9 +18865,9 @@ I CUtlDict<T, I>::Find(const char* pName) const
 		return InvalidIndex();
 }
 
-//-----------------------------------------------------------------------------
-// returns true if we already have this node
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 bool CUtlDict<T, I>::HasElement(const char* pName) const
 {
@@ -18877,9 +18877,9 @@ bool CUtlDict<T, I>::HasElement(const char* pName) const
 		return false;
 }
 
-//-----------------------------------------------------------------------------
-// Iteration methods
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class I>
 I CUtlDict<T, I>::First() const
 {
@@ -18892,9 +18892,9 @@ I CUtlDict<T, I>::Next(I i) const
 	return m_Elements.NextInorder(i);
 }
 
-// ====================================================================================================
-//  Misc/CUtlLinkedList.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define FOR_EACH_LL( listName, iteratorName ) \
 	for( int iteratorName=(listName).Head(); (listName).IsUtlLinkedList && iteratorName != (listName).InvalidIndex(); iteratorName = (listName).Next( iteratorName ) )
@@ -18907,7 +18907,7 @@ struct UtlLinkedListElem_t
 	I  m_Next;
 
 private:
-	// No copy constructor for these...
+	 
 	UtlLinkedListElem_t(const UtlLinkedListElem_t&);
 };
 
@@ -18916,33 +18916,33 @@ class CUtlLinkedList
 {
 public:
 	typedef T ElemType_t;
-	typedef S IndexType_t; // should really be called IndexStorageType_t, but that would be a huge change
+	typedef S IndexType_t;  
 	typedef I IndexLocalType_t;
 	typedef M MemoryAllocator_t;
-	static const bool IsUtlLinkedList = true; // Used to match this at compiletime 
+	static const bool IsUtlLinkedList = true;  
 
-	// constructor, destructor
+	 
 	CUtlLinkedList(int growSize = 0, int initSize = 0);
 	~CUtlLinkedList();
 
-	// gets particular elements
+	 
 	T& Element(I i);
 	T const& Element(I i) const;
 	T& operator[](I i);
 	T const& operator[](I i) const;
 
-	// Make sure we have a particular amount of memory
+	 
 	void EnsureCapacity(int num);
 
 	void SetGrowSize(int growSize);
 
-	// Memory deallocation
+	 
 	void Purge();
 
-	// Delete all the elements then call Purge.
+	 
 	void PurgeAndDeleteElements();
 
-	// Insertion methods....
+	 
 	I	InsertBefore(I before);
 	I	InsertAfter(I after);
 	I	AddToHead();
@@ -18953,38 +18953,38 @@ public:
 	I	AddToHead(T const& src);
 	I	AddToTail(T const& src);
 
-	// Find an element and return its index or InvalidIndex() if it couldn't be found.
+	 
 	I		Find(const T& src) const;
 
-	// Look for the element. If it exists, remove it and return true. Otherwise, return false.
+	 
 	bool	FindAndRemove(const T& src);
 
-	// Removal methods
+	 
 	void	Remove(I elem);
 	void	RemoveAll();
 
-	// Allocation/deallocation methods
-	// If multilist == true, then list list may contain many
-	// non-connected lists, and IsInList and Head + Tail are meaningless...
+	 
+	 
+	 
 	I		Alloc(bool multilist = false);
 	void	Free(I elem);
 
-	// list modification
+	 
 	void	LinkBefore(I before, I elem);
 	void	LinkAfter(I after, I elem);
 	void	Unlink(I elem);
 	void	LinkToHead(I elem);
 	void	LinkToTail(I elem);
 
-	// invalid index (M will never allocate an element at this index)
+	 
 	inline static S  InvalidIndex() { return (S)M::InvalidIndex(); }
 
-	// Is a given index valid to use? (representible by S and not the invalid index)
+	 
 	static bool IndexInRange(I index);
 
 	inline static size_t ElementSize() { return sizeof(ListElem_t); }
 
-	// list statistics
+	 
 	int	Count() const;
 	inline bool IsEmpty(void) const
 	{
@@ -18994,13 +18994,13 @@ public:
 	I	MaxElementIndex() const;
 	I	NumAllocated(void) const { return m_NumAlloced; }
 
-	// Traversing the list
+	 
 	I  Head() const;
 	I  Tail() const;
 	I  Previous(I i) const;
 	I  Next(I i) const;
 
-	// STL compatible const_iterator class
+	 
 	template < typename List_t >
 	class _CUtlLinkedList_constiterator_t
 	{
@@ -19008,42 +19008,42 @@ public:
 		typedef typename List_t::ElemType_t ElemType_t;
 		typedef typename List_t::IndexType_t IndexType_t;
 
-		// Default constructor -- gives a currently unusable iterator.
+		 
 		_CUtlLinkedList_constiterator_t()
 			: m_list(0)
 			, m_index(List_t::InvalidIndex())
 		{
 		}
-		// Normal constructor.
+		 
 		_CUtlLinkedList_constiterator_t(const List_t& list, IndexType_t index)
 			: m_list(&list)
 			, m_index(index)
 		{
 		}
 
-		// Pre-increment operator++. This is the most efficient increment
-		// operator so it should always be used.
+		 
+		 
 		_CUtlLinkedList_constiterator_t& operator++()
 		{
 			m_index = m_list->Next(m_index);
 			return *this;
 		}
-		// Post-increment operator++. This is less efficient than pre-increment.
+		 
 		_CUtlLinkedList_constiterator_t operator++(int)
 		{
-			// Copy ourselves.
+			 
 			_CUtlLinkedList_constiterator_t temp = *this;
-			// Increment ourselves.
+			 
 			++*this;
-			// Return the copy.
+			 
 			return temp;
 		}
 
-		// Pre-decrement operator--. This is the most efficient decrement
-		// operator so it should always be used.
+		 
+		 
 		_CUtlLinkedList_constiterator_t& operator--()
 		{
-			//Assert(m_index != m_list->Head());
+			 
 			if (m_index == m_list->InvalidIndex())
 			{
 				m_index = m_list->Tail();
@@ -19054,26 +19054,26 @@ public:
 			}
 			return *this;
 		}
-		// Post-decrement operator--. This is less efficient than post-decrement.
+		 
 		_CUtlLinkedList_constiterator_t operator--(int)
 		{
-			// Copy ourselves.
+			 
 			_CUtlLinkedList_constiterator_t temp = *this;
-			// Decrement ourselves.
+			 
 			--*this;
-			// Return the copy.
+			 
 			return temp;
 		}
 
 		bool operator==(const _CUtlLinkedList_constiterator_t& other) const
 		{
-			//Assert(m_list == other.m_list);
+			 
 			return m_index == other.m_index;
 		}
 
 		bool operator!=(const _CUtlLinkedList_constiterator_t& other) const
 		{
-			//Assert(m_list == other.m_list);
+			 
 			return m_index != other.m_index;
 		}
 
@@ -19088,14 +19088,14 @@ public:
 		}
 
 	protected:
-		// Use a pointer rather than a reference so that we can support
-		// assignment of iterators.
+		 
+		 
 		const List_t* m_list;
 		IndexType_t m_index;
 	};
 
-	// STL compatible iterator class, using derivation so that a non-const
-	// list can return a const_iterator.
+	 
+	 
 	template < typename List_t >
 	class _CUtlLinkedList_iterator_t : public _CUtlLinkedList_constiterator_t< List_t >
 	{
@@ -19104,39 +19104,39 @@ public:
 		typedef typename List_t::IndexType_t IndexType_t;
 		typedef _CUtlLinkedList_constiterator_t< List_t > Base;
 
-		// Default constructor -- gives a currently unusable iterator.
+		 
 		_CUtlLinkedList_iterator_t()
 		{
 		}
-		// Normal constructor.
+		 
 		_CUtlLinkedList_iterator_t(const List_t& list, IndexType_t index)
 			: _CUtlLinkedList_constiterator_t< List_t >(list, index)
 		{
 		}
 
-		// Pre-increment operator++. This is the most efficient increment
-		// operator so it should always be used.
+		 
+		 
 		_CUtlLinkedList_iterator_t& operator++()
 		{
 			Base::m_index = Base::m_list->Next(Base::m_index);
 			return *this;
 		}
-		// Post-increment operator++. This is less efficient than pre-increment.
+		 
 		_CUtlLinkedList_iterator_t operator++(int)
 		{
-			// Copy ourselves.
+			 
 			_CUtlLinkedList_iterator_t temp = *this;
-			// Increment ourselves.
+			 
 			++*this;
-			// Return the copy.
+			 
 			return temp;
 		}
 
-		// Pre-decrement operator--. This is the most efficient decrement
-		// operator so it should always be used.
+		 
+		 
 		_CUtlLinkedList_iterator_t& operator--()
 		{
-			//Assert(Base::m_index != Base::m_list->Head());
+			 
 			if (Base::m_index == Base::m_list->InvalidIndex())
 			{
 				Base::m_index = Base::m_list->Tail();
@@ -19147,21 +19147,21 @@ public:
 			}
 			return *this;
 		}
-		// Post-decrement operator--. This is less efficient than post-decrement.
+		 
 		_CUtlLinkedList_iterator_t operator--(int)
 		{
-			// Copy ourselves.
+			 
 			_CUtlLinkedList_iterator_t temp = *this;
-			// Decrement ourselves.
+			 
 			--*this;
-			// Return the copy.
+			 
 			return temp;
 		}
 
 		ElemType_t& operator*() const
 		{
-			// Const_cast to allow sharing the implementation with the
-			// base class.
+			 
+			 
 			List_t* pMutableList = const_cast<List_t*>(Base::m_list);
 			return pMutableList->Element(Base::m_index);
 		}
@@ -19192,36 +19192,36 @@ public:
 		return iterator(*this, InvalidIndex());
 	}
 
-	// Are nodes in the list or valid?
+	 
 	bool  IsValidIndex(I i) const;
 	bool  IsInList(I i) const;
 
 protected:
 
-	// What the linked list element looks like
+	 
 	typedef UtlLinkedListElem_t<T, S>  ListElem_t;
 
-	// constructs the class
+	 
 	I		AllocInternal(bool multilist = false);
 	void ConstructList();
 
-	// Gets at the list element....
+	 
 	ListElem_t& InternalElement(I i) { return m_Memory[i]; }
 	ListElem_t const& InternalElement(I i) const { return m_Memory[i]; }
 
-	// copy constructors not allowed
+	 
 	CUtlLinkedList(CUtlLinkedList<T, S, ML, I, M> const& list) { Assert(0); }
 
 	M	m_Memory;
 	I	m_Head;
 	I	m_Tail;
 	I	m_FirstFree;
-	I	m_ElementCount;		// The number actually in the list
-	I	m_NumAlloced;		// The number of allocated elements
-	typename M::Iterator_t	m_LastAlloc; // the last index allocated
+	I	m_ElementCount;		 
+	I	m_NumAlloced;		 
+	typename M::Iterator_t	m_LastAlloc;  
 
-	// For debugging purposes; 
-	// it's in release builds so this can be used in libraries correctly
+	 
+	 
 	ListElem_t* m_pElements;
 
 	FORCEINLINE M const& Memory(void) const
@@ -19235,13 +19235,13 @@ protected:
 	}
 
 private:
-	// Faster version of Next that can only be used from tested code internal
-	// to this class, such as Find(). It avoids the cost of checking the index
-	// validity, which is a big win on debug builds.
+	 
+	 
+	 
 	I  PrivateNext(I i) const;
 };
 
-// this is kind of ugly, but until C++ gets templatized typedefs in C++0x, it's our only choice
+ 
 template < class T >
 class CUtlFixedLinkedList : public CUtlLinkedList< T, int, true, int, CUtlFixedMemory< UtlLinkedListElem_t< T, int > > >
 {
@@ -19255,11 +19255,11 @@ public:
 		if (!BaseClass::Memory().IsIdxValid(i))
 			return false;
 
-#ifdef _DEBUG // it's safe to skip this here, since the only way to get indices after m_LastAlloc is to use MaxElementIndex
+#ifdef _DEBUG  
 		if (BaseClass::Memory().IsIdxAfter(i, this->m_LastAlloc))
 		{
-			//Assert(0);
-			return false; // don't read values that have been allocated, but not constructed
+			 
+			return false;  
 		}
 #endif
 
@@ -19267,11 +19267,11 @@ public:
 	}
 
 private:
-	int	MaxElementIndex() const { /*Assert(0);*/ return BaseClass::InvalidIndex(); } // fixedmemory containers don't support iteration from 0..maxelements-1
+	int	MaxElementIndex() const {   return BaseClass::InvalidIndex(); }  
 	void ResetDbgInfo() {}
 };
 
-// this is kind of ugly, but until C++ gets templatized typedefs in C++0x, it's our only choice
+ 
 template < class T, class I = unsigned short >
 class CUtlBlockLinkedList : public CUtlLinkedList< T, I, true, I, CUtlBlockMemory< UtlLinkedListElem_t< T, I >, I > >
 {
@@ -19282,15 +19282,15 @@ protected:
 	void ResetDbgInfo() {}
 };
 
-//-----------------------------------------------------------------------------
-// constructor, destructor
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <class T, class S, bool ML, class I, class M>
 CUtlLinkedList<T, S, ML, I, M>::CUtlLinkedList(int growSize, int initSize) :
 	m_Memory(growSize, initSize), m_LastAlloc(m_Memory.InvalidIterator())
 {
-	// Prevent signed non-int datatypes
+	 
 	COMPILE_TIME_ASSERT(sizeof(S) == 4 || (((S)-1) > 0));
 	ConstructList();
 	ResetDbgInfo();
@@ -19312,9 +19312,9 @@ void CUtlLinkedList<T, S, ML, I, M>::ConstructList()
 	m_NumAlloced = 0;
 }
 
-//-----------------------------------------------------------------------------
-// gets particular elements
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <class T, class S, bool ML, class I, class M>
 inline T& CUtlLinkedList<T, S, ML, I, M>::Element(I i)
@@ -19340,9 +19340,9 @@ inline T const& CUtlLinkedList<T, S, ML, I, M>::operator[](I i) const
 	return m_Memory[i].m_Element;
 }
 
-//-----------------------------------------------------------------------------
-// list statistics
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <class T, class S, bool ML, class I, class M>
 inline int CUtlLinkedList<T, S, ML, I, M>::Count() const
@@ -19359,9 +19359,9 @@ inline I CUtlLinkedList<T, S, ML, I, M>::MaxElementIndex() const
 	return m_Memory.NumAllocated();
 }
 
-//-----------------------------------------------------------------------------
-// Traversing the list
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <class T, class S, bool ML, class I, class M>
 inline I  CUtlLinkedList<T, S, ML, I, M>::Head() const
@@ -19378,14 +19378,14 @@ inline I  CUtlLinkedList<T, S, ML, I, M>::Tail() const
 template <class T, class S, bool ML, class I, class M>
 inline I  CUtlLinkedList<T, S, ML, I, M>::Previous(I i) const
 {
-	//Assert(IsValidIndex(i));
+	 
 	return InternalElement(i).m_Previous;
 }
 
 template <class T, class S, bool ML, class I, class M>
 inline I  CUtlLinkedList<T, S, ML, I, M>::Next(I i) const
 {
-	//Assert(IsValidIndex(i));
+	 
 	return InternalElement(i).m_Next;
 }
 
@@ -19395,26 +19395,26 @@ inline I  CUtlLinkedList<T, S, ML, I, M>::PrivateNext(I i) const
 	return InternalElement(i).m_Next;
 }
 
-//-----------------------------------------------------------------------------
-// Are nodes in the list or valid?
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 #pragma warning(push)
-#pragma warning( disable: 4310 ) // Allows "(I)(S)M::INVALID_INDEX" below
+#pragma warning( disable: 4310 )  
 template <class T, class S, bool ML, class I, class M>
-inline bool CUtlLinkedList<T, S, ML, I, M>::IndexInRange(I index) // Static method
+inline bool CUtlLinkedList<T, S, ML, I, M>::IndexInRange(I index)  
 {
-	// Since S is not necessarily the type returned by M, we need to check that M returns indices
-	// which are representable by S. A common case is 'S === unsigned short', 'I == int', in which
-	// case CUtlMemory will have 'InvalidIndex == (int)-1' (which casts to 65535 in S), and will
-	// happily return elements at index 65535 and above.
+	 
+	 
+	 
+	 
 
-	// Do some static checks here:
-	//  'I' needs to be able to store 'S'
+	 
+	 
 	COMPILE_TIME_ASSERT(sizeof(I) >= sizeof(S));
-	//  'S' should be unsigned (to avoid signed arithmetic errors for plausibly exhaustible ranges)
+	 
 	COMPILE_TIME_ASSERT((sizeof(S) > 2) || (((S)-1) > 0));
-	//  M::INVALID_INDEX should be storable in S to avoid ambiguities (e.g. with 65536)
+	 
 	COMPILE_TIME_ASSERT((M::INVALID_INDEX == -1) || (M::INVALID_INDEX == (S)M::INVALID_INDEX));
 
 	return (((S)index == index) && ((S)index != InvalidIndex()));
@@ -19428,7 +19428,7 @@ inline bool CUtlLinkedList<T, S, ML, I, M>::IsValidIndex(I i) const
 		return false;
 
 	if (m_Memory.IsIdxAfter(i, m_LastAlloc))
-		return false; // don't read values that have been allocated, but not constructed
+		return false;  
 
 	return (m_Memory[i].m_Previous != i) || (m_Memory[i].m_Next == i);
 }
@@ -19437,22 +19437,22 @@ template <class T, class S, bool ML, class I, class M>
 inline bool CUtlLinkedList<T, S, ML, I, M>::IsInList(I i) const
 {
 	if (!m_Memory.IsIdxValid(i) || m_Memory.IsIdxAfter(i, m_LastAlloc))
-		return false; // don't read values that have been allocated, but not constructed
+		return false;  
 
 	return Previous(i) != i;
 }
 
-/*
-template <class T>
-inline bool CUtlFixedLinkedList<T>::IsInList( int i ) const
-{
-	return m_Memory.IsIdxValid( i ) && (Previous( i ) != i);
-}
-*/
+ 
 
-//-----------------------------------------------------------------------------
-// Makes sure we have enough memory allocated to store a requested # of elements
-//-----------------------------------------------------------------------------
+
+
+
+
+
+
+ 
+ 
+ 
 
 template< class T, class S, bool ML, class I, class M >
 void CUtlLinkedList<T, S, ML, I, M>::EnsureCapacity(int num)
@@ -19470,9 +19470,9 @@ void CUtlLinkedList<T, S, ML, I, M>::SetGrowSize(int growSize)
 	ResetDbgInfo();
 }
 
-//-----------------------------------------------------------------------------
-// Deallocate memory
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <class T, class S, bool ML, class I, class M>
 void  CUtlLinkedList<T, S, ML, I, M>::Purge()
@@ -19483,7 +19483,7 @@ void  CUtlLinkedList<T, S, ML, I, M>::Purge()
 	m_FirstFree = InvalidIndex();
 	m_NumAlloced = 0;
 
-	//Routing "m_LastAlloc = m_Memory.InvalidIterator();" through a local const to sidestep an internal compiler error on 360 builds
+	 
 	const typename M::Iterator_t scInvalidIterator = m_Memory.InvalidIterator();
 	m_LastAlloc = scInvalidIterator;
 	ResetDbgInfo();
@@ -19502,20 +19502,20 @@ void CUtlLinkedList<T, S, ML, I, M>::PurgeAndDeleteElements()
 	Purge();
 }
 
-//-----------------------------------------------------------------------------
-// Node allocation/deallocation
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 template <class T, class S, bool ML, class I, class M>
 I CUtlLinkedList<T, S, ML, I, M>::AllocInternal(bool multilist)
 {
-	//Assert(!multilist || ML);
+	 
 #ifdef MULTILIST_PEDANTIC_ASSERTS
-	//Assert(multilist == ML);
+	 
 #endif
 	I elem;
 	if (m_FirstFree == InvalidIndex())
 	{
-		//Assert(m_Memory.IsValidIterator(m_LastAlloc) || m_ElementCount == 0);
+		 
 
 		typename M::Iterator_t it = m_Memory.IsValidIterator(m_LastAlloc) ? m_Memory.Next(m_LastAlloc) : m_Memory.First();
 
@@ -19527,20 +19527,20 @@ I CUtlLinkedList<T, S, ML, I, M>::AllocInternal(bool multilist)
 
 			it = m_Memory.IsValidIterator(m_LastAlloc) ? m_Memory.Next(m_LastAlloc) : m_Memory.First();
 
-			//Assert(m_Memory.IsValidIterator(it));
+			 
 			if (!m_Memory.IsValidIterator(it))
 			{
-				// We rarely if ever handle alloc failure. Continuing leads to corruption.
-				//Error("CUtlLinkedList overflow! (exhausted memory allocator)\n");
+				 
+				 
 				return InvalidIndex();
 			}
 		}
 
-		// We can overflow before the utlmemory overflows, since S != I
+		 
 		if (!IndexInRange(m_Memory.GetIndex(it)))
 		{
-			// We rarely if ever handle alloc failure. Continuing leads to corruption.
-			//Error("CUtlLinkedList overflow! (exhausted index range)\n");
+			 
+			 
 			return InvalidIndex();
 		}
 
@@ -19583,7 +19583,7 @@ I CUtlLinkedList<T, S, ML, I, M>::Alloc(bool multilist)
 template <class T, class S, bool ML, class I, class M>
 void  CUtlLinkedList<T, S, ML, I, M>::Free(I elem)
 {
-	//Assert(IsValidIndex(elem) && IndexInRange(elem));
+	 
 	Unlink(elem);
 
 	ListElem_t& internalElem = InternalElement(elem);
@@ -19592,22 +19592,22 @@ void  CUtlLinkedList<T, S, ML, I, M>::Free(I elem)
 	m_FirstFree = elem;
 }
 
-//-----------------------------------------------------------------------------
-// Insertion methods; allocates and links (uses default constructor)
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <class T, class S, bool ML, class I, class M>
 I CUtlLinkedList<T, S, ML, I, M>::InsertBefore(I before)
 {
-	// Make a new node
+	 
 	I   newNode = AllocInternal();
 	if (newNode == InvalidIndex())
 		return newNode;
 
-	// Link it in
+	 
 	LinkBefore(before, newNode);
 
-	// Construct the data
+	 
 	Construct(&Element(newNode));
 
 	return newNode;
@@ -19616,15 +19616,15 @@ I CUtlLinkedList<T, S, ML, I, M>::InsertBefore(I before)
 template <class T, class S, bool ML, class I, class M>
 I CUtlLinkedList<T, S, ML, I, M>::InsertAfter(I after)
 {
-	// Make a new node
+	 
 	I   newNode = AllocInternal();
 	if (newNode == InvalidIndex())
 		return newNode;
 
-	// Link it in
+	 
 	LinkAfter(after, newNode);
 
-	// Construct the data
+	 
 	Construct(&Element(newNode));
 
 	return newNode;
@@ -19642,22 +19642,22 @@ inline I CUtlLinkedList<T, S, ML, I, M>::AddToTail()
 	return InsertBefore(InvalidIndex());
 }
 
-//-----------------------------------------------------------------------------
-// Insertion methods; allocates and links (uses copy constructor)
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <class T, class S, bool ML, class I, class M>
 I CUtlLinkedList<T, S, ML, I, M>::InsertBefore(I before, T const& src)
 {
-	// Make a new node
+	 
 	I   newNode = AllocInternal();
 	if (newNode == InvalidIndex())
 		return newNode;
 
-	// Link it in
+	 
 	LinkBefore(before, newNode);
 
-	// Construct the data
+	 
 	CopyConstruct(&Element(newNode), src);
 
 	return newNode;
@@ -19666,15 +19666,15 @@ I CUtlLinkedList<T, S, ML, I, M>::InsertBefore(I before, T const& src)
 template <class T, class S, bool ML, class I, class M>
 I CUtlLinkedList<T, S, ML, I, M>::InsertAfter(I after, T const& src)
 {
-	// Make a new node
+	 
 	I   newNode = AllocInternal();
 	if (newNode == InvalidIndex())
 		return newNode;
 
-	// Link it in
+	 
 	LinkAfter(after, newNode);
 
-	// Construct the data
+	 
 	CopyConstruct(&Element(newNode), src);
 
 	return newNode;
@@ -19692,14 +19692,14 @@ inline I CUtlLinkedList<T, S, ML, I, M>::AddToTail(T const& src)
 	return InsertBefore(InvalidIndex(), src);
 }
 
-//-----------------------------------------------------------------------------
-// Removal methods
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template<class T, class S, bool ML, class I, class M>
 I CUtlLinkedList<T, S, ML, I, M>::Find(const T& src) const
 {
-	// Cache the invalidIndex to avoid two levels of function calls on each iteration.
+	 
 	I invalidIndex = InvalidIndex();
 	for (I i = Head(); i != invalidIndex; i = PrivateNext(i))
 	{
@@ -19733,16 +19733,16 @@ void  CUtlLinkedList<T, S, ML, I, M>::Remove(I elem)
 template <class T, class S, bool ML, class I, class M>
 void  CUtlLinkedList<T, S, ML, I, M>::RemoveAll()
 {
-	// Have to do some convoluted stuff to invoke the destructor on all
-	// valid elements for the multilist case (since we don't have all elements
-	// connected to each other in a list).
+	 
+	 
+	 
 
 	if (m_LastAlloc == m_Memory.InvalidIterator())
 	{
-		//Assert(m_Head == InvalidIndex());
-		//Assert(m_Tail == InvalidIndex());
-		//Assert(m_FirstFree == InvalidIndex());
-		//Assert(m_ElementCount == 0);
+		 
+		 
+		 
+		 
 		return;
 	}
 
@@ -19751,7 +19751,7 @@ void  CUtlLinkedList<T, S, ML, I, M>::RemoveAll()
 		for (typename M::Iterator_t it = m_Memory.First(); it != m_Memory.InvalidIterator(); it = m_Memory.Next(it))
 		{
 			I i = m_Memory.GetIndex(it);
-			if (IsValidIndex(i)) // skip elements already in the free list
+			if (IsValidIndex(i))  
 			{
 				ListElem_t& internalElem = InternalElement(i);
 				Destruct(&internalElem.m_Element);
@@ -19761,7 +19761,7 @@ void  CUtlLinkedList<T, S, ML, I, M>::RemoveAll()
 			}
 
 			if (it == m_LastAlloc)
-				break; // don't destruct elements that haven't ever been constructed
+				break;  
 		}
 	}
 	else
@@ -19783,108 +19783,108 @@ void  CUtlLinkedList<T, S, ML, I, M>::RemoveAll()
 		}
 	}
 
-	// Clear everything else out
+	 
 	m_Head = InvalidIndex();
 	m_Tail = InvalidIndex();
 	m_ElementCount = 0;
 }
 
-//-----------------------------------------------------------------------------
-// list modification
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 template <class T, class S, bool ML, class I, class M>
 void  CUtlLinkedList<T, S, ML, I, M>::LinkBefore(I before, I elem)
 {
-	//Assert(IsValidIndex(elem));
+	 
 
-	// Unlink it if it's in the list at the moment
+	 
 	Unlink(elem);
 
 	ListElem_t* RESTRICT pNewElem = &InternalElement(elem);
 
-	// The element *after* our newly linked one is the one we linked before.
+	 
 	pNewElem->m_Next = before;
 
-	S newElem_mPrevious; // we need to hang on to this for the compairson against InvalidIndex()
-	// below; otherwise we get a a load-hit-store on pNewElem->m_Previous, even
-	// with RESTRICT
+	S newElem_mPrevious;  
+	 
+	 
 	if (before == InvalidIndex())
 	{
-		// In this case, we're linking to the end of the list, so reset the tail
+		 
 		newElem_mPrevious = m_Tail;
 		pNewElem->m_Previous = m_Tail;
 		m_Tail = elem;
 	}
 	else
 	{
-		// Here, we're not linking to the end. Set the prev pointer to point to
-		// the element we're linking.
-		//Assert(IsInList(before));
+		 
+		 
+		 
 		ListElem_t* RESTRICT beforeElem = &InternalElement(before);
 		pNewElem->m_Previous = newElem_mPrevious = beforeElem->m_Previous;
 		beforeElem->m_Previous = elem;
 	}
 
-	// Reset the head if we linked to the head of the list
+	 
 	if (newElem_mPrevious == InvalidIndex())
 		m_Head = elem;
 	else
 		InternalElement(newElem_mPrevious).m_Next = elem;
 
-	// one more element baby
+	 
 	++m_ElementCount;
 }
 
 template <class T, class S, bool ML, class I, class M>
 void  CUtlLinkedList<T, S, ML, I, M>::LinkAfter(I after, I elem)
 {
-	//Assert(IsValidIndex(elem));
+	 
 
-	// Unlink it if it's in the list at the moment
+	 
 	if (IsInList(elem))
 		Unlink(elem);
 
 	ListElem_t& newElem = InternalElement(elem);
 
-	// The element *before* our newly linked one is the one we linked after
+	 
 	newElem.m_Previous = after;
 	if (after == InvalidIndex())
 	{
-		// In this case, we're linking to the head of the list, reset the head
+		 
 		newElem.m_Next = m_Head;
 		m_Head = elem;
 	}
 	else
 	{
-		// Here, we're not linking to the end. Set the next pointer to point to
-		// the element we're linking.
-		//Assert(IsInList(after));
+		 
+		 
+		 
 		ListElem_t& afterElem = InternalElement(after);
 		newElem.m_Next = afterElem.m_Next;
 		afterElem.m_Next = elem;
 	}
 
-	// Reset the tail if we linked to the tail of the list
+	 
 	if (newElem.m_Next == InvalidIndex())
 		m_Tail = elem;
 	else
 		InternalElement(newElem.m_Next).m_Previous = elem;
 
-	// one more element baby
+	 
 	++m_ElementCount;
 }
 
 template <class T, class S, bool ML, class I, class M>
 void  CUtlLinkedList<T, S, ML, I, M>::Unlink(I elem)
 {
-	//Assert(IsValidIndex(elem));
+	 
 	if (IsInList(elem))
 	{
 		ListElem_t* RESTRICT pOldElem = &m_Memory[elem];
 
-		// If we're the first guy, reset the head
-		// otherwise, make our previous node's next pointer = our next
+		 
+		 
 		if (pOldElem->m_Previous != InvalidIndex())
 		{
 			m_Memory[pOldElem->m_Previous].m_Next = pOldElem->m_Next;
@@ -19894,8 +19894,8 @@ void  CUtlLinkedList<T, S, ML, I, M>::Unlink(I elem)
 			m_Head = pOldElem->m_Next;
 		}
 
-		// If we're the last guy, reset the tail
-		// otherwise, make our next node's prev pointer = our prev
+		 
+		 
 		if (pOldElem->m_Next != InvalidIndex())
 		{
 			m_Memory[pOldElem->m_Next].m_Previous = pOldElem->m_Previous;
@@ -19905,11 +19905,11 @@ void  CUtlLinkedList<T, S, ML, I, M>::Unlink(I elem)
 			m_Tail = pOldElem->m_Previous;
 		}
 
-		// This marks this node as not in the list, 
-		// but not in the free list either
+		 
+		 
 		pOldElem->m_Previous = pOldElem->m_Next = elem;
 
-		// One less puppy
+		 
 		--m_ElementCount;
 	}
 }
@@ -19926,9 +19926,9 @@ inline void CUtlLinkedList<T, S, ML, I, M>::LinkToTail(I elem)
 	LinkBefore(InvalidIndex(), elem);
 }
 
-//-----------------------------------------------------------------------------
-// Class to drop in to replace a CUtlLinkedList that needs to be more memory agressive
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 
 struct UtlPtrLinkedListIndex_t__
 {
@@ -20120,7 +20120,7 @@ private:
 		}
 		else
 		{
-			//Assert(!m_pFirst);
+			 
 			m_pFirst = p->pNext = p->pPrev = p;
 		}
 
@@ -20242,25 +20242,25 @@ public:
 
 MAKE_INTERFACE_VERSION(CMDLCache, MDLCache, "datacache.dll", "MDLCache004");
 
-// ====================================================================================================
-//  Interfaces/CStaticPropMgr.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CStaticProp.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/ICollideable.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CGameTrace.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CBaseTrace.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define DISPSURF_FLAG_SURFACE (1<<0)
 #define DISPSURF_FLAG_WALKABLE (1<<1)
@@ -20589,21 +20589,21 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(CStaticPropMgr, StaticPropMgr, "engine.dll", "48 8D 05 ? ? ? ? C3 CC CC CC CC CC CC CC CC 48 89 5C 24 ? 48 89 74 24 ? 57 48 81 EC ? ? ? ? 41 8B C0", 0x0, 0);
 
-// ====================================================================================================
-//  Interfaces/CTFGameRules.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/IMatchGroupDescription.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Interfaces/IVEngineClient.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/ChecksumCRC.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef unsigned int CRC32_t;
 
@@ -20623,9 +20623,9 @@ inline CRC32_t CRC32_ProcessSingleBuffer(const void* p, int len)
 	return crc;
 }
 
-// ====================================================================================================
-//  Misc/Modes.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef struct vmode_s
 {
@@ -20894,8 +20894,8 @@ struct LevelInfo_t
 {
 	unsigned m_nLevelNum;
 	unsigned m_nDisplayLevel;
-	unsigned m_nStartXP; // Inclusive
-	unsigned m_nEndXP; // Non-inclusive
+	unsigned m_nStartXP;  
+	unsigned m_nEndXP;  
 	CUtlString m_pszLevelTitle;
 	const char* m_pszLevelUpSound;
 	const char* m_pszLobbyBackgroundImage;
@@ -21152,9 +21152,9 @@ namespace I
 	}
 };
 
-// ====================================================================================================
-//  Interfaces/CTFGCClientSystem.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "Steam/SteamClientPublic.h"
 
@@ -21274,7 +21274,7 @@ public:
 		if (!pLobby)
 			return nullptr;
 
-		return reinterpret_cast<CTFLobbyShared*>(uintptr_t(pLobby) - 8); // i assume from the dynamic_cast?
+		return reinterpret_cast<CTFLobbyShared*>(uintptr_t(pLobby) - 8);  
 	}
 
 	inline void SetPendingPingRefresh(bool bValue)
@@ -21290,9 +21290,9 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(CTFGCClientSystem, TFGCClientSystem, "client.dll", "48 8D 05 ? ? ? ? C3 CC CC CC CC CC CC CC CC 48 8B 05 ? ? ? ? C3 CC CC CC CC CC CC CC CC 48 89 5C 24 ? 48 89 74 24 ? 48 89 7C 24", 0x0, 0);
 
-// ====================================================================================================
-//  Interfaces/CThirdPersonManager.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CThirdPersonManager
 {
@@ -21315,9 +21315,9 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(CThirdPersonManager, ThirdPersonManager, "client.dll", "48 8D 0D ? ? ? ? 0F 29 BC 24", 0x0, 0);
 
-// ====================================================================================================
-//  Interfaces/CTFPartyClient.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CTFCasualMatchCriteria
 {
@@ -21391,9 +21391,9 @@ public:
 
 MAKE_INTERFACE_NULL(CTFPartyClient, TFPartyClient);
 
-// ====================================================================================================
-//  Interfaces/IClientEntityList.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IClientEntity;
 class ClientClass;
@@ -21421,9 +21421,9 @@ inline IHandleEntity* CBaseHandle::Get() const
 	return reinterpret_cast<IHandleEntity*>(I::ClientEntityList->GetClientEntityFromHandle(m_Index));
 }
 
-// ====================================================================================================
-//  Interfaces/ICVar.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class ConCommandBase;
 class ConCommand;
@@ -21509,7 +21509,7 @@ inline ICvar::Iterator::Iterator(ICvar* icvar)
 
 inline ICvar::Iterator::~Iterator(void)
 {
-	//delete m_pIter;
+	 
 }
 
 inline void ICvar::Iterator::SetFirst(void)
@@ -21534,9 +21534,9 @@ inline ConCommandBase* ICvar::Iterator::Get(void)
 
 MAKE_INTERFACE_VERSION(ICvar, CVar, "vstdlib.dll", "VEngineCvar004");
 
-// ====================================================================================================
-//  Interfaces/IEngineTrace.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CGameTrace;
 class IHandleEntity;
@@ -21630,9 +21630,9 @@ public:
 
 MAKE_INTERFACE_VERSION(CEngineTrace, EngineTrace, "engine.dll", "EngineTraceClient003");
 
-// ====================================================================================================
-//  Interfaces/IEngineVGui.h
-// ====================================================================================================
+ 
+ 
+ 
 
 enum VGuiPanel_t
 {
@@ -21662,9 +21662,9 @@ public:
 
 MAKE_INTERFACE_VERSION(IEngineVGui, EngineVGui, "engine.dll", "VEngineVGui002");
 
-// ====================================================================================================
-//  Interfaces/IGameMovement.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CTFPlayer;
 class CBasePlayer;
@@ -21839,9 +21839,9 @@ public:
 
 MAKE_INTERFACE_VERSION(CTFGameMovement, GameMovement, "client.dll", "GameMovement001");
 
-// ====================================================================================================
-//  Interfaces/IInput.h
-// ====================================================================================================
+ 
+ 
+ 
 
 struct kbutton_t;
 struct CameraThirdData_t;
@@ -21916,13 +21916,13 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(IInput, Input, "client.dll", "48 8B 0D ? ? ? ? 48 8B 01 FF 90 ? ? ? ? 85 C0 0F 84 ? ? ? ? F3 0F 10 05", 0x0, 1);
 
-// ====================================================================================================
-//  Interfaces/IInputSystem.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/AnalogCode.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define JOYSTICK_AXIS_INTERNAL( _joystick, _axis ) ( JOYSTICK_FIRST_AXIS + ((_joystick) * MAX_JOYSTICK_AXES) + (_axis) )
 #define JOYSTICK_AXIS( _joystick, _axis ) ( (AnalogCode_t)JOYSTICK_AXIS_INTERNAL( _joystick, _axis ) )
@@ -21998,9 +21998,9 @@ public:
 
 MAKE_INTERFACE_VERSION(IInputSystem, InputSystem, "inputsystem.dll", "InputSystemVersion001");
 
-// ====================================================================================================
-//  Interfaces/IKeyValuesSystem.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IBaseFileSystem;
 class KeyValues;
@@ -22027,9 +22027,9 @@ public:
 
 MAKE_INTERFACE_NULL(IKeyValuesSystem, KeyValuesSystem);
 
-// ====================================================================================================
-//  Interfaces/ILocalize.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class KeyValues;
 typedef unsigned long StringIndex_t;
@@ -22059,13 +22059,13 @@ public:
 
 MAKE_INTERFACE_VERSION(ILocalize, Localize, "vgui2.dll", "VGUI_Localize005");
 
-// ====================================================================================================
-//  Interfaces/IMaterialSystem.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/Deformations.h
-// ====================================================================================================
+ 
+ 
+ 
 
 enum DeformationType_t
 {
@@ -22089,15 +22089,15 @@ struct BoxDeformation_t : DeformationBase_t
 	float m_flPad3;
 };
 
-// ====================================================================================================
-//  Misc/IColorCorrectionSystem.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/ImageFormat.h
-// ====================================================================================================
+ 
+ 
+ 
 
-//typedef enum _D3DFORMAT D3DFORMAT;
+ 
 
 enum NormalDecodeMode_t
 {
@@ -22337,9 +22337,9 @@ public:
 	virtual void GetCurrentColorCorrection(ShaderColorCorrectionInfo_t* pInfo) = 0;
 };
 
-// ====================================================================================================
-//  Misc/IMaterialSystemHardwareConfig.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define DEFCONFIGMETHOD( ret_type, method, xbox_return_value ) virtual ret_type method const = 0;
 
@@ -22436,9 +22436,9 @@ public:
 	virtual bool CanStretchRectFromTextures(void) const = 0;
 };
 
-// ====================================================================================================
-//  Misc/IRefCounted.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IRefCounted
 {
@@ -22447,9 +22447,9 @@ public:
 	virtual int Release() = 0;
 };
 
-// ====================================================================================================
-//  Misc/LightDesc.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #pragma warning (disable : 26812)
 
@@ -22500,9 +22500,9 @@ public:
 	}
 };
 
-// ====================================================================================================
-//  Misc/TextureGroupNames.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define TEXTURE_GROUP_LIGHTMAP						"Lightmaps"
 #define TEXTURE_GROUP_WORLD							"World textures"
@@ -22533,9 +22533,9 @@ public:
 #define TEXTURE_GROUP_RENDER_TARGET_SURFACE			"RenderTarget Surfaces"
 #define TEXTURE_GROUP_MORPH_TARGETS					"Morph Targets"
 
-// ====================================================================================================
-//  Misc/VTF.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define STREAMING_START_MIPMAP 3
 #define IMAGE_FORMAT_DEFAULT ((ImageFormat)-2)
@@ -23411,21 +23411,21 @@ struct ShaderStencilState_t
 
 MAKE_INTERFACE_VERSION(IMaterialSystem, MaterialSystem, "materialsystem.dll", "VMaterialSystem082");
 
-// ====================================================================================================
-//  Interfaces/IMatSystemSurface.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/ISurface.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/IHTML.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/Cursor.h
-// ====================================================================================================
+ 
+ 
+ 
 
 enum CursorCode
 {
@@ -23452,9 +23452,9 @@ enum CursorCode
 
 typedef unsigned long HCursor;
 
-// ====================================================================================================
-//  Misc/IImage.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef unsigned long HTexture;
 
@@ -23483,15 +23483,15 @@ public:
 	virtual void SetRotation(int iRotation) = 0;
 };
 
-// ====================================================================================================
-//  Misc/KeyCode.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef ButtonCode_t KeyCode;
 
-// ====================================================================================================
-//  Misc/MouseCode.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef ButtonCode_t MouseCode;
 
@@ -23599,13 +23599,13 @@ public:
 	virtual bool OnOpenNewTab(const char* pchURL, bool bForeground) = 0;
 };
 
-// ====================================================================================================
-//  Misc/IVguiMatInfo.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/IVguiMatInfoVar.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IVguiMatInfoVar
 {
@@ -23908,9 +23908,9 @@ public:
 
 MAKE_INTERFACE_VERSION(IMatSystemSurface, MatSystemSurface, "vguimatsurface.dll", "VGUI_Surface030");
 
-// ====================================================================================================
-//  Interfaces/IMoveHelper.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define INVALID_ENTITY_HANDLE INVALID_EHANDLE_INDEX
 
@@ -23941,9 +23941,9 @@ protected:
 
 MAKE_INTERFACE_SIGNATURE(IMoveHelper, MoveHelper, "client.dll", "48 8B 0D ? ? ? ? 48 8B 01 FF 50 ? 0F B7 D7", 0x0, 1);
 
-// ====================================================================================================
-//  Interfaces/IPanel.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #ifdef GetClassName
 #undef GetClassName
@@ -24022,9 +24022,9 @@ public:
 
 MAKE_INTERFACE_VERSION(IPanel, Panel, "vgui2.dll", "VGUI_Panel009");
 
-// ====================================================================================================
-//  Interfaces/ISpatialPartition.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define PARTITION_ALL_CLIENT_EDICTS	(PARTITION_CLIENT_NON_STATIC_EDICTS | PARTITION_CLIENT_STATIC_PROPS | PARTITION_CLIENT_RESPONSIVE_EDICTS |	PARTITION_CLIENT_SOLID_EDICTS)
 #define PARTITION_CLIENT_GAME_EDICTS (PARTITION_ALL_CLIENT_EDICTS & ~PARTITION_CLIENT_STATIC_PROPS)
@@ -24129,13 +24129,13 @@ public:
 
 MAKE_INTERFACE_VERSION(ISpatialPartition, SpatialPartition, "engine.dll", "SpatialPartition001");
 
-// ====================================================================================================
-//  Interfaces/IStudioRender.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/IMaterial.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define	VERTEX_POSITION 0x0001
 #define	VERTEX_NORMAL 0x0002
@@ -24460,8 +24460,8 @@ struct DrawModelResults_t
 	int m_NumMaterials;
 	int m_nLODUsed;
 	int m_flLODMetric;
-	//CFastTimer m_RenderTime;
-	//CUtlVector<IMaterial *> m_Materials;
+	 
+	 
 };
 
 struct ColorTexelsInfo_t
@@ -24592,9 +24592,9 @@ public:
 
 MAKE_INTERFACE_VERSION(IStudioRender, StudioRender, "studiorender.dll", "VStudioRender025");
 
-// ====================================================================================================
-//  Interfaces/IUniformRandomStream.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IUniformRandomStream
 {
@@ -24607,9 +24607,9 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(IUniformRandomStream, UniformRandomStream, "client.dll", "48 8B 05 ? ? ? ? 48 8B F9 48 8B 30 48 8B 01 FF 90 40 09 00 00", 0x0, 1);
 
-// ====================================================================================================
-//  Interfaces/IViewRender.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CViewSetup;
 class CBaseEntity;
@@ -24702,9 +24702,9 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(IViewRender, ViewRender, "client.dll", "48 8B 0D ? ? ? ? 48 8B 01 FF 90 ? ? ? ? 48 8B 03 48 8D 54 24", 0x0, 1);
 
-// ====================================================================================================
-//  Interfaces/IVModelInfo.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IMaterial;
 class KeyValues;
@@ -24790,14 +24790,14 @@ public:
 	virtual unsigned char ComputeViewScreenFade(const Vector& vecAbsOrigin, float flRadius, float flFadeScale) const = 0;
 	virtual int GetAutoplayList(const studiohdr_t* pStudioHdr, unsigned short** pAutoplayList) const = 0;
 	virtual CPhysCollide* GetCollideForVirtualTerrain(int index) = 0;
-	virtual bool IsUsingFBTexture(const model_t* model, int nSkin, int nBody, void /*IClientRenderable*/* pClientRenderable) const = 0;
-	virtual const model_t* FindOrLoadModel(const char* name) { /*Warning("IVModelInfo::FindOrLoadModel is now obsolte.\n"); return NULL; */ }
-	virtual void InitDynamicModels() { /*Warning("IVModelInfo::InitDynamicModels is now obsolte.\n"); */ }
-	virtual void ShutdownDynamicModels() { /*Warning("IVModelInfo::ShutdownDynamicModels is now obsolte.\n");*/ }
-	virtual void AddDynamicModel(const char* name, int nModelIndex = -1) { /*Warning("IVModelInfo::AddDynamicModel is now obsolte.\n");*/ }
-	virtual void ReferenceModel(int modelindex) { /*Warning("IVModelInfo::ReferenceModel is now obsolte.\n");*/ }
-	virtual void UnreferenceModel(int modelindex) { /*Warning("IVModelInfo::UnreferenceModel is now obsolte.\n");*/ }
-	virtual void CleanupDynamicModels(bool bForce = false) { /*Warning("IVModelInfo::CleanupDynamicModels is now obsolte.\n");*/ }
+	virtual bool IsUsingFBTexture(const model_t* model, int nSkin, int nBody, void  * pClientRenderable) const = 0;
+	virtual const model_t* FindOrLoadModel(const char* name) {   }
+	virtual void InitDynamicModels() {   }
+	virtual void ShutdownDynamicModels() {   }
+	virtual void AddDynamicModel(const char* name, int nModelIndex = -1) {   }
+	virtual void ReferenceModel(int modelindex) {   }
+	virtual void UnreferenceModel(int modelindex) {   }
+	virtual void CleanupDynamicModels(bool bForce = false) {   }
 	virtual MDLHandle_t GetCacheHandle(const model_t* model) const = 0;
 	virtual int GetBrushModelPlaneCount(const model_t* model) const = 0;
 	virtual void GetBrushModelPlane(const model_t* model, int nIndex, cplane_t& plane, Vector* pOrigin) const = 0;
@@ -24821,9 +24821,9 @@ public:
 
 MAKE_INTERFACE_VERSION(IVModelInfoClient, ModelInfoClient, "engine.dll", "VModelInfoClient006");
 
-// ====================================================================================================
-//  Interfaces/IVModelRender.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IClientRenderable;
 struct model_t;
@@ -24906,13 +24906,13 @@ public:
 
 MAKE_INTERFACE_VERSION(IVModelRender, ModelRender, "engine.dll", "VEngineModel016");
 
-// ====================================================================================================
-//  Interfaces/IVRenderView.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/VPlane.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define	SIDE_FRONT 0
 #define	SIDE_BACK 1
@@ -25131,14 +25131,14 @@ public:
 
 MAKE_INTERFACE_VERSION(IVRenderView, RenderView, "engine.dll", "VEngineRenderView014");
 
-// ====================================================================================================
-//  Interfaces/Prediction.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "../Utils/Signatures/Signatures.h"
-// ====================================================================================================
-//  Misc/IPrediction.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IPrediction
 {
@@ -25209,9 +25209,9 @@ public:
 
 MAKE_INTERFACE_VERSION(CPrediction, Prediction, "client.dll", "VClientPrediction001");
 
-// ====================================================================================================
-//  Interfaces/SteamInterfaces.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "Steam/Steam_API.h"
 
@@ -25223,9 +25223,9 @@ MAKE_INTERFACE_NULL(ISteamUserStats, SteamUserStats);
 MAKE_INTERFACE_NULL(ISteamUser, SteamUser);
 MAKE_INTERFACE_NULL(ISteamNetworkingUtils, SteamNetworkingUtils);
 
-// ====================================================================================================
-//  Interfaces/ViewRenderBeams.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CBaseEntity;
 class CTraceFilter;
@@ -25401,9 +25401,9 @@ public:
 
 MAKE_INTERFACE_SIGNATURE(IViewRenderBeams, ViewRenderBeams, "client.dll", "48 8B 0D ? ? ? ? 48 8B D3 48 8B 01 FF 50 ? 0F B7 93", 0x0, 1);
 
-// ====================================================================================================
-//  Interfaces/VPhysics.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define AIR_DENSITY	2
 #define k_flMaxVelocity 2000.0f
@@ -25544,7 +25544,7 @@ struct leafmap_t
 			SetSingleVertexSpan(startVertIndex, pSpans[0]);
 			return;
 		}
-		// write out a run length encoded list of verts to include in this model
+		 
 		flags |= LEAFMAP_HAS_MULTIPLE_VERTEX_SPANS;
 		startVert[0] = startVertIndex;
 		vertCount = 0;
@@ -25710,8 +25710,8 @@ class IPhysCollide
 {
 public:
 	virtual ~IPhysCollide() {}
-	//virtual void AddReference() = 0;
-	//virtual void ReleaseReference() = 0;
+	 
+	 
 	virtual void* CreateSurfaceManager(short&) const = 0;
 	virtual void GetAllLedges(void* ledges) const = 0;
 	virtual unsigned int GetSerializationSize() const = 0;
@@ -25847,7 +25847,7 @@ public:
 	float m_angDragCoefficient;
 };
 
-// "VPhysicsDebugOverlay001"
+ 
 class IVPhysicsDebugOverlay
 {
 public:
@@ -26132,9 +26132,9 @@ public:
 MAKE_INTERFACE_VERSION(IPhysicsCollision, PhysicsCollision, "vphysics.dll", "VPhysicsCollision007");
 MAKE_INTERFACE_VERSION(IPhysics, Physics, "vphysics.dll", "VPhysics031");
 
-// ====================================================================================================
-//  Interfaces/WorldBrushData.h
-// ====================================================================================================
+ 
+ 
+ 
 
 MAKE_INTERFACE_SIGNATURE(worldbrushdata_t, WorldBrushData, "engine.dll", "48 8D 05 ? ? ? ? 48 89 05 ? ? ? ? 48 8B 5C 24 ? 48 83 C4", 0x0, 0);
 
@@ -26167,9 +26167,9 @@ public:
 	template <typename T> inline T* As() { return reinterpret_cast<T*>(this); }
 };
 
-// ====================================================================================================
-//  Misc/CInterpolatedVar.h
-// ====================================================================================================
+ 
+ 
+ 
 
 template< typename Type, bool IS_ARRAY >
 struct CInterpolatedVarEntryBase
@@ -26439,7 +26439,7 @@ public:
 		case ETFClassID::CTFProjectile_Flare:
 		case ETFClassID::CTFBaseProjectile:
 		case ETFClassID::CTFProjectile_EnergyRing:
-			//case ETFClassID::CTFProjectile_Syringe:
+			 
 			return true;
 		}
 		return false;
@@ -26515,9 +26515,9 @@ public:
 	}
 
 	VIRTUAL(GetPredDescMap, datamap_t*, 15, this);
-	//VIRTUAL(IsPlayer, bool, 132, this);
+	 
 	VIRTUAL(IsBaseCombatCharacter, bool, 133, this);
-	//VIRTUAL(IsNPC, bool, 135, this);
+	 
 	VIRTUAL(IsNextBot, bool, 136, this);
 	VIRTUAL(IsBaseObject, bool, 137, this);
 	VIRTUAL(IsBaseCombatWeapon, bool, 138, this);
@@ -26634,18 +26634,18 @@ public:
 	NETVAR(m_hTargetPlayer, EHANDLE, "CHalloweenGiftPickup", "m_hTargetPlayer");
 };
 
-// ====================================================================================================
-//  Main/CBaseCombatCharacter.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CBaseFlex.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IHasLocalToGlobalFlexSettings
 {
 public:
-	virtual void EnsureTranslations(const /*flexsettinghdr_t*/ void* pSettinghdr) = 0;
+	virtual void EnsureTranslations(const   void* pSettinghdr) = 0;
 };
 
 class CBaseFlex : public CBaseAnimatingOverlay, public IHasLocalToGlobalFlexSettings
@@ -26663,20 +26663,20 @@ class CBaseCombatCharacter : public CBaseFlex
 public:
 	NETVAR(m_flNextAttack, float, "CBaseCombatCharacter", "m_flNextAttack");
 	NETVAR(m_hActiveWeapon, EHANDLE, "CBaseCombatCharacter", "m_hActiveWeapon");
-	//NETVAR(m_hMyWeapons, EHANDLE, "CBaseCombatCharacter", "m_hMyWeapons");
+	 
 	NETVAR(m_bGlowEnabled, bool, "CBaseCombatCharacter", "m_bGlowEnabled");
 
 	CHandle<CTFWeaponBase>(&m_hMyWeapons())[MAX_WEAPONS];
 	CTFWeaponBase* GetWeaponFromSlot(int nSlot);
 };
 
-// ====================================================================================================
-//  Main/CBaseCombatWeapon.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CEconEntity.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CEconEntity : public CBaseAnimating
 {
@@ -26715,9 +26715,9 @@ public:
 	VIRTUAL(GetName, const char*, 334, this);
 };
 
-// ====================================================================================================
-//  Main/CBaseObject.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CBaseObject : public CBaseCombatCharacter
 {
@@ -26760,7 +26760,7 @@ public:
 	VIRTUAL_ARGS(SetObjectOnBuildPoint, void, 4, (int iPoint, CBaseObject* pObject), IHasBuildPoints(), iPoint, pObject);
 	VIRTUAL(GetNumObjectsOnMe, int, 5, IHasBuildPoints());
 	VIRTUAL_ARGS(GetObjectOfTypeOnMe, CBaseObject*, 6, (int iObjectType), IHasBuildPoints(), iObjectType);
-	VIRTUAL_ARGS(GetMaxSnapDistance, float, 8, (/*int iPoint*/), IHasBuildPoints()/*, iPoint*/);
+	VIRTUAL_ARGS(GetMaxSnapDistance, float, 8, ( ), IHasBuildPoints() );
 	VIRTUAL(ShouldCheckForMovement, bool, 9, IHasBuildPoints());
 	VIRTUAL_ARGS(FindObjectOnBuildPoint, int, 10, (CBaseObject* pObject), IHasBuildPoints(), pObject);
 
@@ -26804,13 +26804,13 @@ public:
 	NETVAR(m_bMatchBuilding, bool, "CObjectTeleporter", "m_bMatchBuilding");
 };
 
-// ====================================================================================================
-//  Main/CBasePlayer.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CEconWearable.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CEconWearable : public CEconEntity
 {
@@ -26915,9 +26915,9 @@ public:
 	bool IsUnderwater();
 };
 
-// ====================================================================================================
-//  Main/CBaseProjectile.h
-// ====================================================================================================
+ 
+ 
+ 
 
 enum
 {
@@ -27015,9 +27015,9 @@ public:
 	bool HasStickyEffects();
 };
 
-// ====================================================================================================
-//  Main/CCaptureFlag.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CCaptureFlag : public CBaseEntity
 {
@@ -27041,9 +27041,9 @@ public:
 	NETVAR(m_flTimeToSetPoisonous, float, "CCaptureFlag", "m_flTimeToSetPoisonous");
 };
 
-// ====================================================================================================
-//  Main/CCollisionProperty.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "../Utils/Signatures/Signatures.h"
 
@@ -27076,9 +27076,9 @@ public:
 	SIGNATURE_ARGS(CalcNearestPoint, void, CCollisionProperty, (const Vec3& vecWorldPt, Vec3* pVecNearestWorldPt), this, std::ref(vecWorldPt), pVecNearestWorldPt);
 };
 
-// ====================================================================================================
-//  Main/CEconDefinition.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "Steam/SteamClientPublic.h"
 
@@ -27096,13 +27096,13 @@ public:
 
 	enum EType
 	{
-		// Can only be deleted
+		 
 		eType_Basic,
-		// Can be accept or declined
+		 
 		eType_AcceptDecline,
-		// Can be triggered or deleted
+		 
 		eType_Trigger,
-		// Can only be triggered
+		 
 		eType_MustTrigger,
 	};
 
@@ -27130,9 +27130,9 @@ private:
 	bool m_bInUse;
 };
 
-// ====================================================================================================
-//  Main/CEntitySphereQuery.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "../Utils/Signatures/Signatures.h"
 
@@ -27143,7 +27143,7 @@ private:
 
 class CBaseEntity;
 
-// credits to KGB
+ 
 class CEntitySphereQuery
 {
 public:
@@ -27169,25 +27169,25 @@ private:
 
 #pragma warning (pop)
 
-// ====================================================================================================
-//  Main/CMultiPlayerAnimState.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/Activity.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define ACTIVITY_NOT_AVAILABLE -1
 
 typedef enum
 {
-	ACT_INVALID = -1,			// So we have something more succint to check for than '-1'
-	ACT_RESET = 0,				// Set m_Activity to this invalid value to force a reset to m_IdealActivity
+	ACT_INVALID = -1,			 
+	ACT_RESET = 0,				 
 	ACT_IDLE,
 	ACT_TRANSITION,
-	ACT_COVER,					// FIXME: obsolete? redundant with ACT_COVER_LOW?
-	ACT_COVER_MED,				// FIXME: unsupported?
-	ACT_COVER_LOW,				// FIXME: rename ACT_IDLE_CROUCH?
+	ACT_COVER,					 
+	ACT_COVER_MED,				 
+	ACT_COVER_LOW,				 
 	ACT_WALK,
 	ACT_WALK_AIM,
 	ACT_WALK_CROUCH,
@@ -27200,20 +27200,20 @@ typedef enum
 	ACT_SCRIPT_CUSTOM_MOVE,
 	ACT_RANGE_ATTACK1,
 	ACT_RANGE_ATTACK2,
-	ACT_RANGE_ATTACK1_LOW,		// FIXME: not used yet, crouched versions of the range attack
-	ACT_RANGE_ATTACK2_LOW,		// FIXME: not used yet, crouched versions of the range attack
+	ACT_RANGE_ATTACK1_LOW,		 
+	ACT_RANGE_ATTACK2_LOW,		 
 	ACT_DIESIMPLE,
 	ACT_DIEBACKWARD,
 	ACT_DIEFORWARD,
 	ACT_DIEVIOLENT,
 	ACT_DIERAGDOLL,
-	ACT_FLY,				// Fly (and flap if appropriate)
+	ACT_FLY,				 
 	ACT_HOVER,
 	ACT_GLIDE,
 	ACT_SWIM,
 	ACT_JUMP,
-	ACT_HOP,				// vertical jump
-	ACT_LEAP,				// long forward jump
+	ACT_HOP,				 
+	ACT_LEAP,				 
 	ACT_LAND,
 	ACT_CLIMB_UP,
 	ACT_CLIMB_DOWN,
@@ -27222,19 +27222,19 @@ typedef enum
 	ACT_SHIPLADDER_DOWN,
 	ACT_STRAFE_LEFT,
 	ACT_STRAFE_RIGHT,
-	ACT_ROLL_LEFT,			// tuck and roll, left
-	ACT_ROLL_RIGHT,			// tuck and roll, right
-	ACT_TURN_LEFT,			// turn quickly left (stationary)
-	ACT_TURN_RIGHT,			// turn quickly right (stationary)
-	ACT_CROUCH,				// FIXME: obsolete? only used be soldier (the act of crouching down from a standing position)
-	ACT_CROUCHIDLE,			// FIXME: obsolete? only used be soldier (holding body in crouched position (loops))
-	ACT_STAND,				// FIXME: obsolete? should be transition (the act of standing from a crouched position)
+	ACT_ROLL_LEFT,			 
+	ACT_ROLL_RIGHT,			 
+	ACT_TURN_LEFT,			 
+	ACT_TURN_RIGHT,			 
+	ACT_CROUCH,				 
+	ACT_CROUCHIDLE,			 
+	ACT_STAND,				 
 	ACT_USE,
 	ACT_SIGNAL1,
 	ACT_SIGNAL2,
 	ACT_SIGNAL3,
 
-	ACT_SIGNAL_ADVANCE,		// Squad handsignals, specific.
+	ACT_SIGNAL_ADVANCE,		 
 	ACT_SIGNAL_FORWARD,
 	ACT_SIGNAL_GROUP,
 	ACT_SIGNAL_HALT,
@@ -27242,10 +27242,10 @@ typedef enum
 	ACT_SIGNAL_RIGHT,
 	ACT_SIGNAL_TAKECOVER,
 
-	ACT_LOOKBACK_RIGHT,		// look back over shoulder without turning around.
+	ACT_LOOKBACK_RIGHT,		 
 	ACT_LOOKBACK_LEFT,
-	ACT_COWER,				// FIXME: unused, should be more extreme version of crouching
-	ACT_SMALL_FLINCH,		// FIXME: needed? shouldn't flinching be down with overlays?
+	ACT_COWER,				 
+	ACT_SMALL_FLINCH,		 
 	ACT_BIG_FLINCH,
 	ACT_MELEE_ATTACK1,
 	ACT_MELEE_ATTACK2,
@@ -27253,13 +27253,13 @@ typedef enum
 	ACT_RELOAD_START,
 	ACT_RELOAD_FINISH,
 	ACT_RELOAD_LOW,
-	ACT_ARM,				// pull out gun, for instance
-	ACT_DISARM,				// reholster gun
+	ACT_ARM,				 
+	ACT_DISARM,				 
 	ACT_DROP_WEAPON,
 	ACT_DROP_WEAPON_SHOTGUN,
-	ACT_PICKUP_GROUND,		// pick up something in front of you on the ground
-	ACT_PICKUP_RACK,		// pick up something from a rack or shelf in front of you.
-	ACT_IDLE_ANGRY,			// FIXME: being used as an combat ready idle?  alternate idle animation in which the monster is clearly agitated. (loop)
+	ACT_PICKUP_GROUND,		 
+	ACT_PICKUP_RACK,		 
+	ACT_IDLE_ANGRY,			 
 
 	ACT_IDLE_RELAXED,
 	ACT_IDLE_STIMULATED,
@@ -27296,18 +27296,18 @@ typedef enum
 	ACT_CROUCHIDLE_AIM_STIMULATED,
 	ACT_CROUCHIDLE_AGITATED,
 
-	ACT_WALK_HURT,			// limp  (loop)
-	ACT_RUN_HURT,			// limp  (loop)
-	ACT_SPECIAL_ATTACK1,	// very monster specific special attacks.
+	ACT_WALK_HURT,			 
+	ACT_RUN_HURT,			 
+	ACT_SPECIAL_ATTACK1,	 
 	ACT_SPECIAL_ATTACK2,
-	ACT_COMBAT_IDLE,		// FIXME: unused?  agitated idle.
+	ACT_COMBAT_IDLE,		 
 	ACT_WALK_SCARED,
 	ACT_RUN_SCARED,
-	ACT_VICTORY_DANCE,		// killed a player, do a victory dance.
-	ACT_DIE_HEADSHOT,		// die, hit in head. 
-	ACT_DIE_CHESTSHOT,		// die, hit in chest
-	ACT_DIE_GUTSHOT,		// die, hit in gut
-	ACT_DIE_BACKSHOT,		// die, hit in back
+	ACT_VICTORY_DANCE,		 
+	ACT_DIE_HEADSHOT,		 
+	ACT_DIE_CHESTSHOT,		 
+	ACT_DIE_GUTSHOT,		 
+	ACT_DIE_BACKSHOT,		 
 	ACT_FLINCH_HEAD,
 	ACT_FLINCH_CHEST,
 	ACT_FLINCH_STOMACH,
@@ -27317,19 +27317,19 @@ typedef enum
 	ACT_FLINCH_RIGHTLEG,
 	ACT_FLINCH_PHYSICS,
 
-	ACT_IDLE_ON_FIRE,		// ON FIRE animations
+	ACT_IDLE_ON_FIRE,		 
 	ACT_WALK_ON_FIRE,
 	ACT_RUN_ON_FIRE,
 
-	ACT_RAPPEL_LOOP,		// Rappel down a rope!
+	ACT_RAPPEL_LOOP,		 
 
-	ACT_180_LEFT,			// 180 degree left turn
+	ACT_180_LEFT,			 
 	ACT_180_RIGHT,
 
-	ACT_90_LEFT,			// 90 degree turns
+	ACT_90_LEFT,			 
 	ACT_90_RIGHT,
 
-	ACT_STEP_LEFT,			// Single steps
+	ACT_STEP_LEFT,			 
 	ACT_STEP_RIGHT,
 	ACT_STEP_BACK,
 	ACT_STEP_FORE,
@@ -27338,16 +27338,16 @@ typedef enum
 	ACT_GESTURE_RANGE_ATTACK2,
 	ACT_GESTURE_MELEE_ATTACK1,
 	ACT_GESTURE_MELEE_ATTACK2,
-	ACT_GESTURE_RANGE_ATTACK1_LOW,	// FIXME: not used yet, crouched versions of the range attack
-	ACT_GESTURE_RANGE_ATTACK2_LOW,	// FIXME: not used yet, crouched versions of the range attack
+	ACT_GESTURE_RANGE_ATTACK1_LOW,	 
+	ACT_GESTURE_RANGE_ATTACK2_LOW,	 
 
 	ACT_MELEE_ATTACK_SWING_GESTURE,
 
 	ACT_GESTURE_SMALL_FLINCH,
 	ACT_GESTURE_BIG_FLINCH,
-	ACT_GESTURE_FLINCH_BLAST,			// Startled by an explosion
+	ACT_GESTURE_FLINCH_BLAST,			 
 	ACT_GESTURE_FLINCH_BLAST_SHOTGUN,
-	ACT_GESTURE_FLINCH_BLAST_DAMAGED,	// Damaged by an explosion
+	ACT_GESTURE_FLINCH_BLAST_DAMAGED,	 
 	ACT_GESTURE_FLINCH_BLAST_DAMAGED_SHOTGUN,
 	ACT_GESTURE_FLINCH_HEAD,
 	ACT_GESTURE_FLINCH_CHEST,
@@ -27368,20 +27368,20 @@ typedef enum
 	ACT_GESTURE_TURN_LEFT90_FLAT,
 	ACT_GESTURE_TURN_RIGHT90_FLAT,
 
-	// HALF-LIFE 1 compatability stuff goes here. Temporary!
-	ACT_BARNACLE_HIT,		// barnacle tongue hits a monster
-	ACT_BARNACLE_PULL,		// barnacle is lifting the monster ( loop )
-	ACT_BARNACLE_CHOMP,		// barnacle latches on to the monster
-	ACT_BARNACLE_CHEW,		// barnacle is holding the monster in its mouth ( loop )
+	 
+	ACT_BARNACLE_HIT,		 
+	ACT_BARNACLE_PULL,		 
+	ACT_BARNACLE_CHOMP,		 
+	ACT_BARNACLE_CHEW,		 
 
-	// Sometimes, you just want to set an NPC's sequence to a sequence that doesn't actually
-	// have an activity. The AI will reset the NPC's sequence to whatever its IDEAL activity
-	// is, though. So if you set ideal activity to DO_NOT_DISTURB, the AI will not interfere
-	// with the NPC's current sequence. (SJB)
+	 
+	 
+	 
+	 
 	ACT_DO_NOT_DISTURB,
 
-	// viewmodel (weapon) activities
-	// FIXME: move these to the specific viewmodels, no need to make global
+	 
+	 
 	ACT_VM_DRAW,
 	ACT_VM_HOLSTER,
 	ACT_VM_IDLE,
@@ -27391,26 +27391,26 @@ typedef enum
 	ACT_VM_PULLBACK_LOW,
 	ACT_VM_THROW,
 	ACT_VM_PULLPIN,
-	ACT_VM_PRIMARYATTACK,		// fire
-	ACT_VM_SECONDARYATTACK,		// alt. fire
+	ACT_VM_PRIMARYATTACK,		 
+	ACT_VM_SECONDARYATTACK,		 
 	ACT_VM_RELOAD,
 	ACT_VM_RELOAD_START,
 	ACT_VM_RELOAD_FINISH,
-	ACT_VM_DRYFIRE,				// fire with no ammo loaded.
-	ACT_VM_HITLEFT,				// bludgeon, swing to left - hit (primary attk)
-	ACT_VM_HITLEFT2,			// bludgeon, swing to left - hit (secondary attk)
-	ACT_VM_HITRIGHT,			// bludgeon, swing to right - hit (primary attk)
-	ACT_VM_HITRIGHT2,			// bludgeon, swing to right - hit (secondary attk)
-	ACT_VM_HITCENTER,			// bludgeon, swing center - hit (primary attk)
-	ACT_VM_HITCENTER2,			// bludgeon, swing center - hit (secondary attk)
-	ACT_VM_MISSLEFT,			// bludgeon, swing to left - miss (primary attk)
-	ACT_VM_MISSLEFT2,			// bludgeon, swing to left - miss (secondary attk)
-	ACT_VM_MISSRIGHT,			// bludgeon, swing to right - miss (primary attk)
-	ACT_VM_MISSRIGHT2,			// bludgeon, swing to right - miss (secondary attk)
-	ACT_VM_MISSCENTER,			// bludgeon, swing center - miss (primary attk)
-	ACT_VM_MISSCENTER2,			// bludgeon, swing center - miss (secondary attk)
-	ACT_VM_HAULBACK,			// bludgeon, haul the weapon back for a hard strike (secondary attk)
-	ACT_VM_SWINGHARD,			// bludgeon, release the hard strike (secondary attk)
+	ACT_VM_DRYFIRE,				 
+	ACT_VM_HITLEFT,				 
+	ACT_VM_HITLEFT2,			 
+	ACT_VM_HITRIGHT,			 
+	ACT_VM_HITRIGHT2,			 
+	ACT_VM_HITCENTER,			 
+	ACT_VM_HITCENTER2,			 
+	ACT_VM_MISSLEFT,			 
+	ACT_VM_MISSLEFT2,			 
+	ACT_VM_MISSRIGHT,			 
+	ACT_VM_MISSRIGHT2,			 
+	ACT_VM_MISSCENTER,			 
+	ACT_VM_MISSCENTER2,			 
+	ACT_VM_HAULBACK,			 
+	ACT_VM_SWINGHARD,			 
 	ACT_VM_SWINGMISS,
 	ACT_VM_SWINGHIT,
 	ACT_VM_IDLE_TO_LOWERED,
@@ -27425,7 +27425,7 @@ typedef enum
 	ACT_VM_ATTACH_SILENCER,
 	ACT_VM_DETACH_SILENCER,
 
-	// TF2 Scout Pack
+	 
 	ACT_VM_DRAW_SPECIAL,
 	ACT_VM_HOLSTER_SPECIAL,
 	ACT_VM_IDLE_SPECIAL,
@@ -27444,10 +27444,10 @@ typedef enum
 	ACT_FISTS_VM_IDLE,
 	ACT_FISTS_VM_DRAW,
 
-	//===========================
-	// HL2 Specific Activities
-	//===========================
-		// SLAM	Specialty Activities
+	 
+	 
+	 
+		 
 	ACT_SLAM_STICKWALL_IDLE,
 	ACT_SLAM_STICKWALL_ND_IDLE,
 	ACT_SLAM_STICKWALL_ATTACH,
@@ -27487,12 +27487,12 @@ typedef enum
 	ACT_SLAM_DETONATOR_STICKWALL_DRAW,
 	ACT_SLAM_DETONATOR_THROW_DRAW,
 
-	// Shotgun Specialty Activities
+	 
 	ACT_SHOTGUN_RELOAD_START,
 	ACT_SHOTGUN_RELOAD_FINISH,
 	ACT_SHOTGUN_PUMP,
 
-	// SMG2 special activities
+	 
 	ACT_SMG2_IDLE2,
 	ACT_SMG2_FIRE2,
 	ACT_SMG2_DRAW2,
@@ -27501,10 +27501,10 @@ typedef enum
 	ACT_SMG2_TOAUTO,
 	ACT_SMG2_TOBURST,
 
-	// Physcannon special activities
+	 
 	ACT_PHYSCANNON_UPGRADE,
 
-	// weapon override activities
+	 
 	ACT_RANGE_ATTACK_AR1,
 	ACT_RANGE_ATTACK_AR2,
 	ACT_RANGE_ATTACK_AR2_LOW,
@@ -27533,7 +27533,7 @@ typedef enum
 	ACT_COVER_PISTOL_LOW,
 	ACT_COVER_SMG1_LOW,
 
-	// weapon override activities
+	 
 	ACT_GESTURE_RANGE_ATTACK_AR1,
 	ACT_GESTURE_RANGE_ATTACK_AR2,
 	ACT_GESTURE_RANGE_ATTACK_AR2_GRENADE,
@@ -27579,19 +27579,19 @@ typedef enum
 	ACT_IDLE_SHOTGUN_STIMULATED,
 	ACT_IDLE_SHOTGUN_AGITATED,
 
-	// Policing activities
+	 
 	ACT_WALK_ANGRY,
 	ACT_POLICE_HARASS1,
 	ACT_POLICE_HARASS2,
 
-	// Manned guns
+	 
 	ACT_IDLE_MANNEDGUN,
 
-	// Melee weapon
+	 
 	ACT_IDLE_MELEE,
 	ACT_IDLE_ANGRY_MELEE,
 
-	// RPG activities
+	 
 	ACT_IDLE_RPG_RELAXED,
 	ACT_IDLE_RPG,
 	ACT_IDLE_ANGRY_RPG,
@@ -27624,7 +27624,7 @@ typedef enum
 	ACT_WALK_AIM_STEALTH_PISTOL,
 	ACT_RUN_AIM_STEALTH_PISTOL,
 
-	// Reloads
+	 
 	ACT_RELOAD_PISTOL,
 	ACT_RELOAD_PISTOL_LOW,
 	ACT_RELOAD_SMG1,
@@ -27637,7 +27637,7 @@ typedef enum
 	ACT_GESTURE_RELOAD_SMG1,
 	ACT_GESTURE_RELOAD_SHOTGUN,
 
-	// Busy animations
+	 
 	ACT_BUSY_LEAN_LEFT,
 	ACT_BUSY_LEAN_LEFT_ENTRY,
 	ACT_BUSY_LEAN_LEFT_EXIT,
@@ -27653,19 +27653,19 @@ typedef enum
 	ACT_BUSY_STAND,
 	ACT_BUSY_QUEUE,
 
-	// Dodge animations
+	 
 	ACT_DUCK_DODGE,
 
-	// For NPCs being lifted/eaten by barnacles:
-	// being swallowed by a barnacle
+	 
+	 
 	ACT_DIE_BARNACLE_SWALLOW,
-	// being lifted by a barnacle
+	 
 	ACT_GESTURE_BARNACLE_STRANGLE,
 
-	ACT_PHYSCANNON_DETACH,	// An activity to be played if we're picking this up with the physcannon
-	ACT_PHYSCANNON_ANIMATE, // An activity to be played by an object being picked up with the physcannon, but has different behavior to DETACH
-	ACT_PHYSCANNON_ANIMATE_PRE,	// An activity to be played by an object being picked up with the physcannon, before playing the ACT_PHYSCANNON_ANIMATE
-	ACT_PHYSCANNON_ANIMATE_POST,// An activity to be played by an object being picked up with the physcannon, after playing the ACT_PHYSCANNON_ANIMATE
+	ACT_PHYSCANNON_DETACH,	 
+	ACT_PHYSCANNON_ANIMATE,  
+	ACT_PHYSCANNON_ANIMATE_PRE,	 
+	ACT_PHYSCANNON_ANIMATE_POST, 
 
 	ACT_DIE_FRONTSIDE,
 	ACT_DIE_RIGHTSIDE,
@@ -27674,7 +27674,7 @@ typedef enum
 
 	ACT_OPEN_DOOR,
 
-	// Dynamic interactions
+	 
 	ACT_DI_ALYX_ZOMBIE_MELEE,
 	ACT_DI_ALYX_ZOMBIE_TORSO_MELEE,
 	ACT_DI_ALYX_HEADCRAB_MELEE,
@@ -27696,21 +27696,21 @@ typedef enum
 	ACT_IDLE_CARRY,
 	ACT_WALK_CARRY,
 
-	//===========================
-	// TF2 Specific Activities
-	//===========================
+	 
+	 
+	 
 	ACT_STARTDYING,
 	ACT_DYINGLOOP,
 	ACT_DYINGTODEAD,
 
 	ACT_RIDE_MANNED_GUN,
 
-	// All viewmodels
+	 
 	ACT_VM_SPRINT_ENTER,
 	ACT_VM_SPRINT_IDLE,
 	ACT_VM_SPRINT_LEAVE,
 
-	// Looping weapon firing
+	 
 	ACT_FIRE_START,
 	ACT_FIRE_LOOP,
 	ACT_FIRE_END,
@@ -27737,7 +27737,7 @@ typedef enum
 	ACT_CROUCHING_SHIELD_ATTACK,
 	ACT_CROUCHING_SHIELD_KNOCKBACK,
 
-	// turning in place
+	 
 	ACT_TURNRIGHT45,
 	ACT_TURNLEFT45,
 
@@ -27752,57 +27752,57 @@ typedef enum
 	ACT_OBJ_DETERIORATING,
 	ACT_OBJ_UPGRADING,
 
-	// Deploy
+	 
 	ACT_DEPLOY,
 	ACT_DEPLOY_IDLE,
 	ACT_UNDEPLOY,
 
-	//===========================
-	// HL1 Specific Activities
-	//===========================
-		// Grenades
+	 
+	 
+	 
+		 
 	ACT_GRENADE_ROLL,
 	ACT_GRENADE_TOSS,
 
-	// Hand grenade
+	 
 	ACT_HANDGRENADE_THROW1,
 	ACT_HANDGRENADE_THROW2,
 	ACT_HANDGRENADE_THROW3,
 
-	// Shotgun
+	 
 	ACT_SHOTGUN_IDLE_DEEP,
 	ACT_SHOTGUN_IDLE4,
 
-	// Glock
+	 
 	ACT_GLOCK_SHOOTEMPTY,
 	ACT_GLOCK_SHOOT_RELOAD,
 
-	// RPG
+	 
 	ACT_RPG_DRAW_UNLOADED,
 	ACT_RPG_HOLSTER_UNLOADED,
 	ACT_RPG_IDLE_UNLOADED,
 	ACT_RPG_FIDGET_UNLOADED,
 
-	// Crossbow
+	 
 	ACT_CROSSBOW_DRAW_UNLOADED,
 	ACT_CROSSBOW_IDLE_UNLOADED,
 	ACT_CROSSBOW_FIDGET_UNLOADED,
 
-	// Gauss
+	 
 	ACT_GAUSS_SPINUP,
 	ACT_GAUSS_SPINCYCLE,
 
-	// Tripmine
+	 
 	ACT_TRIPMINE_GROUND,
 	ACT_TRIPMINE_WORLD,
 
-	//===========================
-	// CSPort Specific Activities
-	//===========================
+	 
+	 
+	 
 
-	ACT_VM_PRIMARYATTACK_SILENCED,		// fire
+	ACT_VM_PRIMARYATTACK_SILENCED,		 
 	ACT_VM_RELOAD_SILENCED,
-	ACT_VM_DRYFIRE_SILENCED,				// fire with no ammo loaded.
+	ACT_VM_DRYFIRE_SILENCED,				 
 	ACT_VM_IDLE_SILENCED,
 	ACT_VM_DRAW_SILENCED,
 	ACT_VM_IDLE_EMPTY_LEFT,
@@ -27817,9 +27817,9 @@ typedef enum
 	ACT_IDLETORUN,
 	ACT_RUNTOIDLE,
 
-	//===========================
-	// DoD Specific Activities
-	//===========================
+	 
+	 
+	 
 	ACT_SPRINT,
 
 	ACT_GET_DOWN_STAND,
@@ -27839,7 +27839,7 @@ typedef enum
 
 	ACT_VM_DRAW_DEPLOYED,
 
-	//Weapon is empty activities
+	 
 	ACT_VM_DRAW_EMPTY,
 	ACT_VM_PRIMARYATTACK_EMPTY,
 	ACT_VM_RELOAD_EMPTY,
@@ -27865,7 +27865,7 @@ typedef enum
 	ACT_VM_IDLE_DEPLOYED_2,
 	ACT_VM_IDLE_DEPLOYED_1,
 
-	// Animation from prone idle to standing/crouch idle. Number designates bullets left
+	 
 	ACT_VM_UNDEPLOY,
 	ACT_VM_UNDEPLOY_8,
 	ACT_VM_UNDEPLOY_7,
@@ -27877,7 +27877,7 @@ typedef enum
 	ACT_VM_UNDEPLOY_1,
 	ACT_VM_UNDEPLOY_EMPTY,
 
-	// Animation from standing/crouch idle to prone idle. Number designates bullets left
+	 
 	ACT_VM_DEPLOY,
 	ACT_VM_DEPLOY_8,
 	ACT_VM_DEPLOY_7,
@@ -27889,7 +27889,7 @@ typedef enum
 	ACT_VM_DEPLOY_1,
 	ACT_VM_DEPLOY_EMPTY,
 
-	// Shooting animations for standing/crouch position.  Number designates bullets left at START of animation
+	 
 	ACT_VM_PRIMARYATTACK_8,
 	ACT_VM_PRIMARYATTACK_7,
 	ACT_VM_PRIMARYATTACK_6,
@@ -27899,7 +27899,7 @@ typedef enum
 	ACT_VM_PRIMARYATTACK_2,
 	ACT_VM_PRIMARYATTACK_1,
 
-	// Shooting animations for prone position. Number designates bullets left at START of animation
+	 
 	ACT_VM_PRIMARYATTACK_DEPLOYED,
 	ACT_VM_PRIMARYATTACK_DEPLOYED_8,
 	ACT_VM_PRIMARYATTACK_DEPLOYED_7,
@@ -27911,7 +27911,7 @@ typedef enum
 	ACT_VM_PRIMARYATTACK_DEPLOYED_1,
 	ACT_VM_PRIMARYATTACK_DEPLOYED_EMPTY,
 
-	// Player anim ACTs
+	 
 	ACT_DOD_DEPLOYED,
 	ACT_DOD_PRONE_DEPLOYED,
 	ACT_DOD_IDLE_ZOOMED,
@@ -27939,7 +27939,7 @@ typedef enum
 	ACT_DOD_RUN_IDLE,
 	ACT_DOD_RUN_AIM,
 
-	// Positions
+	 
 	ACT_DOD_STAND_AIM_PISTOL,
 	ACT_DOD_CROUCH_AIM_PISTOL,
 	ACT_DOD_CROUCHWALK_AIM_PISTOL,
@@ -28157,7 +28157,7 @@ typedef enum
 	ACT_DOD_SPRINT_IDLE_BAR,
 	ACT_DOD_PRONEWALK_IDLE_BAR,
 
-	// Zoomed aims
+	 
 	ACT_DOD_STAND_ZOOM_RIFLE,
 	ACT_DOD_CROUCH_ZOOM_RIFLE,
 	ACT_DOD_CROUCHWALK_ZOOM_RIFLE,
@@ -28186,21 +28186,21 @@ typedef enum
 	ACT_DOD_RUN_ZOOM_PSCHRECK,
 	ACT_DOD_PRONE_ZOOM_PSCHRECK,
 
-	// Deployed Aim
+	 
 	ACT_DOD_DEPLOY_RIFLE,
 	ACT_DOD_DEPLOY_TOMMY,
 	ACT_DOD_DEPLOY_MG,
 	ACT_DOD_DEPLOY_30CAL,
 
-	// Prone Deployed Aim
+	 
 	ACT_DOD_PRONE_DEPLOY_RIFLE,
 	ACT_DOD_PRONE_DEPLOY_TOMMY,
 	ACT_DOD_PRONE_DEPLOY_MG,
 	ACT_DOD_PRONE_DEPLOY_30CAL,
 
-	// Attacks
+	 
 
-	// Rifle
+	 
 	ACT_DOD_PRIMARYATTACK_RIFLE,
 	ACT_DOD_SECONDARYATTACK_RIFLE,
 	ACT_DOD_PRIMARYATTACK_PRONE_RIFLE,
@@ -28208,77 +28208,77 @@ typedef enum
 	ACT_DOD_PRIMARYATTACK_PRONE_DEPLOYED_RIFLE,
 	ACT_DOD_PRIMARYATTACK_DEPLOYED_RIFLE,
 
-	// Bolt
+	 
 	ACT_DOD_PRIMARYATTACK_BOLT,
 	ACT_DOD_SECONDARYATTACK_BOLT,
 	ACT_DOD_PRIMARYATTACK_PRONE_BOLT,
 	ACT_DOD_SECONDARYATTACK_PRONE_BOLT,
 
-	// Tommy
+	 
 	ACT_DOD_PRIMARYATTACK_TOMMY,
 	ACT_DOD_PRIMARYATTACK_PRONE_TOMMY,
 	ACT_DOD_SECONDARYATTACK_TOMMY,
 	ACT_DOD_SECONDARYATTACK_PRONE_TOMMY,
 
-	// MP40
+	 
 	ACT_DOD_PRIMARYATTACK_MP40,
 	ACT_DOD_PRIMARYATTACK_PRONE_MP40,
 	ACT_DOD_SECONDARYATTACK_MP40,
 	ACT_DOD_SECONDARYATTACK_PRONE_MP40,
 
-	// MP44
+	 
 	ACT_DOD_PRIMARYATTACK_MP44,
 	ACT_DOD_PRIMARYATTACK_PRONE_MP44,
 
-	// Greasegun
+	 
 	ACT_DOD_PRIMARYATTACK_GREASE,
 	ACT_DOD_PRIMARYATTACK_PRONE_GREASE,
 
-	// Pistols (Colt, Luger)
+	 
 	ACT_DOD_PRIMARYATTACK_PISTOL,
 	ACT_DOD_PRIMARYATTACK_PRONE_PISTOL,
 	ACT_DOD_PRIMARYATTACK_C96,
 	ACT_DOD_PRIMARYATTACK_PRONE_C96,
 
-	// Mgs (mg42, mg34)
+	 
 	ACT_DOD_PRIMARYATTACK_MG,
 	ACT_DOD_PRIMARYATTACK_PRONE_MG,
 	ACT_DOD_PRIMARYATTACK_PRONE_DEPLOYED_MG,
 	ACT_DOD_PRIMARYATTACK_DEPLOYED_MG,
 
-	// 30cal
+	 
 	ACT_DOD_PRIMARYATTACK_30CAL,
 	ACT_DOD_PRIMARYATTACK_PRONE_30CAL,
 	ACT_DOD_PRIMARYATTACK_DEPLOYED_30CAL,
 	ACT_DOD_PRIMARYATTACK_PRONE_DEPLOYED_30CAL,
 
-	// Grenades
+	 
 	ACT_DOD_PRIMARYATTACK_GREN_FRAG,
 	ACT_DOD_PRIMARYATTACK_PRONE_GREN_FRAG,
 	ACT_DOD_PRIMARYATTACK_GREN_STICK,
 	ACT_DOD_PRIMARYATTACK_PRONE_GREN_STICK,
 
-	// Knife
+	 
 	ACT_DOD_PRIMARYATTACK_KNIFE,
 	ACT_DOD_PRIMARYATTACK_PRONE_KNIFE,
 
-	// Spade
+	 
 	ACT_DOD_PRIMARYATTACK_SPADE,
 	ACT_DOD_PRIMARYATTACK_PRONE_SPADE,
 
-	// Bazooka
+	 
 	ACT_DOD_PRIMARYATTACK_BAZOOKA,
 	ACT_DOD_PRIMARYATTACK_PRONE_BAZOOKA,
 
-	// Pschreck
+	 
 	ACT_DOD_PRIMARYATTACK_PSCHRECK,
 	ACT_DOD_PRIMARYATTACK_PRONE_PSCHRECK,
 
-	// Bar
+	 
 	ACT_DOD_PRIMARYATTACK_BAR,
 	ACT_DOD_PRIMARYATTACK_PRONE_BAR,
 
-	// Reloads
+	 
 	ACT_DOD_RELOAD_GARAND,
 	ACT_DOD_RELOAD_K43,
 	ACT_DOD_RELOAD_BAR,
@@ -28294,7 +28294,7 @@ typedef enum
 	ACT_DOD_RELOAD_RIFLEGRENADE,
 	ACT_DOD_RELOAD_C96,
 
-	// Crouch
+	 
 	ACT_DOD_RELOAD_CROUCH_BAR,
 	ACT_DOD_RELOAD_CROUCH_RIFLE,
 	ACT_DOD_RELOAD_CROUCH_RIFLEGRENADE,
@@ -28308,20 +28308,20 @@ typedef enum
 	ACT_DOD_RELOAD_CROUCH_M1CARBINE,
 	ACT_DOD_RELOAD_CROUCH_C96,
 
-	// Bazookas
+	 
 	ACT_DOD_RELOAD_BAZOOKA,
 	ACT_DOD_ZOOMLOAD_BAZOOKA,
 	ACT_DOD_RELOAD_PSCHRECK,
 	ACT_DOD_ZOOMLOAD_PSCHRECK,
 
-	// Deployed
+	 
 	ACT_DOD_RELOAD_DEPLOYED_FG42,
 	ACT_DOD_RELOAD_DEPLOYED_30CAL,
 	ACT_DOD_RELOAD_DEPLOYED_MG,
 	ACT_DOD_RELOAD_DEPLOYED_MG34,
 	ACT_DOD_RELOAD_DEPLOYED_BAR,
 
-	// Prone
+	 
 	ACT_DOD_RELOAD_PRONE_PISTOL,
 	ACT_DOD_RELOAD_PRONE_GARAND,
 	ACT_DOD_RELOAD_PRONE_M1CARBINE,
@@ -28337,26 +28337,26 @@ typedef enum
 	ACT_DOD_RELOAD_PRONE_RIFLEGRENADE,
 	ACT_DOD_RELOAD_PRONE_C96,
 
-	// Prone bazooka
+	 
 	ACT_DOD_RELOAD_PRONE_BAZOOKA,
 	ACT_DOD_ZOOMLOAD_PRONE_BAZOOKA,
 	ACT_DOD_RELOAD_PRONE_PSCHRECK,
 	ACT_DOD_ZOOMLOAD_PRONE_PSCHRECK,
 
-	// Prone deployed
+	 
 	ACT_DOD_RELOAD_PRONE_DEPLOYED_BAR,
 	ACT_DOD_RELOAD_PRONE_DEPLOYED_FG42,
 	ACT_DOD_RELOAD_PRONE_DEPLOYED_30CAL,
 	ACT_DOD_RELOAD_PRONE_DEPLOYED_MG,
 	ACT_DOD_RELOAD_PRONE_DEPLOYED_MG34,
 
-	// Prone zoomed aim
+	 
 	ACT_DOD_PRONE_ZOOM_FORWARD_RIFLE,
 	ACT_DOD_PRONE_ZOOM_FORWARD_BOLT,
 	ACT_DOD_PRONE_ZOOM_FORWARD_BAZOOKA,
 	ACT_DOD_PRONE_ZOOM_FORWARD_PSCHRECK,
 
-	// Crouch attack
+	 
 	ACT_DOD_PRIMARYATTACK_CROUCH,
 	ACT_DOD_PRIMARYATTACK_CROUCH_SPADE,
 	ACT_DOD_PRIMARYATTACK_CROUCH_KNIFE,
@@ -28366,7 +28366,7 @@ typedef enum
 	ACT_DOD_SECONDARYATTACK_CROUCH_TOMMY,
 	ACT_DOD_SECONDARYATTACK_CROUCH_MP40,
 
-	// Hand Signals
+	 
 	ACT_DOD_HS_IDLE,
 	ACT_DOD_HS_CROUCH,
 	ACT_DOD_HS_IDLE_30CAL,
@@ -28401,7 +28401,7 @@ typedef enum
 	ACT_DOD_PLANT_TNT,
 	ACT_DOD_DEFUSE_TNT,
 
-	// HL2MP
+	 
 	ACT_HL2MP_IDLE,
 	ACT_HL2MP_RUN,
 	ACT_HL2MP_IDLE_CROUCH,
@@ -28490,10 +28490,10 @@ typedef enum
 	ACT_HL2MP_GESTURE_RELOAD_SLAM,
 	ACT_HL2MP_JUMP_SLAM,
 
-	// Portal!
+	 
 	ACT_VM_FIZZLE,
 
-	// Multiplayer
+	 
 	ACT_MP_STAND_IDLE,
 	ACT_MP_CROUCH_IDLE,
 	ACT_MP_CROUCH_DEPLOYED_IDLE,
@@ -28549,7 +28549,7 @@ typedef enum
 	ACT_MP_ATTACK_SWIM_PREFIRE,
 	ACT_MP_ATTACK_SWIM_POSTFIRE,
 
-	// Multiplayer - Primary
+	 
 	ACT_MP_STAND_PRIMARY,
 	ACT_MP_CROUCH_PRIMARY,
 	ACT_MP_RUN_PRIMARY,
@@ -28566,17 +28566,17 @@ typedef enum
 	ACT_MP_CROUCHWALK_DEPLOYED_PRIMARY,
 	ACT_MP_CROUCH_DEPLOYED_IDLE_PRIMARY,
 
-	ACT_MP_ATTACK_STAND_PRIMARY,		// RUN, WALK
+	ACT_MP_ATTACK_STAND_PRIMARY,		 
 	ACT_MP_ATTACK_STAND_PRIMARY_DEPLOYED,
-	ACT_MP_ATTACK_CROUCH_PRIMARY,		// CROUCHWALK
+	ACT_MP_ATTACK_CROUCH_PRIMARY,		 
 	ACT_MP_ATTACK_CROUCH_PRIMARY_DEPLOYED,
 	ACT_MP_ATTACK_SWIM_PRIMARY,
 	ACT_MP_ATTACK_AIRWALK_PRIMARY,
 
-	ACT_MP_RELOAD_STAND_PRIMARY,		// RUN, WALK
+	ACT_MP_RELOAD_STAND_PRIMARY,		 
 	ACT_MP_RELOAD_STAND_PRIMARY_LOOP,
 	ACT_MP_RELOAD_STAND_PRIMARY_END,
-	ACT_MP_RELOAD_CROUCH_PRIMARY,		// CROUCHWALK
+	ACT_MP_RELOAD_CROUCH_PRIMARY,		 
 	ACT_MP_RELOAD_CROUCH_PRIMARY_LOOP,
 	ACT_MP_RELOAD_CROUCH_PRIMARY_END,
 	ACT_MP_RELOAD_SWIM_PRIMARY,
@@ -28599,7 +28599,7 @@ typedef enum
 	ACT_MP_RELOAD_AIRWALK_PRIMARY_LOOP_2,
 	ACT_MP_RELOAD_AIRWALK_PRIMARY_END_2,
 
-	// PRIMARY ALT
+	 
 	ACT_MP_ATTACK_STAND_PRIMARY_ALT,
 	ACT_MP_ATTACK_CROUCH_PRIMARY_ALT,
 	ACT_MP_ATTACK_SWIM_PRIMARY_ALT,
@@ -28617,12 +28617,12 @@ typedef enum
 	ACT_MP_ATTACK_CROUCH_PRIMARY_SUPER,
 	ACT_MP_ATTACK_SWIM_PRIMARY_SUPER,
 
-	ACT_MP_ATTACK_STAND_GRENADE_PRIMARY,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_GRENADE_PRIMARY,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_GRENADE_PRIMARY,		 
+	ACT_MP_ATTACK_CROUCH_GRENADE_PRIMARY,		 
 	ACT_MP_ATTACK_SWIM_GRENADE_PRIMARY,
 	ACT_MP_ATTACK_AIRWALK_GRENADE_PRIMARY,
 
-	// Secondary
+	 
 	ACT_MP_STAND_SECONDARY,
 	ACT_MP_CROUCH_SECONDARY,
 	ACT_MP_RUN_SECONDARY,
@@ -28635,15 +28635,15 @@ typedef enum
 	ACT_MP_JUMP_LAND_SECONDARY,
 	ACT_MP_SWIM_SECONDARY,
 
-	ACT_MP_ATTACK_STAND_SECONDARY,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_SECONDARY,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_SECONDARY,		 
+	ACT_MP_ATTACK_CROUCH_SECONDARY,		 
 	ACT_MP_ATTACK_SWIM_SECONDARY,
 	ACT_MP_ATTACK_AIRWALK_SECONDARY,
 
-	ACT_MP_RELOAD_STAND_SECONDARY,		// RUN, WALK
+	ACT_MP_RELOAD_STAND_SECONDARY,		 
 	ACT_MP_RELOAD_STAND_SECONDARY_LOOP,
 	ACT_MP_RELOAD_STAND_SECONDARY_END,
-	ACT_MP_RELOAD_CROUCH_SECONDARY,		// CROUCHWALK
+	ACT_MP_RELOAD_CROUCH_SECONDARY,		 
 	ACT_MP_RELOAD_CROUCH_SECONDARY_LOOP,
 	ACT_MP_RELOAD_CROUCH_SECONDARY_END,
 	ACT_MP_RELOAD_SWIM_SECONDARY,
@@ -28658,12 +28658,12 @@ typedef enum
 	ACT_MP_RELOAD_SWIM_SECONDARY_2,
 	ACT_MP_RELOAD_AIRWALK_SECONDARY_2,
 
-	ACT_MP_ATTACK_STAND_GRENADE_SECONDARY,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_GRENADE_SECONDARY,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_GRENADE_SECONDARY,		 
+	ACT_MP_ATTACK_CROUCH_GRENADE_SECONDARY,		 
 	ACT_MP_ATTACK_SWIM_GRENADE_SECONDARY,
 	ACT_MP_ATTACK_AIRWALK_GRENADE_SECONDARY,
 
-	// Secondary2
+	 
 	ACT_MP_STAND_SECONDARY2,
 	ACT_MP_CROUCH_SECONDARY2,
 	ACT_MP_RUN_SECONDARY2,
@@ -28676,15 +28676,15 @@ typedef enum
 	ACT_MP_JUMP_LAND_SECONDARY2,
 	ACT_MP_SWIM_SECONDARY2,
 
-	ACT_MP_ATTACK_STAND_SECONDARY2,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_SECONDARY2,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_SECONDARY2,		 
+	ACT_MP_ATTACK_CROUCH_SECONDARY2,		 
 	ACT_MP_ATTACK_SWIM_SECONDARY2,
 	ACT_MP_ATTACK_AIRWALK_SECONDARY2,
 
-	ACT_MP_RELOAD_STAND_SECONDARY2,		// RUN, WALK
+	ACT_MP_RELOAD_STAND_SECONDARY2,		 
 	ACT_MP_RELOAD_STAND_SECONDARY2_LOOP,
 	ACT_MP_RELOAD_STAND_SECONDARY2_END,
-	ACT_MP_RELOAD_CROUCH_SECONDARY2,		// CROUCHWALK
+	ACT_MP_RELOAD_CROUCH_SECONDARY2,		 
 	ACT_MP_RELOAD_CROUCH_SECONDARY2_LOOP,
 	ACT_MP_RELOAD_CROUCH_SECONDARY2_END,
 	ACT_MP_RELOAD_SWIM_SECONDARY2,
@@ -28694,7 +28694,7 @@ typedef enum
 	ACT_MP_RELOAD_AIRWALK_SECONDARY2_LOOP,
 	ACT_MP_RELOAD_AIRWALK_SECONDARY2_END,
 
-	// Melee
+	 
 	ACT_MP_STAND_MELEE,
 	ACT_MP_CROUCH_MELEE,
 	ACT_MP_RUN_MELEE,
@@ -28707,19 +28707,19 @@ typedef enum
 	ACT_MP_JUMP_LAND_MELEE,
 	ACT_MP_SWIM_MELEE,
 
-	ACT_MP_ATTACK_STAND_MELEE,		// RUN, WALK
+	ACT_MP_ATTACK_STAND_MELEE,		 
 	ACT_MP_ATTACK_STAND_MELEE_SECONDARY,
-	ACT_MP_ATTACK_CROUCH_MELEE,		// CROUCHWALK
+	ACT_MP_ATTACK_CROUCH_MELEE,		 
 	ACT_MP_ATTACK_CROUCH_MELEE_SECONDARY,
 	ACT_MP_ATTACK_SWIM_MELEE,
 	ACT_MP_ATTACK_AIRWALK_MELEE,
 
-	ACT_MP_ATTACK_STAND_GRENADE_MELEE,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_GRENADE_MELEE,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_GRENADE_MELEE,		 
+	ACT_MP_ATTACK_CROUCH_GRENADE_MELEE,		 
 	ACT_MP_ATTACK_SWIM_GRENADE_MELEE,
 	ACT_MP_ATTACK_AIRWALK_GRENADE_MELEE,
 
-	// Item1
+	 
 	ACT_MP_STAND_ITEM1,
 	ACT_MP_CROUCH_ITEM1,
 	ACT_MP_RUN_ITEM1,
@@ -28732,9 +28732,9 @@ typedef enum
 	ACT_MP_JUMP_LAND_ITEM1,
 	ACT_MP_SWIM_ITEM1,
 
-	ACT_MP_ATTACK_STAND_ITEM1,		// RUN, WALK
+	ACT_MP_ATTACK_STAND_ITEM1,		 
 	ACT_MP_ATTACK_STAND_ITEM1_SECONDARY,
-	ACT_MP_ATTACK_CROUCH_ITEM1,		// CROUCHWALK
+	ACT_MP_ATTACK_CROUCH_ITEM1,		 
 	ACT_MP_ATTACK_CROUCH_ITEM1_SECONDARY,
 	ACT_MP_ATTACK_SWIM_ITEM1,
 	ACT_MP_ATTACK_AIRWALK_ITEM1,
@@ -28746,7 +28746,7 @@ typedef enum
 	ACT_MP_ATTACK_STAND_PRIMARY_DEPLOYED_ITEM1,
 	ACT_MP_ATTACK_CROUCH_PRIMARY_DEPLOYED_ITEM1,
 
-	// Item2
+	 
 	ACT_MP_STAND_ITEM2,
 	ACT_MP_CROUCH_ITEM2,
 	ACT_MP_RUN_ITEM2,
@@ -28759,9 +28759,9 @@ typedef enum
 	ACT_MP_JUMP_LAND_ITEM2,
 	ACT_MP_SWIM_ITEM2,
 
-	ACT_MP_ATTACK_STAND_ITEM2,		// RUN, WALK
+	ACT_MP_ATTACK_STAND_ITEM2,		 
 	ACT_MP_ATTACK_STAND_ITEM2_SECONDARY,
-	ACT_MP_ATTACK_CROUCH_ITEM2,		// CROUCHWALK
+	ACT_MP_ATTACK_CROUCH_ITEM2,		 
 	ACT_MP_ATTACK_CROUCH_ITEM2_SECONDARY,
 	ACT_MP_ATTACK_SWIM_ITEM2,
 	ACT_MP_ATTACK_AIRWALK_ITEM2,
@@ -28777,10 +28777,10 @@ typedef enum
 	ACT_MP_ATTACK_STAND_PRIMARY_DEPLOYED_ITEM2,
 	ACT_MP_ATTACK_CROUCH_PRIMARY_DEPLOYED_ITEM2,
 
-	ACT_MP_RELOAD_STAND_ITEM2,		// RUN, WALK
+	ACT_MP_RELOAD_STAND_ITEM2,		 
 	ACT_MP_RELOAD_STAND_ITEM2_LOOP,
 	ACT_MP_RELOAD_STAND_ITEM2_END,
-	ACT_MP_RELOAD_CROUCH_ITEM2,		// CROUCHWALK
+	ACT_MP_RELOAD_CROUCH_ITEM2,		 
 	ACT_MP_RELOAD_CROUCH_ITEM2_LOOP,
 	ACT_MP_RELOAD_CROUCH_ITEM2_END,
 	ACT_MP_RELOAD_SWIM_ITEM2,
@@ -28791,17 +28791,17 @@ typedef enum
 	ACT_MP_RELOAD_AIRWALK_ITEM2_END,
 	ACT_MP_RELOAD_NO_AMMO_ITEM2,
 
-	ACT_MP_ATTACK_STAND_GRENADE_ITEM2,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_GRENADE_ITEM2,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_GRENADE_ITEM2,		 
+	ACT_MP_ATTACK_CROUCH_GRENADE_ITEM2,		 
 	ACT_MP_ATTACK_SWIM_GRENADE_ITEM2,
 	ACT_MP_ATTACK_AIRWALK_GRENADE_ITEM2,
 
-	// Passtime
+	 
 	ACT_MP_STAND_PASSTIME,
 	ACT_MP_RUN_PASSTIME,
 	ACT_MP_CROUCHWALK_PASSTIME,
 
-	// Flinches
+	 
 	ACT_MP_GESTURE_FLINCH,
 	ACT_MP_GESTURE_FLINCH_PRIMARY,
 	ACT_MP_GESTURE_FLINCH_SECONDARY,
@@ -28817,7 +28817,7 @@ typedef enum
 	ACT_MP_GESTURE_FLINCH_LEFTLEG,
 	ACT_MP_GESTURE_FLINCH_RIGHTLEG,
 
-	// Team Fortress specific - medic heal, medic infect, etc.....
+	 
 	ACT_MP_GRENADE1_DRAW,
 	ACT_MP_GRENADE1_IDLE,
 	ACT_MP_GRENADE1_ATTACK,
@@ -28860,7 +28860,7 @@ typedef enum
 	ACT_MP_ITEM2_GRENADE2_IDLE,
 	ACT_MP_ITEM2_GRENADE2_ATTACK,
 
-	// Building
+	 
 	ACT_MP_STAND_BUILDING,
 	ACT_MP_CROUCH_BUILDING,
 	ACT_MP_RUN_BUILDING,
@@ -28873,17 +28873,17 @@ typedef enum
 	ACT_MP_JUMP_LAND_BUILDING,
 	ACT_MP_SWIM_BUILDING,
 
-	ACT_MP_ATTACK_STAND_BUILDING,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_BUILDING,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_BUILDING,		 
+	ACT_MP_ATTACK_CROUCH_BUILDING,		 
 	ACT_MP_ATTACK_SWIM_BUILDING,
 	ACT_MP_ATTACK_AIRWALK_BUILDING,
 
-	ACT_MP_ATTACK_STAND_GRENADE_BUILDING,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_GRENADE_BUILDING,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_GRENADE_BUILDING,		 
+	ACT_MP_ATTACK_CROUCH_GRENADE_BUILDING,		 
 	ACT_MP_ATTACK_SWIM_GRENADE_BUILDING,
 	ACT_MP_ATTACK_AIRWALK_GRENADE_BUILDING,
 
-	// Building
+	 
 	ACT_MP_STAND_BUILDING_DEPLOYED,
 	ACT_MP_CROUCH_BUILDING_DEPLOYED,
 	ACT_MP_RUN_BUILDING_DEPLOYED,
@@ -28896,13 +28896,13 @@ typedef enum
 	ACT_MP_JUMP_LAND_BUILDING_DEPLOYED,
 	ACT_MP_SWIM_BUILDING_DEPLOYED,
 
-	ACT_MP_ATTACK_STAND_BUILDING_DEPLOYED,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_BUILDING_DEPLOYED,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_BUILDING_DEPLOYED,		 
+	ACT_MP_ATTACK_CROUCH_BUILDING_DEPLOYED,		 
 	ACT_MP_ATTACK_SWIM_BUILDING_DEPLOYED,
 	ACT_MP_ATTACK_AIRWALK_BUILDING_DEPLOYED,
 
-	ACT_MP_ATTACK_STAND_GRENADE_BUILDING_DEPLOYED,		// RUN, WALK
-	ACT_MP_ATTACK_CROUCH_GRENADE_BUILDING_DEPLOYED,		// CROUCHWALK
+	ACT_MP_ATTACK_STAND_GRENADE_BUILDING_DEPLOYED,		 
+	ACT_MP_ATTACK_CROUCH_GRENADE_BUILDING_DEPLOYED,		 
 	ACT_MP_ATTACK_SWIM_GRENADE_BUILDING_DEPLOYED,
 	ACT_MP_ATTACK_AIRWALK_GRENADE_BUILDING_DEPLOYED,
 
@@ -29012,7 +29012,7 @@ typedef enum
 	ACT_VM_UNUSABLE_TO_USABLE,
 	ACT_VM_USABLE_TO_UNUSABLE,
 
-	// Specific viewmodel activities for weapon roles
+	 
 	ACT_PRIMARY_VM_DRAW,
 	ACT_PRIMARY_VM_HOLSTER,
 	ACT_PRIMARY_VM_IDLE,
@@ -29220,9 +29220,9 @@ typedef enum
 	ACT_MP_JUMP_LAND_MELEE_ALLCLASS,
 	ACT_MP_SWIM_MELEE_ALLCLASS,
 
-	ACT_MP_ATTACK_STAND_MELEE_ALLCLASS,		// RUN, WALK
+	ACT_MP_ATTACK_STAND_MELEE_ALLCLASS,		 
 	ACT_MP_ATTACK_STAND_MELEE_SECONDARY_ALLCLASS,
-	ACT_MP_ATTACK_CROUCH_MELEE_ALLCLASS,		// CROUCHWALK
+	ACT_MP_ATTACK_CROUCH_MELEE_ALLCLASS,		 
 	ACT_MP_ATTACK_CROUCH_MELEE_SECONDARY_ALLCLASS,
 	ACT_MP_ATTACK_SWIM_MELEE_ALLCLASS,
 	ACT_MP_ATTACK_AIRWALK_MELEE_ALLCLASS,
@@ -29242,7 +29242,7 @@ typedef enum
 	ACT_MELEE_ALLCLASS_VM_HITCENTER,
 	ACT_MELEE_ALLCLASS_VM_SWINGHARD,
 
-	// BOMB activities for TD mode.
+	 
 	ACT_MP_STAND_BOMB,
 	ACT_MP_JUMP_START_BOMB,
 	ACT_MP_JUMP_FLOAT_BOMB,
@@ -29250,7 +29250,7 @@ typedef enum
 	ACT_MP_RUN_BOMB,
 	ACT_MP_SWIM_BOMB,
 
-	// More Primary VM activities for Soldier Quake RL
+	 
 	ACT_VM_DRAW_QRL,
 	ACT_VM_IDLE_QRL,
 	ACT_VM_PULLBACK_QRL,
@@ -29259,7 +29259,7 @@ typedef enum
 	ACT_VM_RELOAD_START_QRL,
 	ACT_VM_RELOAD_FINISH_QRL,
 
-	// Third person anims for the Soldier Quake RL
+	 
 	ACT_MP_RELOAD_STAND_PRIMARY3,
 	ACT_MP_RELOAD_CROUCH_PRIMARY3,
 	ACT_MP_RELOAD_AIRWALK_PRIMARY3,
@@ -29271,23 +29271,23 @@ typedef enum
 	ACT_MP_RELOAD_AIRWALK_PRIMARY3_END,
 	ACT_MP_RELOAD_SWIM_PRIMARY3,
 
-	// Throwable Animations
+	 
 	ACT_MP_THROW,
 	ACT_THROWABLE_VM_DRAW,
 	ACT_THROWABLE_VM_IDLE,
 	ACT_THROWABLE_VM_FIRE,
 
-	// Spell Animations
+	 
 	ACT_SPELL_VM_DRAW,
 	ACT_SPELL_VM_IDLE,
 	ACT_SPELL_VM_ARM,
 	ACT_SPELL_VM_FIRE,
 
-	// Bread Monster Sapper
+	 
 	ACT_BREADSAPPER_VM_DRAW,
 	ACT_BREADSAPPER_VM_IDLE,
 
-	// Bread Gloves
+	 
 	ACT_BREADGLOVES_VM_HITLEFT,
 	ACT_BREADGLOVES_VM_HITRIGHT,
 	ACT_BREADGLOVES_VM_SWINGHARD,
@@ -29319,7 +29319,7 @@ typedef enum
 	ACT_ENGINEER_REVOLVER_PRIMARYATTACK,
 	ACT_ENGINEER_REVOLVER_RELOAD,
 
-	// Kart!
+	 
 	ACT_KART_IDLE,
 	ACT_KART_ACTION_SHOOT,
 	ACT_KART_ACTION_DASH,
@@ -29331,7 +29331,7 @@ typedef enum
 	ACT_KART_GESTURE_POSITIVE,
 	ACT_KART_GESTURE_NEGATIVE,
 
-	// grappling hook
+	 
 	ACT_GRAPPLE_DRAW,
 	ACT_GRAPPLE_IDLE,
 	ACT_GRAPPLE_FIRE_START,
@@ -29340,7 +29340,7 @@ typedef enum
 	ACT_GRAPPLE_PULL_IDLE,
 	ACT_GRAPPLE_PULL_END,
 
-	// inspect
+	 
 	ACT_PRIMARY_VM_INSPECT_START,
 	ACT_PRIMARY_VM_INSPECT_IDLE,
 	ACT_PRIMARY_VM_INSPECT_END,
@@ -29353,7 +29353,7 @@ typedef enum
 	ACT_MELEE_VM_INSPECT_IDLE,
 	ACT_MELEE_VM_INSPECT_END,
 
-	// passtime
+	 
 	ACT_BALL_VM_CATCH,
 	ACT_BALL_VM_PICKUP,
 	ACT_BALL_VM_IDLE,
@@ -29361,23 +29361,23 @@ typedef enum
 	ACT_BALL_VM_THROW_LOOP,
 	ACT_BALL_VM_THROW_END,
 
-	// Competitive loser
+	 
 	ACT_MP_COMPETITIVE_LOSERSTATE,
 	ACT_MP_COMPETITIVE_WINNERSTATE,
 
-	// Shortstop alt-fire
+	 
 	ACT_SECONDARY_VM_ALTATTACK,
 	ACT_MP_PUSH_STAND_SECONDARY,
 	ACT_MP_PUSH_CROUCH_SECONDARY,
 	ACT_MP_PUSH_SWIM_SECONDARY,
 
-	// this is the end of the global activities, private per-monster activities start here.
+	 
 	LAST_SHARED_ACTIVITY,
 } Activity;
 
-// ====================================================================================================
-//  Misc/CRangeCheckedVar.h
-// ====================================================================================================
+ 
+ 
+ 
 
 template< class T, int minValue, int maxValue, int startValue >
 class CRangeCheckedVar
@@ -29415,7 +29415,7 @@ public:
 
 	inline CRangeCheckedVar<T, minValue, maxValue, startValue>& operator=(const T& value)
 	{
-		//RangeCheck(value, minValue, maxValue);
+		 
 		m_Val = value;
 		return *this;
 	}
@@ -29677,9 +29677,9 @@ public:
 	Vec3		 m_vecSmoothedUp;
 };
 
-// ====================================================================================================
-//  Main/CPredictionCopy.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "../Utils/Signatures/Signatures.h"
 
@@ -29764,9 +29764,9 @@ public:
 
 #pragma warning (pop)
 
-// ====================================================================================================
-//  Main/CSniperDot.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CSniperDot : public CBaseEntity
 {
@@ -29774,9 +29774,9 @@ public:
 	NETVAR(m_flChargeStartTime, float, "CSniperDot", "m_flChargeStartTime");
 };
 
-// ====================================================================================================
-//  Main/CTFPlayer.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define PLAYER_ORIGIN_COMPRESSION 0.125f
 
@@ -29980,10 +29980,10 @@ public:
 	SIGNATURE(UpdateWearables, void, CTFPlayer, this);
 
 	Vec3 GetEyeAngles();
-	Vec3 GetViewOffset(bool bScale = true); // use on nonlocal players
+	Vec3 GetViewOffset(bool bScale = true);  
 	bool InCond(ETFCond eCond);
-	void AddCond(ETFCond eCond); // bits only
-	void RemoveCond(ETFCond eCond); // bits only
+	void AddCond(ETFCond eCond);  
+	void RemoveCond(ETFCond eCond);  
 	bool IsAGhost();
 	bool IsTaunting();
 	bool IsInvisible(float flValue = 1.f);
@@ -30026,36 +30026,36 @@ public:
 	NETVAR_OFF(m_bDissolving, bool, "CTFRagdoll", "m_bFeignDeath", -1);
 };
 
-// ====================================================================================================
-//  Main/CTFPlayerResource.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/CPlayerResource.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/IGameResources.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IGameResources
 {
 public:
-	/*virtual	~IGameResources() {};
-	virtual const char *GetTeamName(int index) = 0;
-	virtual int GetTeamScore(int index) = 0;
-	virtual const Color &GetTeamColor(int index) = 0;
-	virtual bool IsConnected(int index) = 0;
-	virtual bool IsAlive(int index) = 0;
-	virtual bool IsFakePlayer(int index) = 0;
-	virtual bool IsLocalPlayer(int index) = 0;
-	virtual const char *GetPlayerName(int index) = 0;
-	virtual int GetPlayerScore(int index) = 0;
-	virtual int GetPing(int index) = 0;
-	virtual int GetDeaths(int index) = 0;
-	virtual int GetFrags(int index) = 0;
-	virtual int GetTeam(int index) = 0;
-	virtual int GetHealth(int index) = 0;*/
+	 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 };
 
 #define PLAYER_UNCONNECTED_NAME	"unconnected"
@@ -30152,14 +30152,14 @@ public:
 	NETVAR_ARRAY(m_flConnectTime, float, "CTFPlayerResource", "m_flConnectTime");
 };
 
-// ====================================================================================================
-//  Main/CTFWeaponBase.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CTFPlayer;
 class CTFGrenadePipebombProjectile;
 
-//credits: KGB (all weapon info stuff below)
+ 
 typedef unsigned short WEAPON_FILE_INFO_HANDLE;
 
 typedef enum
@@ -30196,42 +30196,42 @@ public:
 	bool bParsedScript;
 	bool bLoadedHudElements;
 
-	// SHARED
+	 
 	char szClassName[MAX_WEAPON_STRING];
-	char szPrintName[MAX_WEAPON_STRING]; // Name for showing in HUD, etc.
+	char szPrintName[MAX_WEAPON_STRING];  
 
-	char szViewModel[MAX_WEAPON_STRING];       // View model of this weapon
-	char szWorldModel[MAX_WEAPON_STRING];      // Model of this weapon seen carried by the player
-	char szAnimationPrefix[MAX_WEAPON_PREFIX]; // Prefix of the animations that should be used by the player carrying this weapon
-	int  iSlot;                                // inventory slot.
-	int  iPosition;                            // position in the inventory slot.
-	int  iMaxClip1;                            // max primary clip size (-1 if no clip)
-	int  iMaxClip2;                            // max secondary clip size (-1 if no clip)
-	int  iDefaultClip1;                        // amount of primary ammo in the gun when it's created
-	int  iDefaultClip2;                        // amount of secondary ammo in the gun when it's created
-	int  iWeight;                              // this value used to determine this weapon's importance in autoselection.
-	int  iRumbleEffect;                        // Which rumble effect to use when fired? (xbox)
-	bool bAutoSwitchTo;                        // whether this weapon should be considered for autoswitching to
-	bool bAutoSwitchFrom;                      // whether this weapon can be autoswitched away from when picking up another weapon or ammo
-	int  iFlags;                               // miscellaneous weapon flags
-	char szAmmo1[MAX_WEAPON_AMMO_NAME];        // "primary" ammo type
-	char szAmmo2[MAX_WEAPON_AMMO_NAME];        // "secondary" ammo type
+	char szViewModel[MAX_WEAPON_STRING];        
+	char szWorldModel[MAX_WEAPON_STRING];       
+	char szAnimationPrefix[MAX_WEAPON_PREFIX];  
+	int  iSlot;                                 
+	int  iPosition;                             
+	int  iMaxClip1;                             
+	int  iMaxClip2;                             
+	int  iDefaultClip1;                         
+	int  iDefaultClip2;                         
+	int  iWeight;                               
+	int  iRumbleEffect;                         
+	bool bAutoSwitchTo;                         
+	bool bAutoSwitchFrom;                       
+	int  iFlags;                                
+	char szAmmo1[MAX_WEAPON_AMMO_NAME];         
+	char szAmmo2[MAX_WEAPON_AMMO_NAME];         
 
-	// Sound blocks
+	 
 	char aShootSounds[NUM_SHOOT_SOUND_TYPES][MAX_WEAPON_STRING];
 
 	int  iAmmoType;
 	int  iAmmo2Type;
-	bool m_bMeleeWeapon; // Melee weapons can always "fire" regardless of ammo.
+	bool m_bMeleeWeapon;  
 
-	// This tells if the weapon was built right-handed (defaults to true).
-	// This helps cl_righthand make the decision about whether to flip the model or not.
+	 
+	 
 	bool m_bBuiltRightHanded;
-	bool m_bAllowFlipping; // False to disallow flipping the model, regardless of whether
-	// it is built left or right handed.
+	bool m_bAllowFlipping;  
+	 
 
-	// CLIENT DLL
-	// Sprite data, read from the data file
+	 
+	 
 	int   iSpriteCount;
 	CHudTexture* iconActive;
 	CHudTexture* iconInactive;
@@ -30243,8 +30243,8 @@ public:
 	CHudTexture* iconZoomedAutoaim;
 	CHudTexture* iconSmall;
 
-	// TF2 specific
-	bool bShowUsageHint; // if true, then when you receive the weapon, show a hint about it
+	 
+	bool bShowUsageHint;  
 };
 
 struct WeaponData_t
@@ -30254,16 +30254,16 @@ struct WeaponData_t
 	float m_flRange;
 	float m_flSpread;
 	float m_flPunchAngle;
-	float m_flTimeFireDelay;   // Time to delay between firing
-	float m_flTimeIdle;        // Time to idle after firing
-	float m_flTimeIdleEmpty;   // Time to idle after firing last bullet in clip
-	float m_flTimeReloadStart; // Time to start into a reload (ie. shotgun)
-	float m_flTimeReload;      // Time to reload
-	bool  m_bDrawCrosshair;    // Should the weapon draw a crosshair
-	int   m_iProjectile;       // The type of projectile this mode fires
-	int   m_iAmmoPerShot;      // How much ammo each shot consumes
-	float m_flProjectileSpeed; // Start speed for projectiles (nail, etc.); NOTE: union with something non-projectile
-	float m_flSmackDelay;      // how long after swing should damage happen for melee weapons
+	float m_flTimeFireDelay;    
+	float m_flTimeIdle;         
+	float m_flTimeIdleEmpty;    
+	float m_flTimeReloadStart;  
+	float m_flTimeReload;       
+	bool  m_bDrawCrosshair;     
+	int   m_iProjectile;        
+	int   m_iAmmoPerShot;       
+	float m_flProjectileSpeed;  
+	float m_flSmackDelay;       
 	bool  m_bUseRapidFireCrits;
 
 	void Init()
@@ -30289,26 +30289,26 @@ struct WeaponData_t
 class CTFWeaponInfo : public FileWeaponInfo_t
 {
 public:
-	WeaponData_t m_WeaponData[2];                    //0x06F8
-	int          m_iWeaponType;                      //0x0778
-	int          m_bGrenade;                         //0x077C
-	float        m_flDamageRadius;                   //0x0780
-	float        m_flPrimerTime;                     //0x0784
-	bool         m_bLowerWeapon;                     //0x0788
-	bool         m_bSuppressGrenTimer;               //0x0789
-	bool         m_bHasTeamSkins_Viewmodel;          //0x078A
-	bool         m_bHasTeamSkins_Worldmodel;         //0x078B
-	char         m_szMuzzleFlashModel[128];          //0x078C
-	float        m_flMuzzleFlashModelDuration;       //0x080C
-	char         m_szMuzzleFlashParticleEffect[128]; //0x0810
-	char         m_szTracerEffect[128];              //0x0890
-	bool         m_bDoInstantEjectBrass;             //0x0910
-	char         m_szBrassModel[128];                //0x0911
-	char         m_szExplosionSound[128];            //0x0991
-	char         m_szExplosionEffect[128];           //0x0A11
-	char         m_szExplosionPlayerEffect[128];     //0x0A91
-	char         m_szExplosionWaterEffect[128];      //0x0B11
-	bool         m_bDontDrop;                        //0x0B91
+	WeaponData_t m_WeaponData[2];                     
+	int          m_iWeaponType;                       
+	int          m_bGrenade;                          
+	float        m_flDamageRadius;                    
+	float        m_flPrimerTime;                      
+	bool         m_bLowerWeapon;                      
+	bool         m_bSuppressGrenTimer;                
+	bool         m_bHasTeamSkins_Viewmodel;           
+	bool         m_bHasTeamSkins_Worldmodel;          
+	char         m_szMuzzleFlashModel[128];           
+	float        m_flMuzzleFlashModelDuration;        
+	char         m_szMuzzleFlashParticleEffect[128];  
+	char         m_szTracerEffect[128];               
+	bool         m_bDoInstantEjectBrass;              
+	char         m_szBrassModel[128];                 
+	char         m_szExplosionSound[128];             
+	char         m_szExplosionEffect[128];            
+	char         m_szExplosionPlayerEffect[128];      
+	char         m_szExplosionWaterEffect[128];       
+	bool         m_bDontDrop;                         
 
 	WeaponData_t const& GetWeaponData(int iWeapon) const { return m_WeaponData[iWeapon]; }
 };
@@ -30499,9 +30499,9 @@ public:
 	NETVAR(m_bFiredAttack, bool, "CTFSpellBook", "m_bFiredAttack");
 };
 
-// ====================================================================================================
-//  Main/IAchievementMgr.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #ifndef IACHIEVEMENTMGR_H
 #define IACHIEVEMENTMGR_H
@@ -30540,7 +30540,7 @@ public:
 	virtual bool WereCheatsEverOn() = 0;
 };
 
-// flags for IAchievement::GetFlags
+ 
 
 #define ACH_LISTEN_KILL_EVENTS				0x0001
 #define ACH_LISTEN_MAP_EVENTS				0x0002
@@ -30555,7 +30555,7 @@ public:
 #define ACH_LISTEN_PLAYER_KILL_ENEMY_EVENTS		ACH_LISTEN_KILL_EVENTS | ACH_FILTER_ATTACKER_IS_PLAYER | ACH_FILTER_VICTIM_IS_PLAYER_ENEMY
 #define ACH_LISTEN_KILL_ENEMY_EVENTS		ACH_LISTEN_KILL_EVENTS | ACH_FILTER_VICTIM_IS_PLAYER_ENEMY
 
-// Update this for changes in either abstract class in this file
+ 
 
 #define ACHIEVEMENT_LOCALIZED_NAME_FROM_STR( name ) \
 	( g_pVGuiLocalize->Find( CFmtStr( "#%s_NAME", name ) ) )
@@ -30571,9 +30571,9 @@ public:
 
 #endif
 
-// ====================================================================================================
-//  Main/IMaterialVar.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IMaterial;
 class VMatrix;
@@ -30608,7 +30608,7 @@ private:
 	uint8 m_nNumVectorComps : 3;
 	uint8 m_bFakeMaterialVar : 1;
 	uint8 m_nTempIndex;
-	//CUtlSymbol m_Name;
+	 
 
 public:
 	virtual ITexture* GetTextureValue(void) = 0;
@@ -30644,17 +30644,17 @@ public:
 	virtual int VectorSizeInternal() const = 0;
 };
 
-// ====================================================================================================
-//  Main/INetChannel.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/NetChannel.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Misc/NetAdr.h
-// ====================================================================================================
+ 
+ 
+ 
 
 typedef enum
 {
@@ -30733,20 +30733,20 @@ public:
 };
 
 class CNetPacket;
-//{
-//	DECLARE_FIXEDSIZE_ALLOCATOR(CNetPacket);
-//
-//public:
-//	netadr_t m_From;
-//	CUDPSocket *m_pSource;
-//	float m_flReceivedTime;
-//	unsigned char *m_pData;
-//	bf_read m_Message;
-//	int m_nSizeInBytes;
-//
-//private:
-//	int m_nRefCount;
-//};
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
 class IConnectionlessPacketHandler
 {
@@ -30761,13 +30761,13 @@ public:
 	virtual INetChannel* FindNetChannel(const netadr_t& from) = 0;
 };
 
-// ====================================================================================================
-//  Main/INetworkSystem.h
-// ====================================================================================================
+ 
+ 
+ 
 
-// ====================================================================================================
-//  Main/INetworkMessage.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class INetChannel;
 
@@ -30904,9 +30904,9 @@ public:
 	virtual const char* GetLocalAddress(void) const = 0;
 };
 
-// ====================================================================================================
-//  Main/INetChannelInfo.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define FLOW_OUTGOING 0		
 #define FLOW_INCOMING 1
@@ -30943,117 +30943,117 @@ public:
 	virtual float GetTimeoutSeconds() const = 0;
 };
 
-// ====================================================================================================
-//  Main/INetMessage.h
-// ====================================================================================================
+ 
+ 
+ 
 
-#define	MAX_OSPATH 260 // max length of a filesystem pathname
+#define	MAX_OSPATH 260  
 
-// shared commands used by all streams, handled by stream layer
-#define	net_NOP 				0	// nop command used for padding
-#define net_Disconnect			1	// disconnect, last message in connection
-#define net_File				2	// file transmission message request/deny
-#define net_Tick				3	// send last world tick
-#define net_StringCmd			4	// a string command
-#define net_SetConVar			5	// sends one/multiple convar settings
-#define	net_SignonState			6	// signals current signon state
-// server to client
-#define	svc_Print				7	// print text to console
-#define	svc_ServerInfo			8	// first message from server about game, map etc
-#define svc_SendTable			9	// sends a sendtable description for a game class
-#define svc_ClassInfo			10	// Info about classes (first byte is a CLASSINFO_ define).							
-#define	svc_SetPause			11	// tells client if server paused or unpaused
-#define	svc_CreateStringTable	12	// inits shared string tables
-#define	svc_UpdateStringTable	13	// updates a string table
-#define svc_VoiceInit			14	// inits used voice codecs & quality
-#define svc_VoiceData			15	// Voicestream data from the server
-//#define svc_HLTV				16	// HLTV control messages
-#define	svc_Sounds				17	// starts playing sound
-#define	svc_SetView				18	// sets entity as point of view
-#define	svc_FixAngle			19	// sets/corrects players viewangle
-#define	svc_CrosshairAngle		20	// adjusts crosshair in auto aim mode to lock on traget
-#define	svc_BSPDecal			21	// add a static decal to the worl BSP
-//#define	svc_TerrainMod		22	// modification to the terrain/displacement. NOTE: This is now unused!
-// Message from server side to client side entity
-#define svc_UserMessage			23	// a game specific message 
-#define svc_EntityMessage		24	// a message for an entity
-#define	svc_GameEvent			25	// global game event fired
-#define	svc_PacketEntities		26  // non-delta compressed entities
-#define	svc_TempEntities		27	// non-reliable event object
-#define svc_Prefetch			28	// only sound indices for now
-#define svc_Menu				29	// display a menu from a plugin
-#define svc_GameEventList		30	// list of known games events and fields
-#define svc_GetCvarValue		31	// Server wants to know the value of a cvar on the client
-#define svc_CmdKeyValues		32	// Server submits KeyValues command for the client
-#define svc_SetPauseTimed		33	// Timed pause - to avoid breaking demos
-#define SVC_LASTMSG				33	// last known server messages
-// client to server
-#define clc_ClientInfo			8	// client info (table CRC etc)
-#define	clc_Move				9	// [CUserCmd]
-#define clc_VoiceData			10	// Voicestream data from a client
-#define clc_BaselineAck			11	// client acknowledges a new baseline seqnr
-#define clc_ListenEvents		12	// client acknowledges a new baseline seqnr
-#define clc_RespondCvarValue	13	// client is responding to a svc_GetCvarValue message.
-#define clc_FileCRCCheck		14	// client is sending a file's CRC to the server to be verified.
-#define clc_SaveReplay			15	// client is sending a save replay request to the server.
+ 
+#define	net_NOP 				0	 
+#define net_Disconnect			1	 
+#define net_File				2	 
+#define net_Tick				3	 
+#define net_StringCmd			4	 
+#define net_SetConVar			5	 
+#define	net_SignonState			6	 
+ 
+#define	svc_Print				7	 
+#define	svc_ServerInfo			8	 
+#define svc_SendTable			9	 
+#define svc_ClassInfo			10	 
+#define	svc_SetPause			11	 
+#define	svc_CreateStringTable	12	 
+#define	svc_UpdateStringTable	13	 
+#define svc_VoiceInit			14	 
+#define svc_VoiceData			15	 
+ 
+#define	svc_Sounds				17	 
+#define	svc_SetView				18	 
+#define	svc_FixAngle			19	 
+#define	svc_CrosshairAngle		20	 
+#define	svc_BSPDecal			21	 
+ 
+ 
+#define svc_UserMessage			23	 
+#define svc_EntityMessage		24	 
+#define	svc_GameEvent			25	 
+#define	svc_PacketEntities		26   
+#define	svc_TempEntities		27	 
+#define svc_Prefetch			28	 
+#define svc_Menu				29	 
+#define svc_GameEventList		30	 
+#define svc_GetCvarValue		31	 
+#define svc_CmdKeyValues		32	 
+#define svc_SetPauseTimed		33	 
+#define SVC_LASTMSG				33	 
+ 
+#define clc_ClientInfo			8	 
+#define	clc_Move				9	 
+#define clc_VoiceData			10	 
+#define clc_BaselineAck			11	 
+#define clc_ListenEvents		12	 
+#define clc_RespondCvarValue	13	 
+#define clc_FileCRCCheck		14	 
+#define clc_SaveReplay			15	 
 #define clc_CmdKeyValues		16
-#define clc_FileMD5Check		17	// client is sending a file's MD5 to the server to be verified.
-#define CLC_LASTMSG				17	//	last known client message
-#define RES_FATALIFMISSING		(1<<0) // Disconnect if we can't get this file.
-#define RES_PRELOAD				(1<<1) // Load on client rather than just reserving name
-#define SIGNONSTATE_NONE		0	// no state yet, about to connect
-#define SIGNONSTATE_CHALLENGE	1	// client challenging server, all OOB packets
-#define SIGNONSTATE_CONNECTED	2	// client is connected to server, netchans ready
-#define SIGNONSTATE_NEW			3	// just got serverinfo and string tables
-#define SIGNONSTATE_PRESPAWN	4	// received signon buffers
-#define SIGNONSTATE_SPAWN		5	// ready to receive entity packets
-#define SIGNONSTATE_FULL		6	// we are fully connected, first non-delta packet received
-#define SIGNONSTATE_CHANGELEVEL	7	// server is changing level, please wait
-// matchmaking
-#define mm_Heartbeat			16	// send a mm_Heartbeat
-#define mm_ClientInfo			17	// information about a player
-#define mm_JoinResponse			18	// response to a matchmaking join request
-#define mm_RegisterResponse		19	// response to a matchmaking join request
-#define mm_Migrate				20	// tell a client to migrate
-#define mm_Mutelist				21	// send mutelist info to other clients
-#define mm_Checkpoint			22	// game state checkpoints (start, connect, etc)
-#define MM_LASTMSG				22	// last known matchmaking message
+#define clc_FileMD5Check		17	 
+#define CLC_LASTMSG				17	 
+#define RES_FATALIFMISSING		(1<<0)  
+#define RES_PRELOAD				(1<<1)  
+#define SIGNONSTATE_NONE		0	 
+#define SIGNONSTATE_CHALLENGE	1	 
+#define SIGNONSTATE_CONNECTED	2	 
+#define SIGNONSTATE_NEW			3	 
+#define SIGNONSTATE_PRESPAWN	4	 
+#define SIGNONSTATE_SPAWN		5	 
+#define SIGNONSTATE_FULL		6	 
+#define SIGNONSTATE_CHANGELEVEL	7	 
+ 
+#define mm_Heartbeat			16	 
+#define mm_ClientInfo			17	 
+#define mm_JoinResponse			18	 
+#define mm_RegisterResponse		19	 
+#define mm_Migrate				20	 
+#define mm_Mutelist				21	 
+#define mm_Checkpoint			22	 
+#define MM_LASTMSG				22	 
 
 class INetChannel;
 
 enum
 {
-	GENERIC = 0,	// must be first and is default group
-	LOCALPLAYER,	// bytes for local player entity update
-	OTHERPLAYERS,	// bytes for other players update
-	ENTITIES,		// all other entity bytes
-	SOUNDS,			// game sounds
-	EVENTS,			// event messages
-	USERMESSAGES,	// user messages
-	ENTMESSAGES,	// entity messages
-	VOICE,			// voice data
-	STRINGTABLE,	// a stringtable update
-	MOVE,			// client move cmds
-	STRINGCMD,		// string command
-	SIGNON,			// various signondata
-	TOTAL,			// must be last and is not a real group
+	GENERIC = 0,	 
+	LOCALPLAYER,	 
+	OTHERPLAYERS,	 
+	ENTITIES,		 
+	SOUNDS,			 
+	EVENTS,			 
+	USERMESSAGES,	 
+	ENTMESSAGES,	 
+	VOICE,			 
+	STRINGTABLE,	 
+	MOVE,			 
+	STRINGCMD,		 
+	SIGNON,			 
+	TOTAL,			 
 };
 
 class INetMessage
 {
 public:
 	virtual ~INetMessage() {};
-	virtual void SetNetChannel(INetChannel* netchan) = 0; // netchannel this message is from/for
-	virtual void SetReliable(bool state) = 0;             // set to true if it's a reliable message
-	virtual bool Process(void) = 0; // calles the recently set handler to process this message
-	virtual bool ReadFromBuffer(bf_read& buffer) = 0; // returns true if parsing was OK
-	virtual bool WriteToBuffer(bf_write& buffer) = 0; // returns true if writing was OK
-	virtual bool IsReliable(void) const = 0; // true, if message needs reliable handling
-	virtual int GetType(void) const = 0;         // returns module specific header tag eg svc_serverinfo
-	virtual int GetGroup(void) const = 0;        // returns net message group of this message
-	virtual const char* GetName(void) const = 0; // returns network message name, eg "svc_serverinfo"
+	virtual void SetNetChannel(INetChannel* netchan) = 0;  
+	virtual void SetReliable(bool state) = 0;              
+	virtual bool Process(void) = 0;  
+	virtual bool ReadFromBuffer(bf_read& buffer) = 0;  
+	virtual bool WriteToBuffer(bf_write& buffer) = 0;  
+	virtual bool IsReliable(void) const = 0;  
+	virtual int GetType(void) const = 0;          
+	virtual int GetGroup(void) const = 0;         
+	virtual const char* GetName(void) const = 0;  
 	virtual INetChannel* GetNetChannel(void) const = 0;
-	virtual const char* ToString(void) const = 0; // returns a human readable string about message content
+	virtual const char* ToString(void) const = 0;  
 };
 
 class CNetMessage : public INetMessage
@@ -31073,11 +31073,11 @@ public:
 	virtual void SetReliable(bool state) { m_bReliable = state; };
 	virtual bool IsReliable() const { return m_bReliable; };
 	virtual void SetNetChannel(INetChannel* netchan) { m_NetChannel = netchan; }
-	virtual bool Process() { return false; }; // no handler set
+	virtual bool Process() { return false; };  
 
 protected:
-	bool m_bReliable;          // true if message should be send reliable
-	INetChannel* m_NetChannel; // netchannel this message is from/for
+	bool m_bReliable;           
+	INetChannel* m_NetChannel;  
 	byte pad0[8];
 };
 
@@ -31148,8 +31148,8 @@ public:
 	NET_SignonState(int state, int spawncount) { m_nSignonState = state; m_nSpawnCount = spawncount; };
 
 public:
-	int m_nSignonState;			// See SIGNONSTATE_ defines
-	int m_nSpawnCount;			// server spawn count (session number)
+	int m_nSignonState;			 
+	int m_nSpawnCount;			 
 };
 
 class NET_Tick : public CNetMessage
@@ -31216,7 +31216,7 @@ public:
 	int m_iCookie;
 
 	const char* m_szCvarName;
-	const char* m_szCvarValue;	// The sender sets this, and it automatically points it at m_szCvarNameBuffer when receiving.
+	const char* m_szCvarValue;	 
 
 	int	m_eStatusCode;
 
@@ -31252,8 +31252,8 @@ public:
 	int	GetGroup() const { return ENTITIES; }
 
 public:
-	int m_nBaselineTick;	// sequence number of baseline
-	int m_nBaselineNr;		// 0 or 1 		
+	int m_nBaselineTick;	 
+	int m_nBaselineNr;		 
 };
 
 class SVC_PacketEntities : public CNetMessage
@@ -31283,8 +31283,8 @@ public:
 	virtual	~INetChannel(void) {};
 	virtual void SetDataRate(float rate) = 0;
 	virtual bool RegisterMessage(INetMessage* msg) = 0;
-	//virtual bool StartStreaming(unsigned int challengeNr) = 0;
-	//virtual void ResetStreaming(void) = 0;
+	 
+	 
 	virtual void SetTimeout(float seconds) = 0;
 	virtual void SetDemoRecorder(IDemoRecorder* recorder) = 0;
 	virtual void SetChallengeNr(unsigned int chnr) = 0;
@@ -31292,7 +31292,7 @@ public:
 	virtual void Clear(void) = 0;
 	virtual void Shutdown(const char* reason) = 0;
 	virtual void ProcessPlayback(void) = 0;
-	//virtual bool ProcessStream(void) = 0;
+	 
 	virtual void ProcessPacket(struct netpacket_s* packet, bool bHasHeader) = 0;
 	virtual bool SendNetMsg(INetMessage& msg, bool bForceReliable = false, bool bVoice = false) = 0;
 	virtual bool SendData(bf_write& msg, bool bReliable = true) = 0;
@@ -31360,9 +31360,9 @@ public:
 	INetworkMessageHandler* m_MessageHandler;
 };
 
-// ====================================================================================================
-//  Main/ITexture.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class IVTFTexture;
 class ITexture;
@@ -31419,9 +31419,9 @@ inline bool IsErrorTexture(ITexture* pTex)
 	return !pTex || pTex->IsError();
 }
 
-// ====================================================================================================
-//  Main/KeyValues.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include <stdint.h>
 
@@ -31476,8 +31476,8 @@ public:
 		KeyValues* operator->() { return m_pKeyValues; }
 		operator KeyValues* () { return m_pKeyValues; }
 	private:
-		AutoDelete(AutoDelete const& x); // forbid
-		AutoDelete& operator= (AutoDelete const& x); // forbid
+		AutoDelete(AutoDelete const& x);  
+		AutoDelete& operator= (AutoDelete const& x);  
 		KeyValues* m_pKeyValues;
 	};
 
@@ -31502,7 +31502,7 @@ public:
 	const char* GetString(const char* keyName, const char* defaultValue = "");
 	const wchar_t* GetWString(const char* keyName, const wchar_t* defaultValue = L"");
 	void* GetPtr(const char* keyName, void* defaultValue = (void*)0);
-	bool GetBool(const char* keyName, bool defaultValue = false /*, bool* optGotDefault = NULL*/);
+	bool GetBool(const char* keyName, bool defaultValue = false  );
 	Color_t GetColor(const char* keyName);
 	bool IsEmpty(const char* keyName);
 
@@ -31521,9 +31521,9 @@ public:
 
 typedef KeyValues::AutoDelete KeyValuesAD;
 
-// ====================================================================================================
-//  Main/PlayerStats.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #ifndef ARRAYSIZE
 	#define ARRAYSIZE(A) (sizeof(A)/sizeof((A)[0]))
@@ -31595,16 +31595,16 @@ enum EEconItemQuality
 {
 	AE_UNDEFINED = -1,
 	AE_NORMAL = 0,
-	AE_RARITY1 = 1,  // Genuine
-	AE_RARITY2 = 2,  // Customized (unused)
-	AE_VINTAGE = 3,  // Vintage has to stay at 3 for backwards compatibility
-	AE_RARITY3 = 4,  // Artisan
-	AE_UNUSUAL = 5,  // Unusual
+	AE_RARITY1 = 1,   
+	AE_RARITY2 = 2,   
+	AE_VINTAGE = 3,   
+	AE_RARITY3 = 4,   
+	AE_UNUSUAL = 5,   
 	AE_UNIQUE = 6,
 	AE_COMMUNITY = 7,
 	AE_DEVELOPER = 8,
 	AE_SELFMADE = 9,
-	AE_CUSTOMIZED = 10, // (unused)
+	AE_CUSTOMIZED = 10,  
 	AE_STRANGE = 11,
 	AE_COMPLETED = 12,
 	AE_HAUNTED = 13,
@@ -31706,9 +31706,9 @@ struct KillStats_t
 		memset(iNumKilledByUnanswered, 0, sizeof(iNumKilledByUnanswered));
 	}
 
-	int iNumKilled[MAX_PLAYERS_ARRAY_SAFE];					// how many times this player has killed every other player
-	int iNumKilledBy[MAX_PLAYERS_ARRAY_SAFE];				// how many times this player has been killed by every other player
-	int iNumKilledByUnanswered[MAX_PLAYERS_ARRAY_SAFE];		// how many unanswered kills this player has been dealt by every other player
+	int iNumKilled[MAX_PLAYERS_ARRAY_SAFE];					 
+	int iNumKilledBy[MAX_PLAYERS_ARRAY_SAFE];				 
+	int iNumKilledByUnanswered[MAX_PLAYERS_ARRAY_SAFE];		 
 };
 struct LoadoutStats_t
 {
@@ -31790,9 +31790,9 @@ struct PlayerStats_t
 	int				iDisconnectTime;
 };
 
-// ====================================================================================================
-//  Main/CMapLoadHelper.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #include "../Utils/Signatures/Signatures.h"
 #include <minwindef.h>
@@ -31883,20 +31883,20 @@ public:
 	int LumpSize() { return m_nLumpSize; }
 	int LumpOffset() { return m_nLumpOffset; };
 	int LumpVersion() const { return m_nLumpVersion; };
-	//const char* GetMapName() { return s_szMapName; }
-	//char* GetLoadName();
-	//struct worldbrushdata_t* GetMap();
+	 
+	 
+	 
 
-	// Global setup/shutdown
+	 
 	static SIGNATURE_ARGS(Init, void, CMapLoadHelper, (model_t* pMapModel, const char* loadname), pMapModel, loadname);
 	static SIGNATURE(Shutdown, void, CMapLoadHelper);
-	//static void InitFromMemory(model_t* pMapModel, const void* pData, int nDataSize);
-	//static int GetRefCount();
-	//static void FreeLightingLump();
-	//static int LumpSize(int lumpId);
-	//static int LumpOffset(int lumpId);
-	//void LoadLumpElement(int nElemIndex, int nElemSize, void* pData);
-	//void LoadLumpData(int offset, int size, void* pData);
+	 
+	 
+	 
+	 
+	 
+	 
+	 
 
 public:
 	int m_nLumpSize;
@@ -31909,9 +31909,9 @@ public:
 	char m_szLumpFilename[MAX_PATH];
 };
 
-// ====================================================================================================
-//  Main/CParticleProperty.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class CBaseEntity;
 struct ParticleEffectList_t;
@@ -31926,9 +31926,9 @@ public:
     friend class CBaseEntity;
 };
 
-// ====================================================================================================
-//  Main/IDispInfo.h
-// ====================================================================================================
+ 
+ 
+ 
 
 class SurfInfo;
 struct decal_t;
@@ -31978,9 +31978,9 @@ public:
 	virtual void ComputeLightmapAndTextureCoordinate(RayDispOutput_t const& uv, Vector2D* luv, Vector2D* tuv) = 0;
 };
 
-// ====================================================================================================
-//  Misc/CSmartPtr.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #ifndef SMARTPTR_H
 #define SMARTPTR_H
@@ -32001,7 +32001,7 @@ public:
 	}
 };
 
-// This can be used if your objects use AddReference/ReleaseReference function names.
+ 
 class CRefCountAccessorLongName
 {
 public:
@@ -32018,21 +32018,21 @@ public:
 	}
 };
 
-//
-//	CPlainAutoPtr
-//		is a smart wrapper for a pointer on the stack that performs "delete" upon destruction.
-//
-//	No reference counting is performed, copying is prohibited "s_p2.Attach( s_p1.Detach() )" should be used
-//	for readability and ease of maintenance.
-//
-//	Auto pointer supports an "arrow" operator for invoking methods on the pointee and a "dereference" operator
-//	for getting a pointee reference.
-//
-//	No automatic casting to bool/ptrtype is performed to avoid bugs and problems (read on "safe bool idiom"
-//	if casting to bool or pointer happens to be useful).
-//
-//	Test for validity with "IsValid", get the pointer with "Get".
-//
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 template < typename T >
 class CPlainAutoPtr
 {
@@ -32043,7 +32043,7 @@ public:
 public:
 	void Delete( void )							{ delete Detach(); }
 
-private:	// Disallow copying, use Detach() instead to avoid ambiguity
+private:	 
 	CPlainAutoPtr( CPlainAutoPtr const &x );
 	CPlainAutoPtr & operator = ( CPlainAutoPtr const &x );
 
@@ -32061,22 +32061,22 @@ private:
 	T * m_p;
 };
 
-//
-//	CArrayAutoPtr
-//		is a smart wrapper for an array pointer on the stack that performs "delete []" upon destruction.
-//
-//	No reference counting is performed, copying is prohibited "s_p2.Attach( s_p1.Detach() )" should be used
-//	for readability and ease of maintenance.
-//
-//	Auto pointer supports an "indexing" operator for accessing array elements.
-//
-//	No automatic casting to bool/ptrtype is performed to avoid bugs and problems (read on "safe bool idiom"
-//	if casting to bool or pointer happens to be useful).
-//
-//	Test for validity with "IsValid", get the array pointer with "Get".
-//
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 template < typename T >
-class CArrayAutoPtr : public CPlainAutoPtr < T > // Warning: no polymorphic destructor (delete on base class will be a mistake)
+class CArrayAutoPtr : public CPlainAutoPtr < T >  
 {
 public:
 	explicit CArrayAutoPtr( T *p = NULL )		{ this->Attach( p ); }
@@ -32089,10 +32089,10 @@ public:
 	T & operator [] ( int k ) const				{ return CPlainAutoPtr < T >::Get()[ k ]; }
 };
 
-// Smart pointers can be used to automatically free an object when nobody points
-// at it anymore. Things contained in smart pointers must implement AddRef and Release
-// functions. If those functions are private, then the class must make
-// CRefCountAccessor a friend.
+ 
+ 
+ 
+ 
 template<class T, class RefCountAccessor=CRefCountAccessor>
 class CSmartPtr
 {
@@ -32108,8 +32108,8 @@ public:
 	T*				operator->();
 	bool			operator!() const;
 	bool			operator==( const T *pOther ) const;
-	bool			IsValid() const; // Tells if the pointer is valid.
-	T*				GetObject() const; // Get temporary object pointer, don't store it for later reuse!
+	bool			IsValid() const;  
+	T*				GetObject() const;  
 	void			MarkDeleted();
 
 private:
@@ -32211,17 +32211,17 @@ inline T* CSmartPtr<T,RefCountAccessor>::GetObject() const
 	return m_pObj;
 }
 
-//
-// CAutoPushPop
-//				allows you to set value of a variable upon construction and destruction.
-// Constructors:
-//		CAutoPushPop x( myvar )
-//			saves the value and restores upon destruction.
-//		CAutoPushPop x( myvar, newvalue )
-//			saves the value, assigns new value upon construction, restores saved value upon destruction.
-//		CAutoPushPop x( myvar, newvalue, restorevalue )
-//			assigns new value upon construction, assignes restorevalue upon destruction.
-//
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 template < typename T >
 class CAutoPushPop
 {
@@ -32232,7 +32232,7 @@ public:
 
 	~CAutoPushPop() { m_rVar = m_valPop; }
 
-private:	// forbid copying
+private:	 
 	CAutoPushPop( CAutoPushPop const &x );
 	CAutoPushPop & operator = ( CAutoPushPop const &x );
 
@@ -32244,11 +32244,11 @@ private:
 	T m_valPop;
 };
 
-#endif // SMARTPTR_H
+#endif  
 
-// ====================================================================================================
-//  Misc/CUtlIntrusiveList.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #ifndef UTILINTRUSIVELIST_H
 #define UTILINTRUSIVELIST_H
@@ -32260,28 +32260,28 @@ namespace IntrusiveList
 	{
 		if (head)
 		{
-			//Assert(head->m_pPrev == 0);
+			 
 		}
 		while (head)
 		{
 			if (head->m_pNext)
 			{
-				//Assert(head->m_pNext->m_pPrev == head);
+				 
 			}
 			if (head->m_pPrev)
 			{
-				//Assert(head->m_pPrev->m_pNext == head);
+				 
 			}
 			head = head->m_pNext;
 		}
 	}
 #else
-	template<class T> inline void ValidateDList(T* /*head*/)
+	template<class T> inline void ValidateDList(T*  )
 	{
 	}
 #endif
 
-	// move a node in a doubly linked list backwards one step.
+	 
 	template <class T> inline void MoveDNodeBackwards(T* which, T*& head)
 	{
 		if (which->m_pPrev)
@@ -32289,20 +32289,20 @@ namespace IntrusiveList
 			T* p = which->m_pPrev;
 			T* pp = p->m_pPrev;
 			T* n = which->m_pNext;
-			//Assert(p->m_pNext == which);
+			 
 			if (n)
 			{
-				//Assert(n->m_pPrev == which);
+				 
 				n->m_pPrev = p;
 			}
 			if (pp)
 			{
-				//Assert(pp->m_pNext == p);
+				 
 				pp->m_pNext = which;
 			}
 			else
 			{
-				head = which;                     // this node is the new root!
+				head = which;                      
 			}
 			which->m_pNext = p;
 			which->m_pPrev = pp;
@@ -32312,16 +32312,16 @@ namespace IntrusiveList
 		ValidateDList(head);
 	}
 
-	// removes node 'which' from doubly linked list with 'head'
+	 
 	template<class T> inline void RemoveFromDList(T*& head, T* which)
 	{
 		if (which->m_pPrev)
 		{
-			//Assert(which->m_pPrev->m_pNext == which);
+			 
 			which->m_pPrev->m_pNext = which->m_pNext;
 			if (which->m_pNext)
 			{
-				//Assert(which->m_pNext->m_pPrev == which);
+				 
 				which->m_pNext->m_pPrev = which->m_pPrev;
 			}
 		}
@@ -32332,7 +32332,7 @@ namespace IntrusiveList
 				head = which->m_pNext;
 				if (head)
 				{
-					//Assert(head->m_pPrev == which);
+					 
 					head->m_pPrev = 0;
 				}
 			}
@@ -32342,13 +32342,13 @@ namespace IntrusiveList
 
 	}
 
-	//checks to see if node is in doubly linked list
+	 
 	template<class T> bool OnDList(T const* head, T const* which)
 	{
 		return (head == which) || (which->m_pNext != 0) || (which->m_pPrev != 0);
 	}
 
-	// add a node to the end of a singly linked list
+	 
 	template<class T> void AddToDTail(T*& head, T* node)
 	{
 		node->m_pNext = 0;
@@ -32364,11 +32364,11 @@ namespace IntrusiveList
 				ptr = ptr->m_pNext;
 			}
 			ptr->m_pNext = node;
-			node->m_pPrev = ptr;   //
+			node->m_pPrev = ptr;    
 		}
 	}
 
-	// add a node to end of doubly linked list.
+	 
 	template<class T> inline void AddToDHead(T*& head, T* which)
 	{
 		which->m_pNext = head;
@@ -32381,7 +32381,7 @@ namespace IntrusiveList
 		ValidateDList(head);
 	}
 
-	// add a node to front of doubly linked list which maintains a tail ptr
+	 
 	template<class T> inline void AddToDHeadWithTailPtr(T*& head, T* which, T*& tailptr)
 	{
 		which->m_pNext = head;
@@ -32398,12 +32398,12 @@ namespace IntrusiveList
 		ValidateDList(head);
 	}
 
-	// add a node to end of doubly linked list which maintains a tail ptr
+	 
 	template<class T> inline void AddToDTailWithTailPtr(T*& head, T* which, T*& tailptr)
 	{
 		if (!tailptr)
 		{
-			//Assert(!head);
+			 
 			which->m_pPrev = which->m_pNext = 0;
 			tailptr = head = which;
 		}
@@ -32417,7 +32417,7 @@ namespace IntrusiveList
 		ValidateDList(head);
 	}
 
-	// Remove a node from a dlist , maintaining the tail ptr. node is not 'delete' d
+	 
 	template<class T> inline void RemoveFromDListWithTailPtr(T*& head, T* which, T*& tailptr)
 	{
 		if (which == tailptr)
@@ -32426,11 +32426,11 @@ namespace IntrusiveList
 		}
 		if (which->m_pPrev)
 		{
-			//Assert(which->m_pPrev->m_pNext == which);
+			 
 			which->m_pPrev->m_pNext = which->m_pNext;
 			if (which->m_pNext)
 			{
-				//Assert(which->m_pNext->m_pPrev == which);
+				 
 				which->m_pNext->m_pPrev = which->m_pPrev;
 			}
 		}
@@ -32441,7 +32441,7 @@ namespace IntrusiveList
 				head = which->m_pNext;
 				if (head)
 				{
-					//Assert(head->m_pPrev == which);
+					 
 					head->m_pPrev = 0;
 				}
 			}
@@ -32451,7 +32451,7 @@ namespace IntrusiveList
 
 	}
 
-	// this function removes a node, and delete's the node
+	 
 	template<class T> inline void DeleteFromDListWithTailPtr(T*& head, T* which, T*& tailptr)
 	{
 		T* tmp = which;
@@ -32461,11 +32461,11 @@ namespace IntrusiveList
 		}
 		if (which->m_pPrev)
 		{
-			//Assert(which->m_pPrev->m_pNext == which);
+			 
 			which->m_pPrev->m_pNext = which->m_pNext;
 			if (which->m_pNext)
 			{
-				//Assert(which->m_pNext->m_pPrev == which);
+				 
 				which->m_pNext->m_pPrev = which->m_pPrev;
 			}
 		}
@@ -32476,7 +32476,7 @@ namespace IntrusiveList
 				head = which->m_pNext;
 				if (head)
 				{
-					//Assert(head->m_pPrev == which);
+					 
 					head->m_pPrev = 0;
 				}
 			}
@@ -32486,8 +32486,8 @@ namespace IntrusiveList
 		ValidateDList(head);
 	}
 
-	// Add a node to a d-list, keeping the highest priority nodes first. This is a simple
-	// linear search to insert, NOT a O(logn) heap.
+	 
+	 
 	template<class T> inline void AddToDPriority(T*& head, T* which)
 	{
 		T* prevnode = 0;
@@ -32497,8 +32497,8 @@ namespace IntrusiveList
 				break;
 			prevnode = curnode;
 		}
-		// now, we have either run out of list, or we have found an
-		// element to add this one before
+		 
+		 
 		if (!prevnode)
 		{
 			AddToDHead(head, which);
@@ -32513,7 +32513,7 @@ namespace IntrusiveList
 		}
 	}
 
-	// same as AddToDPriority, except with reverse order
+	 
 	template<class T> inline void AddToDPriorityLowestFirst(T*& head, T* which)
 	{
 		T* prevnode = 0;
@@ -32523,8 +32523,8 @@ namespace IntrusiveList
 				break;
 			prevnode = curnode;
 		}
-		// now, we have either run out of list, or we have found an
-		// element to add this one before
+		 
+		 
 		if (!prevnode)
 		{
 			AddToDHead(head, which);
@@ -32539,7 +32539,7 @@ namespace IntrusiveList
 		}
 	}
 
-	// return a pointer to the last node in a singly-linked (or doubly) list
+	 
 	template<class T> T* LastNode(T* head)
 	{
 		if (head)
@@ -32552,7 +32552,7 @@ namespace IntrusiveList
 		return head;
 	}
 
-	// Remove from a singly linked list. no delete called.
+	 
 	template<class T, class V> void RemoveFromList(T*& head, V* which)
 	{
 		if (head == which)
@@ -32572,7 +32572,7 @@ namespace IntrusiveList
 		}
 	}
 
-	// same as RemoveFromList, but 'delete' is called.
+	 
 	template<class T, class V> void DeleteFromList(T*& head, V* which)
 	{
 		T* tmp;
@@ -32597,8 +32597,8 @@ namespace IntrusiveList
 		}
 	}
 
-	// find the position in a list of a node. -1 if not found. Linear search.
-	// nodes must have comparison functions
+	 
+	 
 	template<class T, class V> int PositionInList(T* head, V* node)
 	{
 		int pos = 0;
@@ -32611,7 +32611,7 @@ namespace IntrusiveList
 		return -1;
 	}
 
-	// find the Nth node in a list. null if index too high.
+	 
 	template<class T> T* NthNode(T* head, int idx)
 	{
 		while (idx && head)
@@ -32622,16 +32622,16 @@ namespace IntrusiveList
 		return head;
 	}
 
-	//Add a node to the head of a singly-linked
-	// Note that the head var passed to this will be modified.
+	 
+	 
 	template<class T, class V> static inline void AddToHead(T*& head, V* node)
 	{
 		node->m_pNext = head;
 		head = node;
 	}
 
-	//Add a node to the tail of a singly-linked. Not fast
-	// Note that the head var passed to this will be modified.
+	 
+	 
 	template<class T, class V> static inline void AddToTail(T*& head, V* node)
 	{
 		node->m_pNext = NULL;
@@ -32646,7 +32646,7 @@ namespace IntrusiveList
 		}
 	}
 
-	//Add a node to the head of a singly-linked list, maintaining a tail pointer
+	 
 	template<class T, class V> static inline void AddToHead(T*& head, T*& tail, V* node)
 	{
 		if (!head)
@@ -32657,8 +32657,8 @@ namespace IntrusiveList
 		head = node;
 	}
 
-	// return the node in head before in a singly linked list. returns null if head is empty, n is
-	// null, or if n is the first node. not fast.
+	 
+	 
 	template<class T> static inline T* PrevNode(T* head, T* node)
 	{
 		T* i;
@@ -32670,7 +32670,7 @@ namespace IntrusiveList
 		return i;
 	}
 
-	// add a node to the end of a singly linked list. Not fast.
+	 
 	template<class T, class V> void AddToEnd(T*& head, V* node)
 	{
 		node->m_pNext = 0;
@@ -32689,11 +32689,11 @@ namespace IntrusiveList
 		}
 	}
 
-	// add a node to the end of a singly linked list, maintaining a tail pointer.
-	// the head and tail pointer can be modified by this routine.
+	 
+	 
 	template<class T, class V> void AddToEndWithTail(T*& head, T*& tail, V* node)
 	{
-		//Assert((head && tail) || ((!head) && (!tail)));
+		 
 		node->m_pNext = 0;
 		if (!head)
 		{
@@ -32706,19 +32706,19 @@ namespace IntrusiveList
 		}
 	}
 
-	// Add a node to a singly linked list, sorting by the m_Name field
+	 
 	template<class T> void AddSortedByName(T*& head, T* node)
 	{
-		if ((!head) ||                                          // empty list?
-			(stricmp(node->m_Name, head->m_Name) == -1))                // or we should be first?
+		if ((!head) ||                                           
+			(stricmp(node->m_Name, head->m_Name) == -1))                 
 		{
-			node->m_pNext = head;                                        // make us head
+			node->m_pNext = head;                                         
 			head = node;
 		}
 		else
 		{
 			T* t;
-			for (t = head;t->m_pNext;t = t->m_pNext)                        // find the node we should be before
+			for (t = head;t->m_pNext;t = t->m_pNext)                         
 				if (stricmp(t->m_pNext->m_Name, node->m_Name) >= 0)
 					break;
 			node->m_pNext = t->m_pNext;
@@ -32726,7 +32726,7 @@ namespace IntrusiveList
 		}
 	}
 
-	// count # of elements in list
+	 
 	template<class T> int ListLength(T* head)
 	{
 		int len = 0;
@@ -32738,8 +32738,8 @@ namespace IntrusiveList
 		return len;
 	}
 
-	// this will kill a list if the list is of objects which automatically
-	// remove themselves from the list when delete is called
+	 
+	 
 	template<class T> void KillList(T*& head)
 	{
 		while (head)
@@ -32748,9 +32748,9 @@ namespace IntrusiveList
 		}
 	}
 
-	// this will kill all elements in a list if
-	// the elements are of a type which does NOT remove itself from
-	// the list when the destructor is called.
+	 
+	 
+	 
 	template<class T> void DeleteList(T*& head)
 	{
 		while (head)
@@ -32761,7 +32761,7 @@ namespace IntrusiveList
 		}
 	}
 
-	// find a named node in any list which has both a Next field and a Name field.
+	 
 	template <class T> static inline T* FindNamedNode(T* head, char const* name)
 	{
 		for (;head && stricmp(head->m_Name, name); head = head->m_pNext)
@@ -32778,8 +32778,8 @@ namespace IntrusiveList
 		return head;
 	}
 
-	// find data in a singly linked list, using equality match on any field
-	// usage: FindNodeByField(listptr,data,&list::fieldname)
+	 
+	 
 	template <class T, class U, class V> static inline T* FindNodeByField(T* head, U data, U V::* field)
 	{
 		while (head)
@@ -32791,8 +32791,8 @@ namespace IntrusiveList
 		return 0;
 	}
 
-	// find a node and its predecessor, matching on equality of a given field.
-	// usage: FindNodeByFieldWithPrev(listptr,data,&list::fieldname, prevptr)
+	 
+	 
 	template <class T, class U, class V> static inline T* FindNodeByFieldWithPrev(T* head, U data, U V::* field, T*& prev)
 	{
 		prev = 0;
@@ -32806,8 +32806,8 @@ namespace IntrusiveList
 		return 0;
 	}
 
-	/// sort a list. comparefn should return 0 if the items are equal, 1 if A goes first, and -1 if A goes last.
-	// NOT fast.
+	 
+	 
 	template<class T> void SortList(T*& head, int (*comparefn)(T* a, T* b))
 	{
 		int didswap = 1;
@@ -32817,11 +32817,11 @@ namespace IntrusiveList
 			T* prev = 0;
 			for (T* i = head;i && i->m_pNext; i = i->m_pNext)
 			{
-				/// compare i and i+1
+				 
 				int rslt = (*comparefn)(i, i->m_pNext);
 				if (rslt == -1)
 				{
-					/// need to swap
+					 
 					didswap = 1;
 					T* newfirst = i->m_pNext;
 					if (prev)
@@ -32843,11 +32843,11 @@ namespace IntrusiveList
 		}
 	}
 
-	// sort a doubly linked list. NOt fast.
+	 
 	template <class T> void SortDList(T*& head, int (*comparefn)(T* a, T* b))
 	{
 		SortList(head, comparefn);
-		/// now, regen prev ptrs
+		 
 		T* prev = 0;
 		for (T* i = head;i;i = i->m_pNext)
 		{
@@ -32856,8 +32856,8 @@ namespace IntrusiveList
 		}
 	}
 
-	// reverse a singly linked list. not recommended for anything other than valve programming
-	// interview :-)
+	 
+	 
 	template <class T> T* ReversedList(T* head)
 	{
 		T* pNewHead = NULL;
@@ -32876,7 +32876,7 @@ namespace IntrusiveList
 	}
 };
 
-// singly linked list
+ 
 template<class T> class CUtlIntrusiveList
 {
 public:
@@ -32894,7 +32894,7 @@ public:
 
 	FORCEINLINE void RemoveAll(void)
 	{
-		// empty list. doesn't touch nodes at all
+		 
 		m_pHead = NULL;
 	}
 	FORCEINLINE void AddToHead(T* node)
@@ -32912,8 +32912,8 @@ public:
 		IntrusiveList::RemoveFromList(m_pHead, which);
 	}
 
-	// this will kill a list if the list is of objects which automatically
-	// remove themselves from the list when delete is called
+	 
+	 
 	void KillList(void)
 	{
 		while (m_pHead)
@@ -32922,8 +32922,8 @@ public:
 		}
 	}
 
-	// return the node in head before in a singly linked list. returns null if head is empty, n is
-	// null, or if n is the first node. not fast. Fast for dlists
+	 
+	 
 	T* PrevNode(T* node)
 	{
 		return IntrusiveList::PrevNode(m_pHead, node);
@@ -32934,9 +32934,9 @@ public:
 		return NthNode(m_pHead, n);
 	}
 
-	// this will kill all elements in a list if
-	// the elements are of a type which does NOT remove itself from
-	// the list when the destructor is called.
+	 
+	 
+	 
 	void Purge(void)
 	{
 		while (m_pHead)
@@ -32971,7 +32971,7 @@ public:
 	}
 };
 
-// doubly linked list
+ 
 template<class T> class CUtlIntrusiveDList : public CUtlIntrusiveList<T>
 {
 public:
@@ -33087,9 +33087,9 @@ template<class T> void PrependDListWithTailToDList(CUtlIntrusiveDListWithTailPtr
 
 #endif
 
-// ====================================================================================================
-//  Misc/CUtlObjectReference.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #ifndef UTLOBJECTREFERENCE_H
 #define UTLOBJECTREFERENCE_H
@@ -33209,9 +33209,9 @@ public:
 	}
 };
 
-//-----------------------------------------------------------------------------
-// Put this macro in classes that are referenced by CUtlReference
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 #define DECLARE_REFERENCED_CLASS( _className )				\
 	private:												\
 		CUtlReferenceList< _className > m_References;		\
@@ -33219,9 +33219,9 @@ public:
 
 #endif
 
-// ====================================================================================================
-//  Misc/String.h
-// ====================================================================================================
+ 
+ 
+ 
 
 struct string_t
 {
@@ -33237,9 +33237,9 @@ protected:
 	const char* pszValue;
 };
 
-// ====================================================================================================
-//  Misc/TraceInfo.h
-// ====================================================================================================
+ 
+ 
+ 
 
 #define MAX_CHECK_COUNT_DEPTH 2
 typedef uint32 TraceCounter_t;

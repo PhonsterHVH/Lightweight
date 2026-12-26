@@ -265,9 +265,9 @@ void CVisuals::DrawPickupTimers()
 	}
 }
 
-std::vector<DrawBox_t> CVisuals::GetHitboxes(matrix3x4* aBones, CBaseAnimating* pEntity, std::vector<int> vHitboxes, int iTarget)
+std::vector<DrawBox_t> CVisuals::GetHitboxes(matrix3x4* aBones, CBaseAnimating* pEntity, std::vector<int> vHitboxes, int iTarget, bool bForce)
 {
-	if (!Vars::Colors::BoneHitboxEdge.Value.a && !Vars::Colors::BoneHitboxFace.Value.a && !Vars::Colors::BoneHitboxEdgeIgnoreZ.Value.a && !Vars::Colors::BoneHitboxFaceIgnoreZ.Value.a
+	if (!bForce && !Vars::Colors::BoneHitboxEdge.Value.a && !Vars::Colors::BoneHitboxFace.Value.a && !Vars::Colors::BoneHitboxEdgeIgnoreZ.Value.a && !Vars::Colors::BoneHitboxFaceIgnoreZ.Value.a
 		&& !Vars::Colors::TargetHitboxEdge.Value.a && !Vars::Colors::TargetHitboxFace.Value.a && !Vars::Colors::TargetHitboxEdgeIgnoreZ.Value.a && !Vars::Colors::TargetHitboxFaceIgnoreZ.Value.a)
 		return {};
 
@@ -403,12 +403,17 @@ void CVisuals::DrawEffects()
 	DrawHitboxes();
 }
 
-static std::vector<DrawBox_t> s_vHitboxes = {}, s_vLocalHitboxes = {};
+static std::vector<DrawBox_t> s_vHitboxes = {}, s_vLocalHitboxes = {}, s_vRealHitboxes = {}, s_vFakeHitboxes = {};
 static bool s_bHitboxes = false, s_bBounds = false, s_bBoxesHeadOnly = false, s_bBoxesNoAngles = false;
 void CVisuals::DrawHitboxes(int iStore)
 {
-	if (!Vars::Debug::DrawHitboxes.Value)
+	const bool bDebug = Vars::Debug::DrawHitboxes.Value;
+	const int iLocal = Vars::Visuals::Hitbox::LocalHitboxes.Value;
+	if (!bDebug && !iLocal)
+	{
+		s_vHitboxes.clear(), s_vLocalHitboxes.clear(), s_vRealHitboxes.clear(), s_vFakeHitboxes.clear();
 		return;
+	}
 
 	switch (iStore)
 	{
@@ -418,11 +423,17 @@ void CVisuals::DrawHitboxes(int iStore)
 			H::Draw.RenderWireframeBox(tBox.m_vOrigin, tBox.m_vMins, tBox.m_vMaxs, tBox.m_vAngles, tBox.m_tColorEdge, tBox.m_bZBuffer);
 		for (auto& tBox : s_vLocalHitboxes)
 			H::Draw.RenderWireframeBox(tBox.m_vOrigin, tBox.m_vMins, tBox.m_vMaxs, tBox.m_vAngles, tBox.m_tColorEdge, tBox.m_bZBuffer);
+		for (auto& tBox : s_vRealHitboxes)
+			H::Draw.RenderWireframeBox(tBox.m_vOrigin, tBox.m_vMins, tBox.m_vMaxs, tBox.m_vAngles, tBox.m_tColorEdge, tBox.m_bZBuffer);
+		for (auto& tBox : s_vFakeHitboxes)
+			H::Draw.RenderWireframeBox(tBox.m_vOrigin, tBox.m_vMins, tBox.m_vMaxs, tBox.m_vAngles, tBox.m_tColorEdge, tBox.m_bZBuffer);
 		break;
 	}
 	case 1:
 	{
 		s_vHitboxes.clear();
+		if (!bDebug)
+			break;
 
 		bool bLocalhost = SDK::IsLoopback();
 		for (auto& pEntity : H::Entities.GetGroup(EntityEnum::PlayerAll))
@@ -438,7 +449,7 @@ void CVisuals::DrawHitboxes(int iStore)
 					tBox.m_tColorEdge = { 255, 255, 255, 255 };
 				s_vHitboxes.insert(s_vHitboxes.end(), vBoxes.begin(), vBoxes.end());
 			}
-			if (bLocalhost)     
+			if (bLocalhost)  
 			{
 				s_bHitboxes = true;
 				if (auto pPlayer2 = S::UTIL_PlayerByIndex.Call<void*>(pPlayer->entindex()))
@@ -450,19 +461,57 @@ void CVisuals::DrawHitboxes(int iStore)
 	}
 	case 2:
 	{
-		s_vLocalHitboxes.clear();
+		s_vLocalHitboxes.clear(), s_vRealHitboxes.clear(), s_vFakeHitboxes.clear();
 
 		if (!I::Input->CAM_IsThirdPerson())
 			break;
 
 		auto pLocal = H::Entities.GetLocal();
-		if (!pLocal || !pLocal->SetupBones(F::Backtrack.m_tRecord.m_aBones, MAXSTUDIOBONES, BONE_USED_BY_ANYTHING, pLocal->m_flSimulationTime()))
+		if (!pLocal || !pLocal->IsAlive())
 			break;
 
-		auto vBoxes = GetHitboxes(F::Backtrack.m_tRecord.m_aBones, pLocal);
-		for (auto& tBox : vBoxes)
-			tBox.m_tColorEdge = { 255, 255, 255, 255 };
-		s_vLocalHitboxes.insert(s_vLocalHitboxes.end(), vBoxes.begin(), vBoxes.end());
+		if (bDebug && pLocal->SetupBones(F::Backtrack.m_tRecord.m_aBones, MAXSTUDIOBONES, BONE_USED_BY_ANYTHING, pLocal->m_flSimulationTime()))
+		{
+			auto vBoxes = GetHitboxes(F::Backtrack.m_tRecord.m_aBones, pLocal);
+			for (auto& tBox : vBoxes)
+				tBox.m_tColorEdge = { 255, 255, 255, 255 };
+			s_vLocalHitboxes.insert(s_vLocalHitboxes.end(), vBoxes.begin(), vBoxes.end());
+		}
+
+		 
+		 
+		 
+		auto fLocal = [&](matrix3x4* aBones, const Vec3& vBonesOrigin, bool bHead, bool bBody, Color_t tHeadColor, Color_t tBodyColor, std::vector<DrawBox_t>& vOut)
+			{
+				const Vec3 vDelta = pLocal->GetAbsOrigin() - vBonesOrigin;
+				if (bHead)
+				{
+					auto vBoxes = GetHitboxes(aBones, pLocal, { HITBOX_HEAD }, -1, true);
+					for (auto& tBox : vBoxes)
+						tBox.m_vOrigin += vDelta, tBox.m_tColorEdge = tHeadColor;
+					vOut.insert(vOut.end(), vBoxes.begin(), vBoxes.end());
+				}
+				if (bBody)
+				{
+					std::vector<int> vIndices = {};
+					if (auto pSet = pLocal->GetHitboxSet())
+						for (int nHitbox = 0; nHitbox < pSet->numhitboxes; nHitbox++)
+							if (nHitbox != HITBOX_HEAD)
+								vIndices.push_back(nHitbox);
+					auto vBoxes = GetHitboxes(aBones, pLocal, vIndices, -1, true);
+					for (auto& tBox : vBoxes)
+						tBox.m_vOrigin += vDelta, tBox.m_tColorEdge = tBodyColor;
+					vOut.insert(vOut.end(), vBoxes.begin(), vBoxes.end());
+				}
+			};
+		if (iLocal & (Vars::Visuals::Hitbox::LocalHitboxesEnum::RealHead | Vars::Visuals::Hitbox::LocalHitboxesEnum::RealBody) && F::FakeAngle.bServerBonesSetup)
+			fLocal(F::FakeAngle.aServerBones, F::FakeAngle.vServerBonesOrigin,
+				iLocal & Vars::Visuals::Hitbox::LocalHitboxesEnum::RealHead, iLocal & Vars::Visuals::Hitbox::LocalHitboxesEnum::RealBody,
+				Vars::Visuals::Hitbox::LocalHitboxRealHeadColor.Value, Vars::Visuals::Hitbox::LocalHitboxRealBodyColor.Value, s_vRealHitboxes);
+		if (iLocal & (Vars::Visuals::Hitbox::LocalHitboxesEnum::FakeHead | Vars::Visuals::Hitbox::LocalHitboxesEnum::FakeBody) && F::FakeAngle.bBonesSetup)
+			fLocal(F::FakeAngle.aBones, F::FakeAngle.vBonesOrigin,
+				iLocal & Vars::Visuals::Hitbox::LocalHitboxesEnum::FakeHead, iLocal & Vars::Visuals::Hitbox::LocalHitboxesEnum::FakeBody,
+				Vars::Visuals::Hitbox::LocalHitboxFakeHeadColor.Value, Vars::Visuals::Hitbox::LocalHitboxFakeBodyColor.Value, s_vFakeHitboxes);
 	}
 	}
 }
@@ -551,6 +600,9 @@ void CVisuals::ThirdPerson(CTFPlayer* pLocal, CViewSetup* pView)
 		return I::Input->CAM_ToFirstPerson();
 
 	const bool bForce = pLocal->IsTaunting() || pLocal->IsAGhost() || pLocal->InCond(TF_COND_HALLOWEEN_KART) || pLocal->InCond(TF_COND_STUNNED) && pLocal->m_iStunFlags() & (TF_STUN_CONTROLS | TF_STUN_LOSER_STATE);
+	 
+	 
+
 	if (Vars::Visuals::Thirdperson::Enabled.Value && !SDK::CleanScreenshot() || bForce)
 		I::Input->CAM_ToThirdPerson();
 	else
@@ -561,7 +613,7 @@ void CVisuals::ThirdPerson(CTFPlayer* pLocal, CViewSetup* pView)
 	cam_ideallag->SetValue(0.f);
 
 	if (I::Input->CAM_IsThirdPerson())
-	{	  
+	{	 
 		Vec3 vForward, vRight, vUp; Math::AngleVectors(pView->angles, &vForward, &vRight, &vUp);
 
 		Vec3 vOffset;
@@ -570,7 +622,7 @@ void CVisuals::ThirdPerson(CTFPlayer* pLocal, CViewSetup* pView)
 		vOffset += vUp * Vars::Visuals::Thirdperson::Up.Value * flScale;
 		vOffset -= vForward * Vars::Visuals::Thirdperson::Distance.Value * flScale;
 
-		Vec3 vOrigin = pLocal->GetEyePosition(); 
+		Vec3 vOrigin = pLocal->GetEyePosition();  
 		Vec3 vStart = vOrigin;
 		Vec3 vEnd = vOrigin + vOffset;
 
@@ -1023,12 +1075,18 @@ void CVisuals::CreateMove(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 #ifdef WORLD_DEBUG
 	if (auto pLocal = H::Entities.GetLocal(); Vars::World::Faces.Value && pLocal && I::Input->CAM_IsThirdPerson())
 	{
+		 
+		 
+		 
+		 
 		Vec3 vOrigin = pLocal->m_vecOrigin();
 		Vec3 vMins = vOrigin + pLocal->m_vecMins();
 		Vec3 vMaxs = vOrigin + pLocal->m_vecMaxs();
 
 		G::LineStorage.clear(); G::BoxStorage.clear(); G::TriangleStorage.clear();
 		G::BoxStorage.emplace_back(Vec3(), vMins, vMaxs, Vec3(), I::GlobalVars->curtime + 60.f, Color_t(255, 255, 255), Color_t(0, 0, 0, 0), true);
+		 
+
 		CTraceFilterWorldAndPropsOnly filter = {};
 		std::vector<Face_t> vFaces = F::World.GetFacesInAABB(vMins, vMaxs, MASK_SOLID, &filter, Vars::World::Faces.Value);
 		SDK::Output("Faces", std::format("{}", vFaces.size()).c_str(), {}, OUTPUT_CONSOLE);
@@ -1043,6 +1101,17 @@ void CVisuals::CreateMove(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 					Math::ExpandPolygon(tFace.m_vVertices, tFace.m_vNormal, Vars::World::Resize.Value);
 
 				F::World.DrawFace(tFace, Vars::World::Draw.Value);
+
+				 
+
+
+
+
+
+
+
+
+
 
 			}
 		}
@@ -1065,9 +1134,23 @@ void CVisuals::LocalAnimations(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserC
 	I::GlobalVars->frametime = TICK_INTERVAL;
 	I::GlobalVars->curtime = TICKS_TO_TIME(pLocal->m_nTickBase());
 
-	pAnimState->m_bForceAimYaw = true;
+	 
+	 
+	 
+	 
+	 
+	 
 	for (auto& vAngle : m_vAngles)
 	{
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
 		Vec3 vUse = vAngle;
 		if (G::AntiAim)
 			vUse = { F::AntiAim.vRealAngles.x, F::AntiAim.vRealAngles.y, 0.f };
@@ -1082,4 +1165,5 @@ void CVisuals::LocalAnimations(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserC
 	m_vAngles.clear();
 
 	F::FakeAngle.Run(pLocal);
+	F::FakeAngle.SetupServer(pLocal);
 }

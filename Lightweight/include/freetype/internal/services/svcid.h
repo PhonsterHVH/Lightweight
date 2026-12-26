@@ -57,13 +57,13 @@ FT_BEGIN_HEADER
     get_ros_, get_is_cid_, get_cid_from_glyph_index_                        \
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVCID_H_ */
+#endif  
 
 
-/* END */
+ 

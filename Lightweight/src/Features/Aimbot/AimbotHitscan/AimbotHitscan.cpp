@@ -165,7 +165,7 @@ std::vector<HitscanHitbox_t> CAimbotHitscan::GetHitboxes(CTFPlayer* pLocal, CTFW
 
 		Vec3 vOrigin = pTarget->m_vecOrigin();
 		{
-			MoveStorage tMoveStorage; // run movesim based on ping
+			MoveStorage tMoveStorage;  
 			F::MoveSim.Initialize(pTarget, tMoveStorage);
 			if (!tMoveStorage.m_bFailed)
 			{
@@ -325,7 +325,7 @@ void CAimbotHitscan::GetHitboxInfo(HitscanHitbox_t& tHitbox, CBaseEntity* pTarge
 void CAimbotHitscan::GetHullInfo(CBaseEntity* pTarget, TickRecord* pRecord, const matrix3x4** pTransform, Vec3* pMins, Vec3* pMaxs, float* pModelScale)
 {
 	if (!pTarget->IsPlayer())
-		return; // only really important for player targets to check that our trace will be in the bbox
+		return;  
 
 	if (pModelScale)
 		*pModelScale = pTarget->As<CBaseAnimating>()->m_flModelScale();
@@ -357,7 +357,7 @@ std::vector<Vec3> CAimbotHitscan::GetHitboxPoints(CBaseEntity* pTarget, CTFWeapo
 	case Vars::Aimbot::General::AimTypeEnum::Smooth:
 	case Vars::Aimbot::General::AimTypeEnum::Assistive:
 		if (!Vars::Aimbot::General::AssistStrength.Value)
-			return vPoints; // triggerbot
+			return vPoints;  
 	}
 
 	float flScale = !bPlayer ? 0.5f : Vars::Aimbot::Hitscan::MultipointScale.Value / 100;
@@ -425,7 +425,7 @@ int CAimbotHitscan::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBase* 
 		}
 	}
 
-	// if we're doubletapping, we can't change viewangles so work around that
+	 
 	static int iTargetBone = 0;
 	Vec3* pHoldAngle = F::Ticks.GetShootAngle(); if (pHoldAngle && bPlayer && vRecords.size() > 1)
 	{
@@ -473,15 +473,15 @@ int CAimbotHitscan::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBase* 
 				{
 					bRunPeekCheck = false;
 					if (!SDK::VisPos(pLocal, tTarget.m_pEntity, *vPeekPos, vOrigin))
-						goto skip; // if we can't hit our primary hitbox, don't bother
+						goto skip;  
 				}
 
 				Vec3 vAngles; bool bChanged = Aim(G::CurrentUserCmd->viewangles, Math::CalcAngle(m_vEyePos, vOrigin), vAngles);
-				if (pHoldAngle) vAngles -= F::NoSpread.GetOffset(); // hold angle recorded with nospread, correct it
+				if (pHoldAngle) vAngles -= F::NoSpread.GetOffset();  
 				if (!F::AimbotGlobal.ShouldAimAtAngle(vAngles) || !bChanged && !SDK::VisPos(pLocal, tTarget.m_pEntity, m_vEyePos, vOrigin))
 					continue;
 
-				// for the time being, no vischecks against other hitboxes
+				 
 				Vec3 vForward; Math::AngleVectors(vAngles, &vForward);
 				if ((!bChanged || Math::RayToOBB(m_vEyePos, vForward, vCheckMins, vCheckMaxs, *pTransform, flModelScale) && SDK::VisPos(pLocal, tTarget.m_pEntity, m_vEyePos, m_vEyePos + vForward * m_vEyePos.DistTo(vOrigin)))
 					&& (!pHullTransform || Math::RayToOBB(m_vEyePos, vForward, vHullMins, vHullMaxs, *pHullTransform)))
@@ -617,12 +617,12 @@ bool CAimbotHitscan::Aim(const Vec3& vCurAngle, Vec3 vToAngle, Vec3& vOut, int i
 		break;
 	}
 
-	//if (iMethod != Vars::Aimbot::General::AimTypeEnum::Silent || F::AntiCheatCompatibility.Active())
+	 
 		Math::ClampAngles(vOut);
 	return bReturn;
 }
 
-// assume angle calculated outside with other overload
+ 
 void CAimbotHitscan::Aim(CUserCmd* pCmd, Vec3& vAngles, int iMethod)
 {
 	bool bUnsure = F::Ticks.IsTimingUnsure();
@@ -819,7 +819,7 @@ void CAimbotHitscan::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pC
 			switch (nWeaponID)
 			{
 			case TF_WEAPON_MEDIGUN:
-			//case TF_WEAPON_LASER_POINTER: // we can psilent with the wrangler though probably with some hacks
+			 
 				G::SilentAngles = false, G::PSilentAngles = true;
 			}
 		}

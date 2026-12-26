@@ -20,6 +20,9 @@ static inline bool ValidEnemy(CBaseEntity* pEntity)
 	return pPlayer->IsAlive() && !pPlayer->IsDormant() && !pPlayer->IsAGhost();
 }
 
+ 
+
+ 
 bool CFakeLag::CanFakelag(CTFPlayer* pLocal)
 {
 	if (!pLocal->IsAlive() || pLocal->IsAGhost() || pLocal->IsTaunting() || pLocal->InCond(TF_COND_HALLOWEEN_KART))
@@ -36,7 +39,7 @@ bool CFakeLag::IsAllowed(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pC
 
 	if (m_bPreservingBlast)
 	{
-		G::PSilentAngles = true;     
+		G::PSilentAngles = true;  
 		return true;
 	}
 
@@ -47,7 +50,7 @@ bool CFakeLag::IsAllowed(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pC
 
 	if (G::Attacking == 1 && Vars::Fakelag::UnchokeOnAttack.Value || F::AutoRocketJump.IsRunning()
 		|| Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::NotAirborne && !pLocal->m_hGroundEntity()
-		|| pWeapon && pWeapon->m_iItemDefinitionIndex() == Soldier_m_TheBeggarsBazooka && pCmd->buttons & IN_ATTACK && !(G::LastUserCmd->buttons & IN_ATTACK))     
+		|| pWeapon && pWeapon->m_iItemDefinitionIndex() == Soldier_m_TheBeggarsBazooka && pCmd->buttons & IN_ATTACK && !(G::LastUserCmd->buttons & IN_ATTACK))  
 		return false;
 
 	if (m_bUnducking)
@@ -56,6 +59,7 @@ bool CFakeLag::IsAllowed(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pC
 	if (pLocal->IsTaunting() || pLocal->InCond(TF_COND_HALLOWEEN_KART))
 		return false;
 
+	 
 	if (Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::OnlyMoving && !((G::OriginalCmd.buttons | pCmd->buttons) & MOVE_BUTTONS))
 		return false;
 
@@ -71,6 +75,8 @@ bool CFakeLag::IsAllowed(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pC
 	return I::ClientState->chokedcommands < m_iGoal;
 }
 
+ 
+ 
 int CFakeLag::TicksToBreakLC(CTFPlayer* pLocal)
 {
 	const int iMax = std::min(Vars::Fakelag::PlainTicks.Value, F::PacketManager.GetMaxChokeTicks());
@@ -86,6 +92,8 @@ int CFakeLag::TicksToBreakLC(CTFPlayer* pLocal)
 	return std::min(iTicks, iMax);
 }
 
+ 
+
 void CFakeLag::ResetSpecials()
 {
 	m_bAntiBTChoke = m_bPeekChoke = m_bPeekStarted = m_bDesyncActive = false;
@@ -94,6 +102,7 @@ void CFakeLag::ResetSpecials()
 
 void CFakeLag::RecordOrigin(CTFPlayer* pLocal)
 {
+	 
 	if (I::ClientState->chokedcommands || !pLocal->IsAlive())
 		return;
 
@@ -102,6 +111,8 @@ void CFakeLag::RecordOrigin(CTFPlayer* pLocal)
 	m_iSentCount = std::min(m_iSentCount + 1, 16);
 }
 
+ 
+ 
 void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 {
 	if (!(Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::AntiBacktrack) || m_iSentCount < 2)
@@ -116,21 +127,26 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 		F::PacketManager.SetChoke(bChoking);
 		m_bSpecial = true;
 
+		 
+		 
 		const float flMoved = (pLocal->m_vecOrigin() - tNewest.m_vOrigin).Length2DSqr();
 		if (flMoved > 4096.f * 1.21f || !bChoking)
 		{
 			F::PacketManager.SetChoke(false);
 			F::PacketManager.ForceSend(false);
 			m_bAntiBTChoke = false;
-			m_iAntiBTCooldown = I::GlobalVars->tickcount + TIME_TO_TICKS(0.5f);        
+			m_iAntiBTCooldown = I::GlobalVars->tickcount + TIME_TO_TICKS(0.5f);  
 		}
 		return;
 	}
 
+	 
+	 
 	if (I::GlobalVars->tickcount < m_iAntiBTCooldown
 		|| pLocal->m_vecVelocity().Length2D() * TICK_INTERVAL * (F::PacketManager.GetMaxChokeTicks() - 1) < 64.f)
 		return;
 
+	 
 	const int iOldestTick = I::GlobalVars->tickcount - TIME_TO_TICKS(0.2f);
 	Vec3 vFurthest = tNewest.m_vOrigin;
 	for (int i = 0; i < m_iSentCount; i++)
@@ -151,7 +167,7 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 		auto pEnemy = pEntity->As<CTFPlayer>();
 		auto pWeapon = pEnemy->m_hActiveWeapon()->As<CTFWeaponBase>();
 		const EWeaponType eType = ValidEnemy(pEnemy) && pWeapon ? SDK::GetWeaponType(pWeapon) : EWeaponType::UNKNOWN;
-		if (eType != EWeaponType::HITSCAN && eType != EWeaponType::MELEE)       
+		if (eType != EWeaponType::HITSCAN && eType != EWeaponType::MELEE)  
 		{
 			m_bSeen[iIndex] = false;
 			continue;
@@ -160,6 +176,7 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 		const Vec3 vEnemyShoot = pEnemy->GetShootPos();
 		if (eType == EWeaponType::MELEE)
 		{
+			 
 			const float flRange = pWeapon->GetSwingRange() * 4.f;
 			const Vec3 vEnemyOrigin = pEnemy->m_vecOrigin();
 			const Vec3 vVelocity = pEnemy->m_vecVelocity();
@@ -176,11 +193,11 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 			{
 				m_bSeen[iIndex] = true;
 				if (bNow)
-					continue;         
+					continue;  
 			}
 		}
 
-		if (m_bSeen[iIndex])      
+		if (m_bSeen[iIndex])  
 		{
 			m_bAntiBTChoke = true;
 			break;
@@ -188,6 +205,8 @@ void CFakeLag::AntiBacktrack(CTFPlayer* pLocal)
 	}
 }
 
+ 
+ 
 void CFakeLag::PeekFakelag(CTFPlayer* pLocal)
 {
 	if (!(Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::Peek) || m_bAntiBTChoke)
@@ -214,7 +233,7 @@ void CFakeLag::PeekFakelag(CTFPlayer* pLocal)
 		if ((I::ClientState->chokedcommands > 0 || !bSeen) && !bChoking)
 		{
 			m_bPeekChoke = false;
-			m_iPeekCooldown = I::GlobalVars->tickcount + TIME_TO_TICKS(0.5f);           
+			m_iPeekCooldown = I::GlobalVars->tickcount + TIME_TO_TICKS(0.5f);  
 		}
 		return;
 	}
@@ -225,6 +244,7 @@ void CFakeLag::PeekFakelag(CTFPlayer* pLocal)
 	auto pNetChan = I::EngineClient->GetNetChannelInfo();
 	const float flDelay = (pNetChan ? pNetChan->GetLatency(FLOW_OUTGOING) + pNetChan->GetLatency(FLOW_INCOMING) : 0.f) + TICKS_TO_TIME(4);
 
+	 
 	Vec3 vPredicted = pLocal->m_vecOrigin() + pLocal->m_vecVelocity() * flDelay;
 	if (!pLocal->m_hGroundEntity())
 		vPredicted.z -= 0.5f * 800.f * flDelay * flDelay;
@@ -244,6 +264,8 @@ void CFakeLag::PeekFakelag(CTFPlayer* pLocal)
 	}
 }
 
+ 
+ 
 void CFakeLag::DesyncAnimations(CTFPlayer* pLocal)
 {
 	if (!(Vars::Fakelag::Options.Value & Vars::Fakelag::OptionsEnum::DesyncAnimations) || m_bAntiBTChoke || m_bPeekChoke)
@@ -272,6 +294,8 @@ void CFakeLag::DesyncAnimations(CTFPlayer* pLocal)
 
 	m_iLastSequence = iSequence;
 }
+
+ 
 
 void CFakeLag::PreserveBlastJump(CTFPlayer* pLocal)
 {
@@ -315,6 +339,8 @@ void CFakeLag::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, bo
 	RecordOrigin(pLocal);
 	Prediction(pLocal, pCmd);
 
+	 
+	 
 	m_bSpecial = false;
 	constexpr int iSpecials = Vars::Fakelag::OptionsEnum::AntiBacktrack | Vars::Fakelag::OptionsEnum::Peek | Vars::Fakelag::OptionsEnum::DesyncAnimations;
 	if (Vars::Fakelag::Options.Value & iSpecials)

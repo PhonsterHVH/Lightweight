@@ -17,7 +17,7 @@
 #define SEED_ATTEMPTS 4096
 #define BUCKET_ATTEMPTS 1000
 
-//#define SERVER_CRIT_DATA
+ 
 
 bool CCritHack::IsCritCommand(int iCommandNumber, CTFWeaponBase* pWeapon, bool bCrit, bool bSafe)
 {
@@ -218,16 +218,16 @@ void CCritHack::UpdateInfo(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 	if (auto pResource = H::Entities.GetResource())
 	{
 		m_iResourceDamage = pResource->m_iDamage(I::EngineClient->GetLocalPlayer());
-		/* // more of a proof of concept for resyncing crit damage
-		if (m_flLastDamageTime < I::GlobalVars->curtime + STATS_SEND_FREQUENCY * 2)
-		{	// attempt to resync damages
-			m_iRangedDamage = m_iResourceDamage - m_iMeleeDamage;
+		 
 
-			float flObservedCritChance = pWeapon->m_flObservedCritChance();
-			m_iCritDamage = (TF_DAMAGE_CRIT_MULTIPLIER * flObservedCritChance * m_iResourceDamage) / (1 + 2 * flObservedCritChance);
-			SDK::Output("Info", std::format("{}, {}", m_iRangedDamage, m_iCritDamage).c_str());
-		}
-		*/
+
+
+
+
+
+
+
+
 		m_iDesyncDamage = m_iRangedDamage + m_iMeleeDamage - m_iResourceDamage;
 	}
 }
@@ -280,7 +280,7 @@ void CCritHack::Reset()
 
 	m_mHealthHistory.clear();
 
-	//m_flLastDamageTime = 0.f;
+	 
 }
 
 int CCritHack::GetCritRequest(CUserCmd* pCmd, CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
@@ -309,12 +309,12 @@ bool CCritHack::AllowsCrit(int iCommandNumber, const void* pContext)
 	return F::CritHack.IsCritCommand(iCommandNumber, pCrit->m_pWeapon, pCrit->m_bCrit);
 }
 
-// Collects everything that cares about this command number and lets the command manager pick one.
-// Returns 0 when nobody needs anything (or nothing suitable was found) -> keep the current number.
+ 
+ 
 int CCritHack::PickCommand(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, int iCommandNumber, bool bCritCapable)
 {
 	if (F::AntiCheatCompatibility.Active())
-		return 0; // anti-cheat compatibility never touches command numbers
+		return 0;  
 
 	F::CommandManager.Clear();
 
@@ -349,8 +349,8 @@ void CCritHack::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd)
 
 	UpdateInfo(pLocal, pWeapon);
 
-	// crits may be unavailable (crit boosted, weapon can't crit, ...) but the command number can still matter to
-	// another consumer (pill spin), so only the crit part is skipped in that case
+	 
+	 
 	bool bCritCapable = !(pLocal->IsCritBoosted() || pWeapon->m_flCritTime() > I::GlobalVars->curtime || !WeaponCanCrit(pWeapon));
 	bool bPillSpin = F::NoSpreadProjectile.WantsPillSpin(pWeapon);
 	if (!bCritCapable && !bPillSpin)
@@ -359,7 +359,7 @@ void CCritHack::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd)
 	if (bCritCapable && pWeapon->GetWeaponID() == TF_WEAPON_MINIGUN && pCmd->buttons & IN_ATTACK)
 		pCmd->buttons &= ~IN_ATTACK2;
 
-	bool bAttacking = G::Attacking /*== 1*/ || F::Ticks.m_bDoubletap || F::Ticks.m_bSpeedhack;
+	bool bAttacking = G::Attacking   || F::Ticks.m_bDoubletap || F::Ticks.m_bSpeedhack;
 	if (m_bMelee)
 	{
 		bAttacking = G::CanPrimaryAttack && pCmd->buttons & IN_ATTACK;
@@ -387,7 +387,7 @@ void CCritHack::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd)
 	if (!bAttacking)
 		return;
 
-	// rapid fire weapons only roll once a second
+	 
 	bool bCritCheck = bCritCapable && !(pWeapon->IsRapidFire() && I::GlobalVars->curtime < pWeapon->m_flLastRapidFireCritCheckTime() + 1.f);
 	if (!bCritCheck && !bPillSpin)
 		return;
@@ -428,7 +428,7 @@ int CCritHack::PredictCmdNum(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd
 		return iCommandNumber;
 	};
 
-	static int iCommandNumber = 0; // cache, don't constantly test
+	static int iCommandNumber = 0;  
 
 	static int iStaticCommand = 0;
 	if (pCmd->command_number != iStaticCommand)
@@ -479,7 +479,7 @@ void CCritHack::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 				iDamage = std::clamp(iDamage, 0, tHistory.m_iNewHealth);
 				tHistory.m_iSpawnCounter = -1;
 			}
-			else if (pVictim && (pVictim->m_bFeignDeathReady() || pVictim->InCond(TF_COND_FEIGN_DEATH))) // damage number is spoofed upon sending, correct it
+			else if (pVictim && (pVictim->m_bFeignDeathReady() || pVictim->InCond(TF_COND_FEIGN_DEATH)))  
 			{
 				int iOldHealth = (tHistory.m_mHistory.contains(iHealth) ? tHistory.m_mHistory[iHealth].m_iOldHealth : tHistory.m_iNewHealth) % 32768;
 				if (iHealth > iOldHealth)
@@ -518,7 +518,7 @@ void CCritHack::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 				return;
 		}
 
-		//m_flLastDamageTime = I::GlobalVars->curtime;
+		 
 
 		CTFWeaponBase* pWeapon = nullptr;
 		for (int i = 0; i < MAX_WEAPONS; i++)
@@ -586,13 +586,13 @@ void CCritHack::StoreHealthHistory(int iIndex, int iHealth, CTFPlayer* pPlayer)
 	auto& tHistory = m_mHealthHistory[iIndex];
 
 	if (bContains && pPlayer)
-	{	// deal with instant respawn damage desync better
+	{	 
 		if (pPlayer->IsDormant())
 			tHistory.m_iSpawnCounter = -1;
 		else if (tHistory.m_iSpawnCounter == -1)
 			tHistory.m_iSpawnCounter = pPlayer->m_iSpawnCounter();
 		else if (tHistory.m_iSpawnCounter != pPlayer->m_iSpawnCounter())
-			return; // wait for spawn
+			return;  
 	}
 
 	if (!bContains)
@@ -737,9 +737,9 @@ void CCritHack::Draw(CTFPlayer* pLocal)
 					int& iCritDamage = pPlayerStats->statsCurrentRound.m_iStat[TFSTAT_DAMAGE_RANGED_CRIT_RANDOM];
 					int& iDamage = pPlayerStats->statsCurrentRound.m_iStat[TFSTAT_DAMAGE];
 
-					//iRangedDamage = m_iRangedDamage;
-					//iCritDamage = m_iCritDamage = 0;
-					//iDamage = m_iRangedDamage + m_iMeleeDamage;
+					 
+					 
+					 
 
 					H::Draw.StringOutlined(fFont, x, y += nTall, Vars::Menu::Theme::Active.Value, Vars::Menu::Theme::Background.Value, align, std::format("RangedDamage: {}, CritDamage: {}", iRangedDamage, iCritDamage).c_str());
 					H::Draw.StringOutlined(fFont, x, y += nTall, Vars::Menu::Theme::Active.Value, Vars::Menu::Theme::Background.Value, align, std::format("AllDamage: {} ({})", iDamage, iDamage - iRangedDamage).c_str());

@@ -3,6 +3,13 @@
 #include "FakeLag/FakeLag.h"
 #include "AntiAim/AntiAim.h"
 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 class CPacketManager
 {
 	bool* m_pSendPacket = nullptr;
@@ -13,7 +20,7 @@ public:
 	void End();
 	void Reset();
 
-	bool SetChoke(bool bChoke);     
+	bool SetChoke(bool bChoke);  
 	void Lock(bool bLocked) { m_bLocked = bLocked; }
 	void ForceSend(bool bNextTick);
 	bool ForcedSend() const { return m_bForceNow; }
@@ -22,6 +29,10 @@ public:
 	bool AllowChoking(bool bPredicted = false) const;
 };
 
+ 
+ 
+ 
+ 
 class CHeadshotThreat
 {
 	struct Threat_t { CTFPlayer* m_pPlayer; bool m_bCheater; bool m_bSeen; };

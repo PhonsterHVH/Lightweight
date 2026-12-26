@@ -24,7 +24,7 @@ private:
 	bool IsCritSeed(int iSeed, CTFWeaponBase* pWeapon, bool bCrit = true, bool bSafe = true);
 	int CommandToSeed(int iCommandNumber);
 
-	// command-number steering (see Features/CommandManager): crits are one consumer, pill spin another
+	 
 	struct CritCommand_t { CTFWeaponBase* m_pWeapon = nullptr; bool m_bCrit = true; };
 	static bool AllowsCrit(int iCommandNumber, const void* pContext);
 	int PickCommand(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, int iCommandNumber, bool bCritCapable);
@@ -57,7 +57,7 @@ private:
 	float m_flCritChance = 0.f;
 	float m_flMultCritChance = 1.f;
 
-	//float m_flLastDamageTime = 0.f;
+	 
 
 public:
 	void Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd);

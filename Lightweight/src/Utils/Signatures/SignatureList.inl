@@ -1,33 +1,33 @@
-// SignatureList.inl
-//
-// The ONE place every game-function signature lives.
-//
-// A signature is a byte pattern ("?" = wildcard byte) that is searched for inside a game module at
-// load time, so the cheat keeps finding a function even when the game updates and addresses move.
-// Wildcards cover bytes that change between builds (relative offsets, stack sizes, ...).
-//
-//   SIG(Name, "module.dll", "pattern")               - address of the first pattern match
-//   SIG_OFS(Name, "module.dll", "pattern", offset)   - same, then add a byte offset (e.g. to skip to a call target)
-//
-// Use it from code as  S::Name()  /  S::Name.Call<Ret>(args...)  /  S::Name.As<Fn>().
-// This file is an X-macro list: Signatures.h turns it into declarations, Signatures.cpp into the
-// definitions and the load-time scan. To add a signature, add ONE line here - nothing else.
-// Lines starting with "// SIG" are patterns that are currently unused but kept for reference.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
 #ifndef SIG_OFS
 	#error Define SIG_OFS(name, dll, pattern, offset) before including SignatureList.inl
 #endif
 #define SIG(name, dll, pattern) SIG_OFS(name, dll, pattern, 0x0)
 
-// ====================================================================================================
-// client.dll  -  game client: entities, prediction, rendering, HUD, weapons
-// ====================================================================================================
+ 
+ 
+ 
 
-// CAttributeManager
+ 
 SIG(CAttributeManager_AttribHookInt,          "client.dll", "4C 8B DC 49 89 5B ? 49 89 6B ? 49 89 73 ? 57 41 54 41 55 41 56 41 57 48 83 EC ? 48 8B 3D ? ? ? ? 4C 8D 35")
 SIG(CAttributeManager_AttribHookValue_Float,  "client.dll", "4C 8B DC 49 89 5B ? 49 89 6B ? 56 57 41 54 41 56 41 57 48 83 EC ? 48 8B 3D ? ? ? ? 4C 8D 35")
 
-// CBaseAnimating
+ 
 SIG(CBaseAnimating_FrameAdvance,                 "client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 57 48 81 EC ? ? ? ? 44 0F 29 54 24")
 SIG(CBaseAnimating_GetBonePosition,              "client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 57 48 83 EC ? 8B DA 49 8B F1")
 SIG(CBaseAnimating_InternalDrawModel,            "client.dll", "48 8B C4 55 56 48 8D 6C 24 ? 48 81 EC ? ? ? ? 44 8B 81")
@@ -37,11 +37,11 @@ SIG(CBaseAnimating_SequenceDuration,             "client.dll", "48 89 5C 24 ? 57
 SIG(CBaseAnimating_SetSequence,                  "client.dll", "40 53 48 83 EC ? 48 8B D9 39 91 ? ? ? ? 74 ? 89 91")
 SIG(CBaseAnimating_SetupBones,                   "client.dll", "48 8B C4 44 89 40 ? 48 89 50 ? 55 53")
 
-// CBaseCombatWeapon
-// SIG(CBaseCombatWeapon_CalcOverrideModelIndex_ShouldDrawLocalPlayer_Call,  "client.dll", "84 C0 75 ? B8 ? ? ? ? 48 8B 5C 24")
+ 
+ 
 SIG(CBaseCombatWeapon_ShouldDraw,                                         "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 83 B9 ? ? ? ? ? 48 8B D9 74 ? 8B 81")
 
-// CBaseEntity
+ 
 SIG(CBaseEntity_CreateShadow,         "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 48 8B 41 ? 48 8B F9 48 83 C1 ? FF 90")
 SIG(CBaseEntity_EmitSound,            "client.dll", "48 89 5C 24 ? 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 ? 48 81 EC ? ? ? ? 48 8B 3D")
 SIG(CBaseEntity_EstimateAbsVelocity,  "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 48 8B FA 48 8B D9 E8 ? ? ? ? 48 3B D8")
@@ -52,7 +52,7 @@ SIG(CBaseEntity_SetAbsOrigin,         "client.dll", "48 89 5C 24 ? 57 48 83 EC ?
 SIG(CBaseEntity_SetAbsVelocity,       "client.dll", "48 89 5C 24 ? 57 48 83 EC ? F3 0F 10 02 48 8B DA 0F 2E 81")
 SIG(CBaseEntity_WorldSpaceCenter,     "client.dll", "48 89 5C 24 ? 48 89 74 24 ? 57 48 83 EC ? 48 8D 99 ? ? ? ? E8")
 
-// CBasePlayer
+ 
 SIG(CBasePlayer_BuildFirstPersonMeathookTransformations_ShouldDrawThisPlayer_Call,  "client.dll", "84 C0 0F 84 ? ? ? ? 48 8B 94 24 ? ? ? ? 48 8B CE")
 SIG(CBasePlayer_CalcObserverView,                                                   "client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 57 48 83 EC ? 48 8B 01 49 8B F9 49 8B F0")
 SIG(CBasePlayer_CalcView,                                                           "client.dll", "40 57 48 83 EC ? 44 8B 91")
@@ -64,53 +64,53 @@ SIG(CBasePlayer_PostDataUpdate_SetAbsVelocity_Call,                             
 SIG(CBasePlayer_ShouldDrawLocalPlayer,                                              "client.dll", "48 83 EC ? 48 8B 0D ? ? ? ? 48 85 C9 74 ? 48 8B 01 FF 50 ? 84 C0 74 ? 8B 05")
 SIG(CBasePlayer_ShouldDrawThisPlayer,                                               "client.dll", "48 83 EC ? E8 ? ? ? ? 84 C0 74 ? 48 8B 0D ? ? ? ? 48 85 C9")
 
-// CBaseViewModel
+ 
 SIG(CBaseViewModel_CalcViewModelView,    "client.dll", "48 89 74 24 ? 55 41 56 41 57 48 8D AC 24")
 SIG(CBaseViewModel_DrawModel,            "client.dll", "40 53 55 56 48 83 EC ? 80 B9")
-// CBaseViewModel_Interpolate is not present in the verified current client.dll signatures.
+ 
 SIG(CBaseViewModel_ShouldFlipViewModel,  "client.dll", "40 57 48 83 EC ? 8B 91 ? ? ? ? 85 D2")
 
-// CCollisionProperty
+ 
 SIG(CCollisionProperty_CalcNearestPoint,    "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 49 8B D8 48 8B F9 4C 8D 44 24")
 SIG(CCollisionProperty_SetCollisionBounds,  "client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 56 57 41 56 48 81 EC ? ? ? ? F3 0F 10 0A")
 
-// CDamageAccountPanel
+ 
 SIG(CDamageAccountPanel_DisplayDamageFeedback_IsPlayerClass_Call,     "client.dll", "84 C0 0F 84 ? ? ? ? 48 8B 06 48 8B CE FF 90 ? ? ? ? 49 8B 16")
 SIG(CDamageAccountPanel_DisplayDamageFeedback_WorldSpaceCenter_Call,  "client.dll", "F3 0F 10 0B F3 0F 10 53 ? F3 0F 10 43 ? F3 0F 10 18")
 
-// CHLTVCamera
+ 
 SIG(CHLTVCamera_CalcView,          "client.dll", "48 89 5C 24 ? 48 89 74 24 ? 57 41 56 41 57 48 83 EC ? 80 79 ? ? 4D 8B F9")
 SIG(CHLTVCamera_GetMode,           "client.dll", "40 53 48 83 EC ? 48 8B D9 8B 49 ? 85 C9 7E ? E8 ? ? ? ? 48 85 C0 74 ? 48 8B 10 48 8B C8 48 83 C4 ? 5B 48 FF A2 ? ? ? ? 8B 43")
 SIG(CHLTVCamera_GetPrimaryTarget,  "client.dll", "40 53 48 83 EC ? 48 8B D9 8B 49 ? 85 C9 7E ? E8 ? ? ? ? 48 85 C0 74 ? 48 8B 10 48 8B C8 48 83 C4 ? 5B 48 FF A2 ? ? ? ? 8B 53")
 
-// CNetGraphPanel
+ 
 SIG(CNetGraphPanel_DrawTextFields_GetClientInterpAmount_Call1,  "client.dll", "48 8B 05 ? ? ? ? 4C 8D 05 ? ? ? ? F3 44 0F 10 0D")
 SIG(CNetGraphPanel_DrawTextFields_GetClientInterpAmount_Call2,  "client.dll", "48 8B 05 ? ? ? ? F3 0F 10 48 ? F3 0F 5E C1")
 
-// COPRenderSprites
+ 
 SIG(COPRenderSprites_Render,                       "client.dll", "48 89 54 24 ? 55 53 57 41 55 41 56")
 SIG(COPRenderSprites_RenderSpriteCard,             "client.dll", "48 8B C4 48 89 58 ? 57 41 54")
 SIG(COPRenderSprites_RenderTwoSequenceSpriteCard,  "client.dll", "48 8B C4 48 89 58 ? 48 89 68 ? 56 57 41 54 41 56 41 57 48 81 EC ? ? ? ? F3 0F 10 1D")
 
-// CParticleProperty
+ 
 SIG(CParticleProperty_AddControlPoint_Pointer,  "client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 56 57 41 55 41 56 41 57 48 83 EC ? 4C 8B BC 24")
 SIG(CParticleProperty_Create_Name,              "client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 48 89 7C 24 ? 41 56 48 83 EC ? 48 8B 59 ? 49 8B F1")
 SIG(CParticleProperty_Create_Point,             "client.dll", "44 89 4C 24 ? 44 89 44 24 ? 53")
 
-// CPlayerResource
+ 
 SIG(CPlayerResource_GetPlayerName,  "client.dll", "48 89 5C 24 ? 56 48 83 EC ? 48 63 F2")
 SIG(CPlayerResource_IsFakePlayer,   "client.dll", "48 89 5C 24 ? 57 48 81 EC ? ? ? ? 48 8B 01 48 8B F9 48 63 DA")
 
-// CPrediction
+ 
 SIG(CPrediction_RestoreEntityToPredictedFrame,  "client.dll", "40 55 48 83 EC ? 8B EA")
 SIG(CPrediction_RunSimulation,                  "client.dll", "48 83 EC 38 4C 8B 44")
 
-// CSniperDot
+ 
 SIG(CSniperDot_GetRenderingPositions,                   "client.dll", "48 89 5C 24 ? 48 89 74 24 ? 55 57 41 57 48 8D 6C 24")
 SIG(CSniperDot_GetRenderingPositions_EyeAngles_Call,    "client.dll", "48 8D 54 24 ? 48 8D 4C 24 ? F2 0F 10 00 F2 0F 11 44 24 ? 8B 40 ? 89 44 24 ? E8 ? ? ? ? 49 8B 07")
 SIG(CSniperDot_GetRenderingPositions_EyePosition_Call,  "client.dll", "8B 08 89 0F 8B 48 ? 89 4F ? 49 8B CF")
 
-// CTFClientScoreBoardDialog
+ 
 SIG(CTFClientScoreBoardDialog_OnCommand,                                               "client.dll", "48 89 5C 24 ? 57 48 81 EC ? ? ? ? 48 8B DA 48 8B F9 48 8B CB 48 8D 15 ? ? ? ? E8 ? ? ? ? 48 85 C0 74 ? 48 8B 0D")
 SIG(CTFClientScoreBoardDialog_OnScoreBoardMouseRightRelease_AddMenuItem_CallProfile,   "client.dll", "48 8B 0D ? ? ? ? 4C 8D 85 ? ? ? ? 48 8D 95 ? ? ? ? 48 8B 01 FF 90 ? ? ? ? 44 8B 85")
 SIG(CTFClientScoreBoardDialog_OnScoreBoardMouseRightRelease_AddMenuItem_CallSpectate,  "client.dll", "45 84 ED 4C 8B AC 24 ? ? ? ? 0F 85")
@@ -121,32 +121,32 @@ SIG(CTFClientScoreBoardDialog_UpdatePlayerList_Jump,                            
 SIG(CTFClientScoreBoardDialog_UpdatePlayerList_SetInt_Call,                            "client.dll", "48 8B 05 ? ? ? ? 83 78 ? ? 0F 84 ? ? ? ? 48 8B 0D ? ? ? ? 8B D7")
 SIG(CTFClientScoreBoardDialog_UpdatePlayerList_SetItemFgColor_Call,                    "client.dll", "49 8B 04 24 8B D5 C7 44 24")
 
-// CTFFreezePanel
+ 
 SIG(CTFFreezePanel_FireGameEvent,  "client.dll", "40 55 53 56 57 48 8D AC 24 ? ? ? ? 48 81 EC ? ? ? ? 48 8B 02")
 SIG(CTFFreezePanel_ShouldDraw,     "client.dll", "48 81 C1 ? ? ? ? 48 8B 01 48 FF A0 ? ? ? ? CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC 40 55")
 
-// CTFGCClientSystem
+ 
 SIG(CTFGCClientSystem_GetParty,             "client.dll", "48 83 EC ? 48 8B 89 ? ? ? ? 48 85 C9 74 ? BA ? ? ? ? E8 ? ? ? ? 48 85 C0 74 ? 8B 48 ? 85 C9 74 ? 48 8B 40 ? FF C9")
 SIG(CTFGCClientSystem_PingThink,            "client.dll", "40 55 41 54 41 55 48 8D AC 24")
 SIG(CTFGCClientSystem_UpdateAssignedLobby,  "client.dll", "40 55 53 41 54 41 56 41 57 48 8B EC")
 
-// CTFGrapplingHook
+ 
 SIG(CTFGrapplingHook_ItemPostFrame,        "client.dll", "40 53 57 48 83 EC ? 48 8B D9 E8 ? ? ? ? 48 8B F8 48 85 C0 0F 84 ? ? ? ? 8B 88")
 SIG(CTFGrapplingHook_ItemPostFrame_Fired,  "client.dll", "40 38 35 ? ? ? ? 75 ? 48 8B 03")
 SIG(CTFGrapplingHook_PrimaryAttack,        "client.dll", "48 89 5C 24 ? 48 89 7C 24 ? 55 48 8D 6C 24 ? 48 81 EC ? ? ? ? 48 8B D9 E8 ? ? ? ? 8B 93")
 
-// CTFInput
+ 
 SIG(CTFInput_ApplyMouse,              "client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 57 48 83 EC ? 0F 29 74 24 ? 49 8B E8")
 SIG(CTFInput_ApplyMouse_InCond_Call,  "client.dll", "84 C0 0F 84 ? ? ? ? F3 0F 10 A3")
 SIG(CTFInput_CAM_CapYaw,              "client.dll", "40 53 48 83 EC ? 0F 29 74 24 ? 0F 28 F1")
 
-// CTFPartyClient
+ 
 SIG(CTFPartyClient_BInQueueForMatchGroup,    "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 48 8B F9 8B DA 8B CA E8 ? ? ? ? 84 C0")
 SIG(CTFPartyClient_LoadSavedCasualCriteria,  "client.dll", "48 83 79 ? ? C6 81 ? ? ? ? ? 74 ? 80 79 ? ? 74 ? C6 81 ? ? ? ? ? 48 8B 15 ? ? ? ? 48 81 C1 ? ? ? ?")
 SIG(CTFPartyClient_RequestQueueForMatch,     "client.dll", "40 55 56 48 81 EC ? ? ? ? 48 63 F2")
 SIG(CTFPartyClient_SendPartyChat,            "client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 57 48 83 EC ? 48 C7 C3")
 
-// CTFPlayer
+ 
 SIG(CTFPlayer_AvoidPlayers,                    "client.dll", "48 89 54 24 ? 55 41 56")
 SIG(CTFPlayer_BRenderAsZombie,                 "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 48 8B D9 B9 ? ? ? ? E8 ? ? ? ? 84 C0")
 SIG(CTFPlayer_BuildTransformations,            "client.dll", "48 8B C4 48 89 58 ? 48 89 68 ? 57 41 54")
@@ -169,11 +169,11 @@ SIG(CTFPlayer_ShouldDraw_InCond_Call,          "client.dll", "84 C0 74 ? 32 C0 4
 SIG(CTFPlayer_UpdateClientSideAnimation,       "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 48 8B D9 E8 ? ? ? ? 48 8B F8 48 85 C0 74 ? 48 8B 00 48 8B CF FF 90 ? ? ? ? 84 C0 75 ? 33 FF 48 3B DF")
 SIG(CTFPlayer_UpdateWearables,                 "client.dll", "40 53 48 83 EC ? 48 8B D9 E8 ? ? ? ? 48 8B 03 48 8B CB FF 90 ? ? ? ? 4C 8D 0D ? ? ? ? C7 44 24 ? ? ? ? ? 48 8B C8 4C 8D 05 ? ? ? ? 33 D2 E8 ? ? ? ? 48 85 C0")
 
-// CTFPlayerInventory
+ 
 SIG(CTFPlayerInventory_GetMaxItemCount,                "client.dll", "40 53 48 83 EC ? 48 8B 89 ? ? ? ? BB")
 SIG(CTFPlayerInventory_VerifyChangedLoadoutsAreValid,  "client.dll", "41 56 48 83 EC ? 48 8B 05 ? ? ? ? 48 8D 54 24")
 
-// CTFPlayerShared
+ 
 SIG(CTFPlayerShared_CalculateChargeCap,        "client.dll", "48 83 EC ? 4C 8B 81 ? ? ? ? 48 8D 15")
 SIG(CTFPlayerShared_InCond,                    "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 8B DA 48 8B F9 83 FA ? 7D")
 SIG(CTFPlayerShared_IsCritBoosted,             "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 48 8B D9 0F 29 7C 24")
@@ -181,45 +181,45 @@ SIG(CTFPlayerShared_IsPlayerDominated,         "client.dll", "48 89 5C 24 ? 48 8
 SIG(CTFPlayerShared_ShouldSuppressPrediction,  "client.dll", "8B 81 ? ? ? ? 0F BA E0")
 SIG(CTFPlayerShared_UpdateCritBoostEffect,     "client.dll", "48 8B C4 48 89 58 ? 48 89 70 ? 48 89 78 ? 41 56 48 81 EC ? ? ? ? 0F 29 78 ? 48 8B F1")
 
-// CTFRagdoll
+ 
 SIG(CTFRagdoll_CreateTFRagdoll,                       "client.dll", "48 89 4C 24 ? 55 53 56 57 48 8D AC 24 ? ? ? ? B8 ? ? ? ? E8 ? ? ? ? 48 2B E0 8B 91")
 SIG(CTFRagdoll_CreateTFRagdoll_BRenderAsZombie_Call,  "client.dll", "84 C0 74 ? C6 87 ? ? ? ? ? 48 8B 06")
 
-// CTFRatingData
+ 
 SIG(CTFRatingData_GetRatingData,                         "client.dll", "8B 41 ? 89 02 8B 41 ? 89 42 ? 8B 41 ? 89 42 ? 48 8B C2")
 SIG(CTFRatingData_YieldingGetPlayerRatingDataBySteamID,  "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 8B FA 48 8B D9 E8 ? ? ? ? 48 8B C8")
 
-// CTFRocketLauncher
+ 
 SIG(CTFRocketLauncher_CheckReloadMisfire,  "client.dll", "48 83 EC ? E8 ? ? ? ? 32 C0")
 SIG(CTFRocketLauncher_FireProjectile,      "client.dll", "48 89 74 24 ? 57 48 81 EC ? ? ? ? 48 8B FA 48 89 9C 24")
 
-// CTFTeamStatusPlayerPanel
+ 
 SIG(CTFTeamStatusPlayerPanel_Update_GetTeam_Call,     "client.dll", "8B 9F ? ? ? ? 40 32 F6")
 SIG(CTFTeamStatusPlayerPanel_Update_SetBgColor_Call,  "client.dll", "48 8B 8F ? ? ? ? 4C 8B 6C 24 ? 48 85 C9 0F 84 ? ? ? ? 40 38 B7")
 
-// CTFWeaponBase
+ 
 SIG(CTFWeaponBase_CalcIsAttackCritical,                      "client.dll", "48 89 74 24 ? 57 48 83 EC ? 48 8B F9 E8 ? ? ? ? 48 8B C8 C7 44 24 ? ? ? ? ? 4C 8D 0D ? ? ? ? 33 D2 4C 8D 05 ? ? ? ? E8 ? ? ? ? 48 8B F0 48 85 C0 0F 84 ? ? ? ? 48 8B 10")
 SIG(CTFWeaponBase_CanFireRandomCriticalShot,                 "client.dll", "F3 0F 58 0D ? ? ? ? F3 0F 10 81 ? ? ? ? 0F 2F C1 0F 96 C0 C3")
 SIG(CTFWeaponBase_GetAppropriateWorldOrViewModel,            "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 48 8B D9 E8 ? ? ? ? 48 8B C8 C7 44 24 ? ? ? ? ? 4C 8D 0D ? ? ? ? 33 D2 4C 8D 05 ? ? ? ? E8 ? ? ? ? 48 8B F8 48 85 C0 74 ? 48 8B CB")
 SIG(CTFWeaponBase_GetShootSound,                             "client.dll", "40 55 56 41 56 48 83 EC ? 80 B9")
 SIG(CTFWeaponBase_GetSpreadAngles,                           "client.dll", "48 89 5C 24 ? 48 89 74 24 ? 57 48 83 EC ? 0F 29 74 24 ? 48 8B DA 48 8B F9 E8 ? ? ? ? 48 8B C8")
 SIG(CTFWeaponBase_IncrementAmmo,                             "client.dll", "48 89 5C 24 ? 57 48 83 EC ? 48 8B D9 E8 ? ? ? ? 48 8B C8 C7 44 24 ? ? ? ? ? 4C 8D 0D ? ? ? ? 33 D2 4C 8D 05 ? ? ? ? E8 ? ? ? ? 80 BB")
-// SIG(CTFWeaponBase_PostDataUpdate_ShouldDrawThisPlayer_Call,  "client.dll", "84 C0 75 ? 8B BE")
+ 
 SIG(CTFWeaponBase_UpdateAllViewmodelAddons,                  "client.dll", "48 89 5C 24 ? 48 89 74 24 ? 57 48 83 EC ? 48 8B D9 E8 ? ? ? ? 48 8B F8")
 
-// CTFWeaponBaseGun
+ 
 SIG(CTFWeaponBaseGun_FireBullet_FireBullets_Call,  "client.dll", "0F 28 7C 24 ? 4C 8D 9C 24 ? ? ? ? 49 8B 5B ? 49 8B 6B ? 49 8B 73 ? 41 0F 28 73 ? 49 8B E3")
 
-// CThirdPersonManager
+ 
 SIG(CThirdPersonManager_GetFinalCameraOffset,  "client.dll", "F2 0F 10 41 ? 8B 41")
 SIG(CThirdPersonManager_Update,                "client.dll", "40 53 48 83 EC ? 48 8B 05 ? ? ? ? 48 8B D9 48 85 C0 75 ? 48 8B 0D ? ? ? ? 48 8D 15 ? ? ? ? 48 8B 01 FF 50 ? 48 89 05 ? ? ? ? 48 85 C0 74 ? 48 8B 40 ? 83 78")
 
-// CViewRender
+ 
 SIG(CViewRender_DrawUnderwaterOverlay,  "client.dll", "4C 8B DC 41 56 48 81 EC ? ? ? ? 4C 8B B1")
 SIG(CViewRender_DrawViewModels,         "client.dll", "48 89 5C 24 ? 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 ? 48 81 EC ? ? ? ? 48 8B 05 ? ? ? ? 48 8B FA")
 SIG(CViewRender_PerformScreenOverlay,   "client.dll", "4C 8B DC 49 89 5B ? 89 54 24 ? 55 56 57 41 54 41 55 41 56 41 57 48 81 EC")
 
-// CWeaponMedigun
+ 
 SIG(CWeaponMedigun_ManageChargeEffect,                  "client.dll", "48 89 5C 24 ? 48 89 74 24 ? 57 48 81 EC ? ? ? ? 48 8B F1 E8 ? ? ? ? 48 8B D8")
 SIG(CWeaponMedigun_ManageChargeEffect_CreateName_Call,  "client.dll", "48 89 86 ? ? ? ? 48 89 BE ? ? ? ? 48 83 BE")
 SIG(CWeaponMedigun_PrimaryAttack,                       "client.dll", "40 53 48 83 EC ? 8B 91 ? ? ? ? 48 8B D9 85 D2 0F 84 ? ? ? ? 48 89 7C 24 ? B8 ? ? ? ? 83 FA ? 74 ? 0F B7 C2 48 8B 3D ? ? ? ? 8B C8 48 83 C7 ? 48 C1 E1 ? 48 03 F9 0F 84 ? ? ? ? C1 EA ? 39 57 ? 0F 85 ? ? ? ? 48 8B 3F 48 85 FF 74")
@@ -228,16 +228,16 @@ SIG(CWeaponMedigun_UpdateEffects,                       "client.dll", "40 57 48 
 SIG(CWeaponMedigun_UpdateEffects_CreateName_Call1,      "client.dll", "49 8B CC F3 0F 11 74 24 ? 48 8B D8")
 SIG(CWeaponMedigun_UpdateEffects_CreateName_Call2,      "client.dll", "41 8B 14 24 48 8B D8")
 
-// Get
+ 
 SIG(Get_ParticleSystemIndex,   "client.dll", "40 53 48 83 EC ? 48 8B D9 48 85 C9 74 ? 48 8B 0D ? ? ? ? 48 8B D3 48 8B 01 FF 50 ? 3D")
 SIG(Get_SteamNetworkingUtils,  "client.dll", "40 53 48 83 EC ? 48 8B D9 48 8D 15 ? ? ? ? 33 C9 FF 15 ? ? ? ? 33 C9")
 SIG(Get_TFPartyClient,         "client.dll", "48 8B 05 ? ? ? ? C3 CC CC CC CC CC CC CC CC 48 89 5C 24 ? 48 89 74 24 ? 48 89 7C 24 ? 41 56")
 
-// KeyValues
+ 
 SIG(KeyValues_FindKey,  "client.dll", "48 8B C4 53 55 56 48 81 EC ? ? ? ? 41 0F B6 E8")
 SIG(KeyValues_SetInt,   "client.dll", "40 53 48 83 EC ? 41 8B D8 41 B0")
 
-// Free functions / one-offs
+ 
 SIG(CAchievementMgr_CheckAchievementsEnabled,                                                  "client.dll", "40 53 48 83 EC ? 48 8B 05 ? ? ? ? 48 8B D9 48 8B 48 ? 48 85 C9 0F 84")
 SIG(CAvatarImagePanel_SetPlayer,                                                               "client.dll", "48 89 5C 24 ? 48 89 74 24 ? 57 48 83 EC ? 48 8B F9 33 F6 48 8B 89 ? ? ? ? 48 8B DA")
 SIG(CAvatarImage_SetAvatarSteamID,                                                             "client.dll", "48 89 5C 24 ? 48 89 74 24 ? 57 48 83 EC ? 66 C7 41")
@@ -296,61 +296,61 @@ SIG(VGuiMenuBuilder_AddMenuItem,                                                
 SIG(bf_read_ReadString,                                                                        "client.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 48 89 7C 24 ? 41 56 40 32 FF")
 SIG(vgui_Panel_SetBgColor,                                                                     "client.dll", "89 91 ? ? ? ? C3 CC CC CC CC CC CC CC CC CC 48 8B 41")
 
-// ====================================================================================================
-// engine.dll  -  Source engine: networking, tick loop, sound, KeyValues, tracing
-// ====================================================================================================
+ 
+ 
+ 
 
-// CClientState
+ 
 SIG(CClientState_GetClientInterpAmount,  "engine.dll", "48 83 EC ? 48 8B 0D ? ? ? ? 48 85 C9 75")
 SIG(CClientState_ProcessFixAngle,        "engine.dll", "40 53 48 83 EC ? F3 0F 10 42")
 
-// CDispCollTree
+ 
 SIG(CDispCollTree_EdgeCrossAxis_0,        "engine.dll", "48 83 EC ? B8 ? ? ? ? 4C 8B D1 66 44 3B C0 75 ? B0 ? 48 83 C4 ? C3 48 8B 89 ? ? ? ? F3 0F 10 0D ? ? ? ? 0F 29 74 24 ? 0F 29 7C 24 ? 41 0F B7 C0 66 45 85 C0 79 ? 25 ? ? ? ? 48 8D 04 40 F3 0F 10 3C 81")
 SIG(CDispCollTree_SweepAABBTriIntersect,  "engine.dll", "48 8B C4 48 89 70 ? 48 89 78 ? 55 41 56 41 57 48 8D 68")
 
-// CL
+ 
 SIG(CL_CheckForPureServerWhitelist,  "engine.dll", "40 56 48 83 EC ? 83 3D ? ? ? ? ? 48 8B F1 0F 8E")
 SIG(CL_Move,                         "engine.dll", "40 55 53 48 8D AC 24 ? ? ? ? B8 ? ? ? ? E8 ? ? ? ? 48 2B E0 83 3D")
 SIG(CL_ProcessPacketEntities,        "engine.dll", "48 89 7C 24 ? 4C 89 64 24 ? 55 41 56 41 57 48 8D AC 24 ? ? ? ? B8 ? ? ? ? E8 ? ? ? ? 48 2B E0 4C 8B F9")
 SIG(CL_ReadPackets,                  "engine.dll", "4C 8B DC 49 89 5B ? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ? 48 8B 05")
 
-// CM
+ 
 SIG(CM_FreeMap,                "engine.dll", "48 8D 0D ? ? ? ? E9 ? ? ? ? CC CC CC CC 48 89 5C 24 ? 57 48 83 EC ? 45 33 C9")
 SIG(CM_TraceToDispTree_False,  "engine.dll", "48 8B C4 48 89 58 ? 48 89 70 ? 57 48 83 EC ? F3 0F 10 01")
 SIG(CM_TraceToDispTree_True,   "engine.dll", "48 8B C4 48 89 58 ? 48 89 70 ? 57 48 81 EC ? ? ? ? F3 0F 10 01")
 
-// CMapLoadHelper
+ 
 SIG(CMapLoadHelper,           "engine.dll", "40 53 57 41 56 41 57 48 83 EC ? 48 63 FA 48 8B D9 83 FF 3F")
 SIG(CMapLoadHelper_Init,      "engine.dll", "48 89 5C 24 ? 57 48 83 EC ? 8B 05 ? ? ? ? 48 8B DA")
 SIG(CMapLoadHelper_Shutdown,  "engine.dll", "48 83 EC ? 8B 05 ? ? ? ? FF C8")
 
-// CNetChannel
+ 
 SIG(CNetChannel_SendDatagram,  "engine.dll", "40 55 57 41 56 48 8D AC 24")
 SIG(CNetChannel_SendNetMsg,    "engine.dll", "48 89 5C 24 ? 48 89 74 24 ? 48 89 7C 24 ? 41 56 48 83 EC ? 48 8B F1 45 0F B6 F1")
 
-// CStaticPropMgr
+ 
 SIG(CStaticPropMgr_ComputePropOpacity,  "engine.dll", "48 89 5C 24 ? 48 89 7C 24 ? 41 54 41 56 41 57 48 83 EC ? 48 8B 05")
 SIG(CStaticPropMgr_DrawStaticProps,     "engine.dll", "4C 8B DC 49 89 5B ? 49 89 6B ? 49 89 73 ? 57 41 54 41 55 41 56 41 57 48 83 EC ? 4C 8B 3D")
 
-// HostState
+ 
 SIG(HostState_Restart,   "engine.dll", "C7 05 ? ? ? ? ? ? ? ? C3 CC CC CC CC CC 48 83 EC")
 SIG(HostState_Shutdown,  "engine.dll", "48 83 EC ? 80 3D ? ? ? ? ? 74 ? 48 8B 0D ? ? ? ? 48 85 C9 74 ? 48 8B 01 FF 50 ? 84 C0")
 
-// KeyValues
+ 
 SIG(KeyValues_GetStringForSymbolClassic,  "engine.dll", "40 53 48 83 EC ? 8B D9 FF 15")
 SIG(KeyValues_GetSymbolForStringClassic,  "engine.dll", "48 89 5C 24 ? 57 48 83 EC ? 0F B6 DA 48 8B F9")
 SIG(KeyValues_Initialize,                 "engine.dll", "40 53 48 83 EC ? 48 8B D9 48 8B C2 33 C9 B2 01 80 63 23 FC")
 SIG(KeyValues_LoadFromBuffer,             "engine.dll", "4C 89 4C 24 ? 48 89 4C 24 ? 55 56")
 
-// R
+ 
 SIG(R_DrawSkyBox,  "engine.dll", "48 8B C4 55 53 41 54 41 55")
 SIG(R_LevelInit,   "engine.dll", "48 83 EC ? 48 8D 0D ? ? ? ? FF 15 ? ? ? ? 48 8D 0D ? ? ? ? FF 15")
 
-// S
-// SIG(S_StartDynamicSound,  "engine.dll", "4C 8B DC 57 48 81 EC")
+ 
+ 
 SIG(S_StartSound,         "engine.dll", "40 57 48 81 EC ? ? ? ? 48 83 79 ? ? 48 8B F9 75 ? 33 C0")
 
-// Free functions / one-offs
+ 
 SIG(CBaseClientState_SendStringCmd,  "engine.dll", "48 81 EC ? ? ? ? 48 8B 49")
 SIG(CModelLoader_Map_LoadModel,      "engine.dll", "48 8B C4 48 89 58 ? 48 89 50 ? 48 89 48 ? 55 56 57 41 54 41 55 41 56 41 57 48 8D A8 ? ? ? ? 48 81 EC ? ? ? ? FF 05")
 SIG(Cbuf_ExecuteCommand,             "engine.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 57 48 83 EC ? 48 8B 05 ? ? ? ? 48 8D 3D")
@@ -370,59 +370,59 @@ SIG(Wireframe,                       "engine.dll", "48 89 05 ? ? ? ? E8 ? ? ? ? 
 SIG(WireframeIgnoreZ,                "engine.dll", "48 89 05 ? ? ? ? E8 ? ? ? ? 48 85 C0 74 ? 48 8D 15 ? ? ? ? 48 8B C8 E8 ? ? ? ? 48 8B F8 EB ? 48 8B FB 41 B8 ? ? ? ? 48 8D 15 ? ? ? ? 48 8B CF E8 ? ? ? ? 41 B8 ? ? ? ? 48 8D 15 ? ? ? ? 48 8B CF E8 ? ? ? ? 48 8B 0D")
 SIG(_CMapLoadHelper,                 "engine.dll", "40 53 48 83 EC ? 48 8B D9 48 8B 49 ? 48 85 C9 74 ? E8 ? ? ? ? 48 8B 53")
 
-// ====================================================================================================
-// server.dll  -  listen-server code; only reachable when hosting (used for crit / seed-prediction helpers)
-// ====================================================================================================
+ 
+ 
+ 
 
-// CBaseAnimating
+ 
 SIG(CBaseAnimating_DrawServerHitboxes,                 "server.dll", "44 88 44 24 ? 53 48 81 EC")
 SIG(CBaseAnimating_DrawServerHitboxes_BoxAngles_Call,  "server.dll", "8B 84 24 ? ? ? ? 49 83 C6")
 
-// Free functions / one-offs
+ 
 SIG(GetAnimationEvent,        "server.dll", "48 89 5C 24 ? 48 89 74 24 ? 57 48 83 EC ? 0F 29 74 24 ? 0F 28 F3 49 8B F0")
 SIG(NDebugOverlay_BoxAngles,  "server.dll", "48 83 EC ? 4C 8B D9 48 8B 0D ? ? ? ? 48 85 C9 74 ? 8B 84 24 ? ? ? ? F3 0F 10 84 24 ? ? ? ? 4C 8B 11 F3 0F 11 44 24 ? 89 44 24 ? 8B 84 24 ? ? ? ? 89 44 24 ? 8B 84 24 ? ? ? ? 89 44 24 ? 8B 84 24 ? ? ? ? 89 44 24 ? 4C 89 4C 24")
 SIG(UTIL_PlayerByIndex,       "server.dll", "48 83 EC ? 8B D1 85 C9 7E ? 48 8B 05")
 
-// ====================================================================================================
-// materialsystem.dll  -  material / texture system
-// ====================================================================================================
+ 
+ 
+ 
 
-// Free functions / one-offs
+ 
 SIG(CMaterial_Uncache,  "materialsystem.dll", "48 89 5C 24 ? 48 89 6C 24 ? 48 89 74 24 ? 57 48 81 EC ? ? ? ? 48 8B F9")
 
-// ====================================================================================================
-// vgui2.dll  -  VGUI panels
-// ====================================================================================================
+ 
+ 
+ 
 
-// Free functions / one-offs
+ 
 SIG(CVGui_RunFrame,  "vgui2.dll", "48 8B C4 53 48 81 EC")
 
-// ====================================================================================================
-// vguimatsurface.dll  -  VGUI surface / cursor handling
-// ====================================================================================================
+ 
+ 
+ 
 
-// CMatSystemSurface
+ 
 SIG(CMatSystemSurface_FinishDrawing,  "vguimatsurface.dll", "40 53 48 83 EC ? 33 C9")
 SIG(CMatSystemSurface_StartDrawing,   "vguimatsurface.dll", "40 53 56 57 48 83 EC ? 48 8B F9 80 3D")
 
-// ====================================================================================================
-// vphysics.dll  -  physics
-// ====================================================================================================
+ 
+ 
+ 
 
-// Free functions / one-offs
+ 
 SIG(CPhysicsObject_OutputDebugInfo,  "vphysics.dll", "48 8B C4 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 68")
 
-// ====================================================================================================
-// Debug-only (compiled when SEEDPRED_DEBUG is defined)
-// ====================================================================================================
+ 
+ 
+ 
 #ifdef SEEDPRED_DEBUG
 SIG(CBasePlayer_ProcessUsercmds,  "server.dll", "40 53 55 56 57 41 54 48 83 EC ? 4C 89 6C 24")
 SIG(FX_FireBullets_Server,        "server.dll", "48 89 5C 24 ? 4C 89 4C 24 ? 55 56 41 54")
 #endif
 
-// ====================================================================================================
-// Debug-only (compiled when SERVER_CRIT_DATA is defined)
-// ====================================================================================================
+ 
+ 
+ 
 #ifdef SERVER_CRIT_DATA
 SIG(CTFGameStats_FindPlayerStats,  "server.dll", "4C 8B C1 48 85 D2 75")
 #endif

@@ -1,13 +1,13 @@
-//	TextEditor - A syntax highlighting text editor for Dear ImGui.
+ 
 //	Copyright (c) 2024-2026 Johan A. Goossens. All rights reserved.
-//
+ 
 //	This work is licensed under the terms of the MIT license.
 //	For a copy, see <https://opensource.org/licenses/MIT>.
 
 
-//
-//	Include files
-//
+ 
+ 
+ 
 
 #include <cmath>
 #include <limits>
@@ -22,21 +22,21 @@
 #include "TextEditor.h"
 
 
-//
-//	TextEditor::TextEditor
-//
+ 
+ 
+ 
 
 TextEditor::TextEditor() {
 	SetPalette(defaultPalette);
 }
 
 
-//
-//	TextEditor::setText
-//
+ 
+ 
+ 
 
 void TextEditor::setText(const std::string_view &text) {
-	// load text into document and reset subsystems
+	 
 	document.setText(text);
 	transactions.reset();
 	bracketeer.reset();
@@ -50,20 +50,20 @@ void TextEditor::setText(const std::string_view &text) {
 }
 
 
-//
-//	TextEditor::render
-//
+ 
+ 
+ 
 
 void TextEditor::render(const char* title, const ImVec2& size, bool border) {
-	// get current transaction version
+	 
 	auto transActionVersion = transactions.getVersion();
 
-	// update color palette (if required)
+	 
 	if (paletteAlpha != ImGui::GetStyle().Alpha) {
 		updatePalette();
 	}
 
-	// get font information and determine horizontal offsets for line numbers, decorations and text
+	 
 	font = ImGui::GetFont();
 	fontSize = ImGui::GetFontSize();
 	glyphSize = ImVec2(ImGui::CalcTextSize("#").x, ImGui::GetTextLineHeightWithSpacing() * lineSpacing);
@@ -89,28 +89,28 @@ void TextEditor::render(const char* title, const ImVec2& size, bool border) {
 		textOffset = decorationOffset + textMargin * glyphSize.x;
 	}
 
-	// get current position and total/visible editor size
+	 
 	auto pos = ImGui::GetCursorScreenPos();
 	auto totalSize = ImVec2(textOffset + document.getMaxColumn() * glyphSize.x + cursorWidth, document.size() * glyphSize.y);
 	auto region = ImGui::GetContentRegionAvail();
-	auto visibleSize = ImGui::CalcItemSize(size, region.x, region.y); // messing with Dear ImGui internals
+	auto visibleSize = ImGui::CalcItemSize(size, region.x, region.y);  
 
-	// see if we have scrollbars
+	 
 	float scrollbarSize = ImGui::GetStyle().ScrollbarSize;
 	verticalScrollBarSize = (totalSize.y > visibleSize.y) ? scrollbarSize : 0.0f;
 	horizontalScrollBarSize = (totalSize.x > visibleSize.x) ? scrollbarSize : 0.0f;
 
-	// determine visible lines and columns
+	 
 	visibleWidth = visibleSize.x - textOffset - verticalScrollBarSize;
 	visibleColumns = std::max(static_cast<int>(std::ceil(visibleWidth / glyphSize.x)), 0);
 	visibleHeight = visibleSize.y - horizontalScrollBarSize;
 	visibleLines = std::max(static_cast<int>(std::ceil(visibleHeight / glyphSize.y)), 0);
 
-	// determine scrolling requirements
+	 
 	float scrollX = -1.0f;
 	float scrollY = -1.0f;
 
-	// ensure cursor is visible (if requested)
+	 
 	if (ensureCursorIsVisible) {
 		auto cursor = cursors.getCurrent().getInteractiveEnd();
 
@@ -131,7 +131,7 @@ void TextEditor::render(const char* title, const ImVec2& size, bool border) {
 		ensureCursorIsVisible = false;
 	}
 
-	// scroll to specified line (if required)
+	 
 	if (scrollToLineNumber >= 0) {
 		scrollToLineNumber = std::min(scrollToLineNumber, document.lineCount());
 		scrollX = 0.0f;
@@ -153,66 +153,66 @@ void TextEditor::render(const char* title, const ImVec2& size, bool border) {
 		scrollToLineNumber = -1;
 	}
 
-	// set scroll (if required)
+	 
 	if (scrollX >= 0.0f || scrollY >= 0.0f) {
 		ImGui::SetNextWindowScroll(ImVec2(scrollX, scrollY));
 	}
 
-	// ensure editor has focus (if required)
+	 
 	if (focusOnEditor) {
 		ImGui::SetNextWindowFocus();
 		focusOnEditor = false;
 	}
 
-	// start a new child window
-	// this must be done before we handle keyboard and mouse interactions to ensure correct Dear ImGui context
+	 
+	 
 	ImGui::SetNextWindowContentSize(totalSize);
 	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
 	ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::ColorConvertU32ToFloat4(palette.get(Color::background)));
 	ImGui::BeginChild(title, size, border, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_HorizontalScrollbar | ImGuiWindowFlags_NoNavInputs);
 	lastRenderOrigin = ImGui::GetCursorScreenPos();
 
-	// handle keyboard and mouse inputs
+	 
 	handleKeyboardInputs();
 	handleMouseInteractions();
 
-	// ensure cursors are up to date (sort and merge if required)
+	 
 	if (cursors.anyHasUpdate()) {
 		cursors.update();
 	}
 
-	// recolorize entire document and reset brackets (if required)
+	 
 	if (showMatchingBracketsChanged || languageChanged) {
 		colorizer.updateEntireDocument(document, language);
 		bracketeer.reset();
 	}
 
-	// was document changed during this frame?
+	 
 	auto documentChanged = document.isUpdated();
 
 	if (language) {
 		if (documentChanged) {
-			// recolorize updated lines
+			 
 			colorizer.updateChangedLines(document, language);
 		}
 
 		if (showMatchingBrackets && (documentChanged || showMatchingBracketsChanged || languageChanged)) {
-			// rebuild bracket list
+			 
 			bracketeer.update(document);
 		}
 	}
 
-	// reset changed states
+	 
 	showMatchingBracketsChanged = false;
 	languageChanged = false;
 
-	// determine view parameters
+	 
 	firstVisibleColumn = std::max(static_cast<int>(std::floor(ImGui::GetScrollX() / glyphSize.x)), 0);
 	lastVisibleColumn = static_cast<int>(std::floor((ImGui::GetScrollX() + visibleWidth) / glyphSize.x));
 	firstVisibleLine = std::max(static_cast<int>(std::floor(ImGui::GetScrollY() / glyphSize.y)), 0);
 	lastVisibleLine = std::min(static_cast<int>(std::floor((ImGui::GetScrollY() + visibleHeight) / glyphSize.y)), document.lineCount() - 1);
 
-	// render editor parts
+	 
 	renderSelections();
 	renderMarkers();
 	renderMatchingBrackets();
@@ -234,19 +234,19 @@ void TextEditor::render(const char* title, const ImVec2& size, bool border) {
 		ImGui::EndPopup();
 	}
 
-	// render find/replace popup
+	 
 	renderFindReplace(pos, visibleSize.x - verticalScrollBarSize);
 
-	// render autocomplete popup
+	 
 	if (autocomplete.render(document, cursors, language, textOffset, glyphSize)) {
-		// user picked a suggestion so insert it
+		 
 		auto start = autocomplete.getStart();
 		auto end = document.findWordEnd(start, true);
 		auto replacement = autocomplete.getReplacement();
 		replaceSectionText(start, end, replacement);
 	}
 
-	// handle change tracking if there is a change callback in place
+	 
 	if (delayedChangeCallback) {
 		if (delayedChangeDetected) {
 			if (std::chrono::system_clock::now() > delayedChangeReportTime) {
@@ -266,15 +266,15 @@ void TextEditor::render(const char* title, const ImVec2& size, bool border) {
 }
 
 
-//
-//	TextEditor::renderSelections
-//
+ 
+ 
+ 
 
 void TextEditor::renderSelections() {
 	auto drawList = ImGui::GetWindowDrawList();
 	ImVec2 cursorScreenPos = ImGui::GetCursorScreenPos();
 
-	// draw background for selections
+	 
 	for (auto& cursor : cursors) {
 		if (cursor.hasSelection()) {
 			auto start = cursor.getSelectionStart();
@@ -297,9 +297,9 @@ void TextEditor::renderSelections() {
 }
 
 
-//
-//	TextEditor::renderMarkers
-//
+ 
+ 
+ 
 
 void TextEditor::renderMarkers() {
 	if (markers.size()) {
@@ -348,9 +348,9 @@ void TextEditor::renderMarkers() {
 }
 
 
-//
-//	TextEditor::renderMatchingBrackets
-//
+ 
+ 
+ 
 
 void TextEditor::renderMatchingBrackets() {
 	if (showMatchingBrackets) {
@@ -358,7 +358,7 @@ void TextEditor::renderMatchingBrackets() {
 			auto drawList = ImGui::GetWindowDrawList();
 			ImVec2 cursorScreenPos = ImGui::GetCursorScreenPos();
 
-			// render bracket pair lines
+			 
 			for (auto& bracket : bracketeer) {
 				if ((bracket.end.line - bracket.start.line) > 1 &&
 					bracket.start.line <= lastVisibleLine &&
@@ -371,7 +371,7 @@ void TextEditor::renderMatchingBrackets() {
 				}
 			}
 
-			// render active bracket pair
+			 
 			auto active = bracketeer.getEnclosingBrackets(cursors.getMain().getInteractiveEnd());
 
 			if (active != bracketeer.end() &&
@@ -396,9 +396,9 @@ void TextEditor::renderMatchingBrackets() {
 }
 
 
-//
-//	TextEditor::renderText
-//
+ 
+ 
+ 
 
 void TextEditor::renderText() {
 	auto drawList = ImGui::GetWindowDrawList();
@@ -410,7 +410,7 @@ void TextEditor::renderText() {
 	for (int i = firstVisibleLine; i <= lastVisibleLine; i++) {
 		auto& line = document[i];
 
-		// draw colored glyphs for current line
+		 
 		auto column = firstRenderableColumn;
 		auto index = document.getIndex(line, column);
 		auto lineSize = line.size();
@@ -457,12 +457,12 @@ void TextEditor::renderText() {
 }
 
 
-//
-//	TextEditor::renderCursors
-//
+ 
+ 
+ 
 
 void TextEditor::renderCursors() {
-	// update cursor animation timer
+	 
 	cursorAnimationTimer = std::fmod(cursorAnimationTimer + ImGui::GetIO().DeltaTime, 1.0f);
 
 	if (ImGui::IsWindowFocused()) {
@@ -482,9 +482,9 @@ void TextEditor::renderCursors() {
 			}
 		}
 
-		// notify OS of text input position for advanced Input Method Editor (IME)
-		// this is required for the SDL3 backend as it will not report text input events unless we do this
-		// see https://github.com/ocornut/imgui/issues/8584 for details
+		 
+		 
+		 
 		if (!readOnly) {
 			auto context = ImGui::GetCurrentContext();
 			context->PlatformImeData.WantVisible = true;
@@ -497,13 +497,13 @@ void TextEditor::renderCursors() {
 }
 
 
-//
-//	TextEditor::renderMargin
-//
+ 
+ 
+ 
 
 void TextEditor::renderMargin() {
 	if ((decoratorWidth != 0.0f && decoratorCallback) || showLineNumbers) {
-		// erase background in case we are scrolling horizontally
+		 
 		if (ImGui::GetScrollX() > 0.0f) {
 			ImGui::GetWindowDrawList()->AddRectFilled(
 				ImGui::GetWindowPos(),
@@ -514,9 +514,9 @@ void TextEditor::renderMargin() {
 }
 
 
-//
-//	TextEditor::renderLineNumbers
-//
+ 
+ 
+ 
 
 void TextEditor::renderLineNumbers() {
 	if (showLineNumbers) {
@@ -535,9 +535,9 @@ void TextEditor::renderLineNumbers() {
 }
 
 
-//
-//	TextEditor::renderDecorations
-//
+ 
+ 
+ 
 
 void TextEditor::renderDecorations() {
 	if (decoratorWidth != 0.0f && decoratorCallback) {
@@ -561,13 +561,13 @@ void TextEditor::renderDecorations() {
 }
 
 
-//
-//	TextEditor::renderScrollbarMiniMap
-//
+ 
+ 
+ 
 
 void TextEditor::renderScrollbarMiniMap() {
-	// based on https://github.com/ocornut/imgui/issues/3114
-	// messing with Dear ImGui internals
+	 
+	 
 	if (showScrollbarMiniMap) {
 		auto window = ImGui::GetCurrentWindow();
 
@@ -581,7 +581,7 @@ void TextEditor::renderScrollbarMiniMap() {
 
 			drawList->PushClipRect(rect.Min, rect.Max, false);
 
-			// render cursor locations
+			 
 			for (auto& cursor : cursors) {
 				auto begin = cursor.getSelectionStart();
 				auto end = cursor.getSelectionEnd();
@@ -592,7 +592,7 @@ void TextEditor::renderScrollbarMiniMap() {
 				drawList->AddRectFilled(ImVec2(left, ly1), ImVec2(right, ly2), palette.get(Color::selection));
 			}
 
-			// render marker locations
+			 
 			if (markers.size()) {
 				for (size_t line = 0; line < document.size(); line++) {
 					if (document[line].marker) {
@@ -614,9 +614,9 @@ void TextEditor::renderScrollbarMiniMap() {
 }
 
 
-//
-//	TextEditor::renderPanScrollIndicator
-//
+ 
+ 
+ 
 
 void TextEditor::renderPanScrollIndicator() {
 	if (showPanScrollIndicator && (panning || scrolling)) {
@@ -657,9 +657,9 @@ void TextEditor::renderPanScrollIndicator() {
 }
 
 
-//
-//	TextEditor::handleKeyboardInputs
-//
+ 
+ 
+ 
 
 void TextEditor::handleKeyboardInputs() {
 	if (ImGui::IsWindowFocused()) {
@@ -667,7 +667,7 @@ void TextEditor::handleKeyboardInputs() {
 		io.WantCaptureKeyboard = true;
 		io.WantTextInput = true;
 
-		// get state of modifier keys
+		 
 		auto shift = ImGui::IsKeyDown(ImGuiMod_Shift);
 		auto ctrl = ImGui::IsKeyDown(ImGuiMod_Ctrl);
 		auto alt = ImGui::IsKeyDown(ImGuiMod_Alt);
@@ -682,7 +682,7 @@ void TextEditor::handleKeyboardInputs() {
 		auto isOptionalAlt = !ctrl && !shift;
 
 #if __APPLE__
-		// Dear ImGui switches the Cmd(Super) and Ctrl keys on MacOS
+		 
 		auto super = ImGui::IsKeyDown(ImGuiMod_Super);
 		auto isCtrlShift = !ctrl && shift && !alt && super;
 		auto isOptionalAltShift = !ctrl;
@@ -691,18 +691,18 @@ void TextEditor::handleKeyboardInputs() {
 		auto isOptionalCtrlShift = !alt;
 	#endif
 
-		// ignore specific keys when autocomplete is active, they will be handled later
+		 
 		if (autocomplete.isActive() && autocomplete.isSpecialKeyPressed()) {
 			if (autocomplete.hasSuggestions()) {
 				return;
 
 			} else {
-				// this is the exception, cancel autocomplete when special keys are used without any suggestions
+				 
 				autocomplete.cancel();
 			}
 		}
 
-		// cursor movements and selections
+		 
 		if (isOptionalShift && ImGui::IsKeyPressed(ImGuiKey_UpArrow)) { moveUp(1, shift); }
 		else if (isOptionalShift && ImGui::IsKeyPressed(ImGuiKey_DownArrow)) { moveDown(1, shift); }
 
@@ -729,7 +729,7 @@ void TextEditor::handleKeyboardInputs() {
 		else if (isShortcut && ImGui::IsKeyPressed(ImGuiKey_A)) { selectAll(); }
 		else if (isShortcut && ImGui::IsKeyPressed(ImGuiKey_D) && cursors.currentCursorHasSelection()) { addNextOccurrence(); }
 
-		// clipboard operations
+		 
 		else if (isShortcut && ImGui::IsKeyPressed(ImGuiKey_X)) { cut(); }
 		else if (isShiftOnly && ImGui::IsKeyPressed(ImGuiKey_Delete)) { cut(); }
 		else if (isShortcut && ImGui::IsKeyPressed(ImGuiKey_C)) { copy() ;}
@@ -741,19 +741,19 @@ void TextEditor::handleKeyboardInputs() {
 		else if (!readOnly && isShiftShortcut && ImGui::IsKeyPressed(ImGuiKey_Z)) { redo(); }
 		else if (!readOnly && isShortcut && ImGui::IsKeyPressed(ImGuiKey_Y)) { redo(); }
 
-		// remove text
+		 
 		else if (!readOnly && isOptionalAlt && ImGui::IsKeyPressed(ImGuiKey_Delete)) { handleDelete(alt); }
 		else if (!readOnly && isOptionalAlt && ImGui::IsKeyPressed(ImGuiKey_Backspace)) { handleBackspace(alt); }
 		else if (!readOnly && isShiftShortcut && ImGui::IsKeyPressed(ImGuiKey_K)) { removeSelectedLines(); }
 
-		// text manipulation
+		 
 		else if (!readOnly && isShortcut && ImGui::IsKeyPressed(ImGuiKey_LeftBracket)) { deindentLines(); }
 		else if (!readOnly && isShortcut && ImGui::IsKeyPressed(ImGuiKey_RightBracket)) { indentLines(); }
 		else if (!readOnly && isAltOnly && ImGui::IsKeyPressed(ImGuiKey_UpArrow)) { moveUpLines(); }
 		else if (!readOnly && isAltOnly && ImGui::IsKeyPressed(ImGuiKey_DownArrow)) { moveDownLines(); }
 		else if (!readOnly && language && isShortcut && ImGui::IsKeyPressed(ImGuiKey_Slash)) { toggleComments(); }
 
-		// find/replace support
+		 
 		else if (isShortcut && ImGui::IsKeyPressed(ImGuiKey_F)) {
 			if (autocomplete.isActive()) {
 				autocomplete.cancel();
@@ -766,11 +766,11 @@ void TextEditor::handleKeyboardInputs() {
 		else if (isShiftShortcut && ImGui::IsKeyPressed(ImGuiKey_F)) { findAll(); }
 		else if (isShortcut && ImGui::IsKeyPressed(ImGuiKey_G)) { findNext(); }
 
-		// autocomplete support
+		 
 		else if (!readOnly && ImGui::IsKeyChordPressed(autocomplete.getTriggerShortcut())) {
-			// don't activate if we have multiple cursors active
+			 
 			if (cursors.hasMultiple()) {
-				// TODO: inform user
+				 
 
 			} else {
 				if (autocomplete.startShortcut(cursors)) {
@@ -779,15 +779,15 @@ void TextEditor::handleKeyboardInputs() {
 			}
 		}
 
-		// change insert mode
+		 
 		else if (isNoModifiers && ImGui::IsKeyPressed(ImGuiKey_Insert)) { overwrite = !overwrite; }
 
-		// handle new line
+		 
 		else if (!readOnly && isNoModifiers && (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter))) { handleCharacter('\n'); }
 		else if (!readOnly && isShortcut && (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter))) { insertLineBelow(); }
 		else if (!readOnly && isShiftShortcut && (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter))) { insertLineAbove(); }
 
-		// handle tabs
+		 
 		else if (!readOnly && isOptionalShift && ImGui::IsKeyPressed(ImGuiKey_Tab)) {
 			if (cursors.anyHasSelection()) {
 				if (shift) {
@@ -802,7 +802,7 @@ void TextEditor::handleKeyboardInputs() {
 			}
 		}
 
-		// handle escape key
+		 
 		else if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
 			if (autocomplete.isActive()) {
 				autocomplete.cancel();
@@ -815,9 +815,9 @@ void TextEditor::handleKeyboardInputs() {
 			}
 		}
 
-		// handle regular text
+		 
 		if (!io.InputQueueCharacters.empty()) {
-	        // ignore Ctrl inputs, but need to allow Alt+Ctrl as some keyboards (e.g. German) use AltGR (which is Alt+Ctrl) to input certain characters
+	         
 			if (!(io.KeyCtrl && !io.KeyAlt) && !readOnly) {
 				for (auto i = 0; i < io.InputQueueCharacters.size(); i++) {
 					auto character = io.InputQueueCharacters[i];
@@ -834,17 +834,17 @@ void TextEditor::handleKeyboardInputs() {
 }
 
 
-//
-//	TextEditor::handleMouseInteractions
-//
+ 
+ 
+ 
 
 void TextEditor::handleMouseInteractions() {
-	// handle middle mouse button modes
+	 
 	panning &= panMode && ImGui::IsMouseDown(ImGuiMouseButton_Middle);
 	auto absoluteMousePos = ImGui::GetMousePos() - ImGui::GetWindowPos();
 
 	if (panning && ImGui::IsMouseDragging(ImGuiMouseButton_Middle)) {
-		// handle middle mouse button panning
+		 
 		auto windowSize = ImGui::GetWindowSize();
 		auto mouseDelta = ImGui::GetMouseDragDelta(ImGuiMouseButton_Middle);
 		float dragFactor = ImGui::GetIO().DeltaTime * 15.0f;
@@ -869,7 +869,7 @@ void TextEditor::handleMouseInteractions() {
 		ImGui::ResetMouseDragDelta(ImGuiMouseButton_Middle);
 
 	} else if (scrolling) {
-		// handle middle mouse button scrolling
+		 
 		float deadzone = glyphSize.x;
 		auto offset = scrollStart - absoluteMousePos;
 		offset.x = (offset.x < 0.0f) ? std::min(offset.x + deadzone, 0.0f) : std::max(offset.x - deadzone, 0.0f);
@@ -888,7 +888,7 @@ void TextEditor::handleMouseInteractions() {
 			scrolling = false;
 		}
 
-	// ignore other interactions when the editor is not hovered
+	 
 	} else if (ImGui::IsWindowHovered()) {
 		auto io = ImGui::GetIO();
 		auto mousePos = ImGui::GetMousePos() - ImGui::GetCursorScreenPos();
@@ -904,13 +904,13 @@ void TextEditor::handleMouseInteractions() {
 			glyphCoordinate,
 			cursorCoordinate);
 
-		// show text cursor if required
+		 
 		if (ImGui::IsWindowFocused() && overText) {
 			ImGui::SetMouseCursor(ImGuiMouseCursor_TextInput);
 		}
 
 		if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
-			// update selection with dragging left mouse button
+			 
 			io.WantCaptureMouse = true;
 
 			if (overLineNumbers) {
@@ -926,7 +926,7 @@ void TextEditor::handleMouseInteractions() {
 			makeCursorVisible();
 
 		} else if (ImGui::IsMouseClicked(ImGuiMouseButton_Middle)) {
-			// start panning/scrolling mode on middle mouse click
+			 
 			if (panMode) {
 				panning = true;
 
@@ -936,7 +936,7 @@ void TextEditor::handleMouseInteractions() {
 			}
 
 		} else if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
-			// handle right clicks by setting up context menu (if required)
+			 
 			if (overLineNumbers && lineNumberContextMenuCallback) {
 				contextMenuLine = glyphCoordinate.line;
 				ImGui::OpenPopup("LineNumberContextMenu");
@@ -948,7 +948,7 @@ void TextEditor::handleMouseInteractions() {
 			}
 
 		} else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-			// handle left mouse button actions
+			 
 			auto click = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
 			auto doubleClick = ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
 			auto now = static_cast<float>(ImGui::GetTime());
@@ -959,7 +959,7 @@ void TextEditor::handleMouseInteractions() {
 			}
 
 			if (tripleClick) {
-				// left mouse button triple click
+				 
 				if (overText) {
 					auto start = document.getStartOfLine(cursorCoordinate);
 					auto end = document.getDown(start);
@@ -967,12 +967,12 @@ void TextEditor::handleMouseInteractions() {
 				}
 
 			} else if (doubleClick) {
-				// left mouse button double click
+				 
 				if (overText) {
 					auto codepoint = document.getCodePoint(glyphCoordinate);
 					bool handled = false;
 
-					// select bracketed section (if required)
+					 
 					if (CodePoint::isBracketOpener(codepoint)) {
 						auto brackets = bracketeer.getEnclosingBrackets(document.getRight(glyphCoordinate));
 
@@ -996,8 +996,8 @@ void TextEditor::handleMouseInteractions() {
 						}
 					}
 
-					// select "word" if it wasn't a bracketed section
-					// includes whitespace and operator sequences as well
+					 
+					 
 					if (!handled && !document.isEndOfLine(glyphCoordinate)) {
 						auto start = document.findWordStart(glyphCoordinate);
 						auto end = document.findWordEnd(glyphCoordinate);
@@ -1006,7 +1006,7 @@ void TextEditor::handleMouseInteractions() {
 				}
 
 			} else if (click) {
-				// left mouse button single click
+				 
 				auto extendCursor = ImGui::IsKeyDown(ImGuiMod_Shift);
 
 #if __APPLE__
@@ -1016,7 +1016,7 @@ void TextEditor::handleMouseInteractions() {
 #endif
 
 				if (overLineNumbers) {
-					// handle line number clicks
+					 
 					auto start = Coordinate(cursorCoordinate.line, 0);
 					auto end = document.getDown(start);
 
@@ -1036,7 +1036,7 @@ void TextEditor::handleMouseInteractions() {
 					makeCursorVisible();
 
 				} else if (overText) {
-					// handle mouse clicks in text
+					 
 					if (extendCursor) {
 						cursors.updateCurrentCursor(cursorCoordinate);
 						autocomplete.cancel();
@@ -1057,9 +1057,9 @@ void TextEditor::handleMouseInteractions() {
 }
 
 
-//
-//	TextEditor::selectAll
-//
+ 
+ 
+ 
 
 void TextEditor::selectAll() {
 	moveToTop(false);
@@ -1067,9 +1067,9 @@ void TextEditor::selectAll() {
 }
 
 
-//
-//	TextEditor::selectLine
-//
+ 
+ 
+ 
 
 void TextEditor::selectLine(int line) {
 	Coordinate start{line, 0};
@@ -1078,9 +1078,9 @@ void TextEditor::selectLine(int line) {
 }
 
 
-//
-//	TextEditor::selectLines
-//
+ 
+ 
+ 
 
 void TextEditor::selectLines(int startLine, int endLine) {
 	Coordinate start{startLine, 0};
@@ -1089,9 +1089,9 @@ void TextEditor::selectLines(int startLine, int endLine) {
 }
 
 
-//
-//	TextEditor::selectRegion
-//
+ 
+ 
+ 
 
 void TextEditor::selectRegion(int startLine, int startColumn, int endLine, int endColumn) {
 	auto start = document.normalizeCoordinate(Coordinate(startLine, startColumn));
@@ -1105,9 +1105,9 @@ void TextEditor::selectRegion(int startLine, int startColumn, int endLine, int e
 }
 
 
-//
-//	TextEditor::selectToBrackets
-//
+ 
+ 
+ 
 
 void TextEditor::selectToBrackets(bool includeBrackets) {
 	if (!showMatchingBrackets) {
@@ -1129,9 +1129,9 @@ void TextEditor::selectToBrackets(bool includeBrackets) {
 }
 
 
-//
-//	TextEditor::growSelectionsToCurlyBrackets
-//
+ 
+ 
+ 
 
 void TextEditor::growSelectionsToCurlyBrackets() {
 	if (!showMatchingBrackets) {
@@ -1158,9 +1158,9 @@ void TextEditor::growSelectionsToCurlyBrackets() {
 }
 
 
-//
-//	TextEditor::shrinkSelectionsToCurlyBrackets
-//
+ 
+ 
+ 
 
 void TextEditor::shrinkSelectionsToCurlyBrackets() {
 	if (!showMatchingBrackets) {
@@ -1189,12 +1189,12 @@ void TextEditor::shrinkSelectionsToCurlyBrackets() {
 }
 
 
-//
-//	TextEditor::cut
-//
+ 
+ 
+ 
 
 void TextEditor::cut() {
-	// copy selections to clipboard and remove them
+	 
 	copy();
 	auto transaction = startTransaction();
 	deleteTextFromAllCursors(transaction);
@@ -1203,13 +1203,13 @@ void TextEditor::cut() {
 }
 
 
-//
-//	TextEditor::copy
-//
+ 
+ 
+ 
 
 void TextEditor::copy() const {
-	// copy all selections and put them on the clipboard
-	// empty cursors copy the entire line
+	 
+	 
 	std::string text;
 
 	if (cursors.anyHasSelection()) {
@@ -1236,12 +1236,12 @@ void TextEditor::copy() const {
 }
 
 
-//
-//	TextEditor::paste
-//
+ 
+ 
+ 
 
 void TextEditor::paste() {
-	// ignore non-text clipboard content
+	 
 	auto clipboard = ImGui::GetClipboardText();
 
 	if (clipboard) {
@@ -1252,9 +1252,9 @@ void TextEditor::paste() {
 }
 
 
-//
-//	TextEditor::undo
-//
+ 
+ 
+ 
 
 void TextEditor::undo() {
 	if (transactions.canUndo()) {
@@ -1264,9 +1264,9 @@ void TextEditor::undo() {
 }
 
 
-//
-//	TextEditor::redo
-//
+ 
+ 
+ 
 
 void TextEditor::redo() {
 	if (transactions.canRedo()) {
@@ -1276,9 +1276,9 @@ void TextEditor::redo() {
 }
 
 
-//
-//	TextEditor::getCursor
-//
+ 
+ 
+ 
 
 void TextEditor::getCursor(int& line, int& column, size_t cursor) const {
 	cursor = std::min(cursor, cursors.size() - 1);
@@ -1288,9 +1288,9 @@ void TextEditor::getCursor(int& line, int& column, size_t cursor) const {
 }
 
 
-//
-//	TextEditor::getCursor
-//
+ 
+ 
+ 
 
 void TextEditor::getCursor(int& startLine, int& startColumn, int& endLine, int& endColumn, size_t cursor) const {
 	cursor = std::min(cursor, cursors.size() - 1);
@@ -1303,9 +1303,9 @@ void TextEditor::getCursor(int& startLine, int& startColumn, int& endLine, int& 
 }
 
 
-//
-//	TextEditor::getCursorText
-//
+ 
+ 
+ 
 
 std::string TextEditor::getCursorText(size_t cursor) const {
 	cursor = std::min(cursor, cursors.size() - 1);
@@ -1313,29 +1313,29 @@ std::string TextEditor::getCursorText(size_t cursor) const {
 }
 
 
-//
-//	TextEditor::GetWordAtScreenPos
-//
+ 
+ 
+ 
 
 std::string TextEditor::GetWordAtScreenPos(const ImVec2& screenPos) const {
-	// convert screen position to local coordinates using the origin saved during last Render()
+	 
 	auto local = screenPos - lastRenderOrigin;
 
-	// convert to text coordinates
+	 
 	Coordinate glyphCoordinate;
 	Coordinate cursorCoordinate;
 	document.normalizeCoordinate(local.y / glyphSize.y, (local.x - textOffset) / glyphSize.x, glyphCoordinate, cursorCoordinate);
 
-	// Find word boundaries and extract text
+	 
 	auto start = document.findWordStart(glyphCoordinate);
 	auto end = document.findWordEnd(glyphCoordinate);
 	return document.getSectionText(start, end);
 }
 
 
-//
-//	TextEditor::makeCursorVisible
-//
+ 
+ 
+ 
 
 void TextEditor::makeCursorVisible() {
 	ensureCursorIsVisible = true;
@@ -1343,9 +1343,9 @@ void TextEditor::makeCursorVisible() {
 }
 
 
-//
-//	TextEditor::scrollToLine
-//
+ 
+ 
+ 
 
 void TextEditor::scrollToLine(int line, Scroll alignment) {
 	ensureCursorIsVisible = false;
@@ -1354,9 +1354,9 @@ void TextEditor::scrollToLine(int line, Scroll alignment) {
 }
 
 
-//
-//	TextEditor::addMarker
-//
+ 
+ 
+ 
 
 void TextEditor::addMarker(int line, ImU32 lineNumberColor, ImU32 textColor, const std::string_view& lineNumberTooltip, const std::string_view& textTooltip) {
 	if (line >= 0 && line < document.lineCount()) {
@@ -1366,9 +1366,9 @@ void TextEditor::addMarker(int line, ImU32 lineNumberColor, ImU32 textColor, con
 }
 
 
-//
-//	TextEditor::clearMarkers
-//
+ 
+ 
+ 
 
 void TextEditor::clearMarkers() {
 	for (auto& line : document) {
@@ -1379,9 +1379,9 @@ void TextEditor::clearMarkers() {
 }
 
 
-//
-//	TextEditor::moveUp
-//
+ 
+ 
+ 
 
 void TextEditor::moveUp(int lines, bool select) {
 	for (auto& cursor : cursors) {
@@ -1392,9 +1392,9 @@ void TextEditor::moveUp(int lines, bool select) {
 }
 
 
-//
-//	TextEditor::moveDown
-//
+ 
+ 
+ 
 
 void TextEditor::moveDown(int lines, bool select) {
 	for (auto& cursor : cursors) {
@@ -1405,9 +1405,9 @@ void TextEditor::moveDown(int lines, bool select) {
 }
 
 
-//
-//	TextEditor::moveLeft
-//
+ 
+ 
+ 
 
 void TextEditor::moveLeft(bool select, bool wordMode) {
 	for (auto& cursor : cursors) {
@@ -1418,9 +1418,9 @@ void TextEditor::moveLeft(bool select, bool wordMode) {
 }
 
 
-//
-//	TextEditor::moveRight
-//
+ 
+ 
+ 
 
 void TextEditor::moveRight(bool select, bool wordMode) {
 	for (auto& cursor : cursors) {
@@ -1431,9 +1431,9 @@ void TextEditor::moveRight(bool select, bool wordMode) {
 }
 
 
-//
-//	TextEditor::moveToTop
-//
+ 
+ 
+ 
 
 void TextEditor::moveToTop(bool select) {
 	cursors.clearAdditional();
@@ -1442,9 +1442,9 @@ void TextEditor::moveToTop(bool select) {
 }
 
 
-//
-//	TextEditor::moveToBottom
-//
+ 
+ 
+ 
 
 void TextEditor::moveToBottom(bool select) {
 	cursors.clearAdditional();
@@ -1453,9 +1453,9 @@ void TextEditor::moveToBottom(bool select) {
 }
 
 
-//
-//	TextEditor::moveToStartOfLine
-//
+ 
+ 
+ 
 
 void TextEditor::moveToStartOfLine(bool select) {
 	cursors.clearAdditional();
@@ -1464,9 +1464,9 @@ void TextEditor::moveToStartOfLine(bool select) {
 }
 
 
-//
-//	TextEditor::moveToEndOfLine
-//
+ 
+ 
+ 
 
 void TextEditor::moveToEndOfLine(bool select) {
 	cursors.clearAdditional();
@@ -1475,9 +1475,9 @@ void TextEditor::moveToEndOfLine(bool select) {
 }
 
 
-//
-//	TextEditor::moveTo
-//
+ 
+ 
+ 
 
 void TextEditor::moveTo(Coordinate coordinate, bool select) {
 	cursors.clearAdditional();
@@ -1486,9 +1486,9 @@ void TextEditor::moveTo(Coordinate coordinate, bool select) {
 }
 
 
-//
-//	TextEditor::handleCharacter
-//
+ 
+ 
+ 
 
 void TextEditor::handleCharacter(ImWchar character) {
 	auto transaction = startTransaction(false);
@@ -1497,7 +1497,7 @@ void TextEditor::handleCharacter(ImWchar character) {
 	auto isPaired = !overwrite && completePairedGlyphs && CodePoint::isPairOpener(opener);
 	auto closer = CodePoint::toPairCloser(opener);
 
-	// ignore input if it was the closing character for a pair that was automatically inserted
+	 
 	if (completePairCloser) {
 		if (completePairCloser == character && completePairLocation == cursors.getCurrent().getSelectionEnd()) {
 			completePairCloser = 0;
@@ -1509,28 +1509,28 @@ void TextEditor::handleCharacter(ImWchar character) {
 	}
 
 	if (cursors.anyHasSelection() && isPaired) {
-		// encapsulate the current selections with the requested pairs
+		 
 		for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 			if (cursor->hasSelection()) {
 				auto start = cursor->getSelectionStart();
 				auto end = cursor->getSelectionEnd();
 
-				// insert the closing glyph
+				 
 				char utf8[4];
 				auto end1 = insertText(transaction, end, std::string_view(utf8, CodePoint::write(utf8, closer)));
 				cursors.adjustForInsert(cursor, start, end1);
 
-				// insert the opening glyph
+				 
 				auto end2 = insertText(transaction, start, std::string_view(utf8, CodePoint::write(utf8, opener)));
 				cursors.adjustForInsert(cursor, start, end2);
 
-				// update old selection
+				 
 				cursor->update(Coordinate(start.line, start.column + 1), Coordinate(end.line, end.column + 1));
 			}
 		}
 
 	} else if (isPaired) {
-		// insert the requested pair
+		 
 		char utf8[8];
 		auto size = CodePoint::write(utf8, opener);
 		size += CodePoint::write(utf8 + size, closer);
@@ -1543,16 +1543,16 @@ void TextEditor::handleCharacter(ImWchar character) {
 			cursor->update(Coordinate(start.line, start.column + 1), false);
 		}
 
-		// remember the closer
+		 
 		completePairCloser = closer;
 		completePairLocation = cursors.getCurrent().getSelectionEnd();
 
 	} else if (!overwrite && autoIndent && character == '\n') {
-		// handle auto indent case
+		 
 		autoIndentAllCursors(transaction);
 
 	} else {
-		// handle overwrite by deleting next glyph before insert
+		 
 		if (overwrite) {
 			for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 				if (!cursor->hasSelection()) {
@@ -1567,7 +1567,7 @@ void TextEditor::handleCharacter(ImWchar character) {
 			}
 		}
 
-		// just insert a regular character
+		 
 		char utf8[4];
 		insertTextIntoAllCursors(transaction, std::string_view(utf8, CodePoint::write(utf8, character)));
 	}
@@ -1582,14 +1582,14 @@ void TextEditor::handleCharacter(ImWchar character) {
 }
 
 
-//
-//	TextEditor::handleBackspace
-//
+ 
+ 
+ 
 
 void TextEditor::handleBackspace(bool wordMode) {
 	auto transaction = startTransaction(false);
 
-	// remove selections or characters to the left of the cursor
+	 
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		auto start = cursor->hasSelection() ? cursor->getSelectionStart() : document.getLeft(cursor->getSelectionStart(), wordMode);
 		auto end = cursor->getSelectionEnd();
@@ -1602,14 +1602,14 @@ void TextEditor::handleBackspace(bool wordMode) {
 }
 
 
-//
-//	TextEditor::handleDelete
-//
+ 
+ 
+ 
 
 void TextEditor::handleDelete(bool wordMode) {
 	auto transaction = startTransaction(false);
 
-	// remove selections or characters to the right of the cursor
+	 
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		auto start = cursor->getSelectionStart();
 		auto end = cursor->hasSelection() ? cursor->getSelectionEnd() : document.getRight(cursor->getSelectionEnd(), wordMode);
@@ -1622,9 +1622,9 @@ void TextEditor::handleDelete(bool wordMode) {
 }
 
 
-//
-//	TextEditor::removeSelectedLines
-//
+ 
+ 
+ 
 
 void TextEditor::removeSelectedLines() {
 	auto transaction = startTransaction();
@@ -1642,9 +1642,9 @@ void TextEditor::removeSelectedLines() {
 }
 
 
-//
-//	TextEditor::insertLineAbove
-//
+ 
+ 
+ 
 
 void TextEditor::insertLineAbove() {
 	auto transaction = startTransaction();
@@ -1660,9 +1660,9 @@ void TextEditor::insertLineAbove() {
 }
 
 
-//
-//	TextEditor::insertLineBelow
-//
+ 
+ 
+ 
 
 void TextEditor::insertLineBelow() {
 	auto transaction = startTransaction();
@@ -1679,19 +1679,19 @@ void TextEditor::insertLineBelow() {
 }
 
 
-//
-//	TextEditor::indentLines
-//
+ 
+ 
+ 
 
 void TextEditor::indentLines() {
 	auto transaction = startTransaction();
 
-	// process all cursors
+	 
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		auto cursorStart = cursor->getSelectionStart();
 		auto cursorEnd = cursor->getSelectionEnd();
 
-		// process all lines in this cursor
+		 
 		for (auto line = cursorStart.line; line <= cursorEnd.line; line++) {
 			if (Coordinate(line, 0) != cursorEnd && document[line].size()) {
 				auto insertStart = Coordinate(line, 0);
@@ -1710,21 +1710,21 @@ void TextEditor::indentLines() {
 }
 
 
-//
-//	TextEditor::deindentLines
-//
+ 
+ 
+ 
 
 void TextEditor::deindentLines() {
 	auto transaction = startTransaction();
 
-	// process all cursors
+	 
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		auto cursorStart = cursor->getSelectionStart();
 		auto cursorEnd = cursor->getSelectionEnd();
 		auto tabSize = document.getTabSize();
 
 		for (auto line = cursorStart.line; line <= cursorEnd.line; line++) {
-			// determine how many whitespaces are available at the start with a max of 4 columns
+			 
 			int column = 0;
 			size_t index = 0;
 
@@ -1733,7 +1733,7 @@ void TextEditor::deindentLines() {
 				index++;
 			}
 
-			// delete that whitespace (if required)
+			 
 			Coordinate deleteStart{line, 0};
 			Coordinate deleteEnd{line, document.getColumn(line, index)};
 
@@ -1748,12 +1748,12 @@ void TextEditor::deindentLines() {
 }
 
 
-//
-//	Widget::moveUpLines
-//
+ 
+ 
+ 
 
 void TextEditor::moveUpLines() {
-	// don't move up if first line is in one of the cursors
+	 
 	if (cursors[0].getSelectionStart().line != 0) {
  		auto transaction = startTransaction();
 
@@ -1761,19 +1761,19 @@ void TextEditor::moveUpLines() {
 			auto start = cursor->getSelectionStart();
 			auto end = cursor->getSelectionEnd();
 
-			// delete existing lines
+			 
 			auto deleteStart = document.getStartOfLine(start);
 			auto deleteEnd = (end.column == 0) ? end : document.getNextLine(end);;
 			auto text = document.getSectionText(deleteStart, deleteEnd);
 			deleteText(transaction, deleteStart, deleteEnd);
 			cursors.adjustForDelete(cursor, deleteStart, deleteEnd);
 
-			// insert text one line up
+			 
 			auto insertStart = document.getUp(deleteStart);
 			auto insertEnd = insertText(transaction, insertStart, text);
 			cursors.adjustForInsert(cursor, insertStart, insertEnd);
 
-			// update cursor
+			 
 			cursor->update(start - Coordinate(1, 0), end - Coordinate(1, 0));
 		}
 
@@ -1782,12 +1782,12 @@ void TextEditor::moveUpLines() {
 }
 
 
-//
-//	TextEditor::moveDownLines
-//
+ 
+ 
+ 
 
 void TextEditor::moveDownLines() {
-	// don't move up if last line is in one of the cursors
+	 
 	if (!document.isLastLine(cursors[cursors.size() - 1].getSelectionStart().line)) {
 		auto transaction = startTransaction();
 
@@ -1795,19 +1795,19 @@ void TextEditor::moveDownLines() {
 			auto start = cursor->getSelectionStart();
 			auto end = cursor->getSelectionEnd();
 
-			// delete existing lines
+			 
 			auto deleteStart = document.getStartOfLine(start);
 			auto deleteEnd = (end.column == 0) ? end : document.getNextLine(end);;
 			auto text = document.getSectionText(deleteStart, deleteEnd);
 			deleteText(transaction, deleteStart, deleteEnd);
 			cursors.adjustForDelete(cursor, deleteStart, deleteEnd);
 
-			// insert text one line down
+			 
 			auto insertStart = document.getDown(deleteStart);
 			auto insertEnd = insertText(transaction, insertStart, text);
 			cursors.adjustForInsert(cursor, insertStart, insertEnd);
 
-			// update cursor
+			 
 			cursor->update(start + Coordinate(1, 0), end + Coordinate(1, 0));
 		}
 
@@ -1816,23 +1816,23 @@ void TextEditor::moveDownLines() {
 }
 
 
-//
-//	TextEditor::toggleComments
-//
+ 
+ 
+ 
 
 void TextEditor::toggleComments() {
 	auto transaction = startTransaction();
 	auto comment = language->singleLineComment;
 
-	// process all cursors
+	 
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		auto cursorStart = cursor->getSelectionStart();
 		auto cursorEnd = cursor->getSelectionEnd();
 
-		// process all lines in this cursor
+		 
 		for (auto line = cursorStart.line; line <= cursorEnd.line; line++) {
 			if (Coordinate(line, 0) != cursorEnd && document[line].size()) {
-				// see if line starts with a comment (after possible leading whitespaces)
+				 
 				size_t start = 0;
 				size_t i = 0;
 
@@ -1863,26 +1863,26 @@ void TextEditor::toggleComments() {
 }
 
 
-//
-//	TextEditor::filterSelections
-//
+ 
+ 
+ 
 
 void TextEditor::filterSelections(std::function<std::string(std::string_view)> filter) {
 	auto transaction = startTransaction();
 
-	// process all cursors
+	 
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		auto start = cursor->getSelectionStart();
 		auto end = cursor->getSelectionEnd();
 
-		// process all lines in this cursor
+		 
 		for (auto line = start.line; line <= end.line; line++) {
 			if (Coordinate(line, 0) != end && document[line].size()) {
-				// get original text and run it through filter
+				 
 				auto before = document.getSectionText(start, end);
 				std::string after = filter(before);
 
-				// update selection if anything changed
+				 
 				if (after != before) {
 					deleteText(transaction, start, end);
 					cursors.adjustForDelete(cursor, start, end);
@@ -1898,9 +1898,9 @@ void TextEditor::filterSelections(std::function<std::string(std::string_view)> f
 }
 
 
-//
-//	TextEditor::selectionToLowerCase
-//
+ 
+ 
+ 
 
 void TextEditor::selectionToLowerCase() {
 	FilterSelections([](const std::string_view& text) {
@@ -1920,9 +1920,9 @@ void TextEditor::selectionToLowerCase() {
 }
 
 
-//
-//	TextEditor::selectionToUpperCase
-//
+ 
+ 
+ 
 
 void TextEditor::selectionToUpperCase() {
 	FilterSelections([](const std::string_view& text) {
@@ -1942,21 +1942,21 @@ void TextEditor::selectionToUpperCase() {
 }
 
 
-//
-//	TextEditor::stripTrailingWhitespaces
-//
+ 
+ 
+ 
 
 void TextEditor::stripTrailingWhitespaces() {
 	auto transaction = startTransaction();
 
-	// process all the lines
+	 
 	for (int i = 0; i < document.lineCount(); i++) {
 		auto& line = document[i];
 		size_t lineSize = line.size();
 		size_t whitespace = std::numeric_limits<std::size_t>::max();
 		bool done = false;
 
-		// look for first non-whitespace glyph at the end of the line
+		 
 		if (lineSize) {
 			for (auto index = lineSize - 1; !done; index--) {
 				if (CodePoint::isWhiteSpace(line[index].codepoint)) {
@@ -1972,7 +1972,7 @@ void TextEditor::stripTrailingWhitespaces() {
 			}
 		}
 
-		// remove whitespaces (if required)
+		 
 		if (whitespace != std::numeric_limits<std::size_t>::max()) {
 			auto start = Coordinate(i, document.getColumn(line, whitespace));
 			auto end = Coordinate(i, document.getColumn(line, lineSize));
@@ -1980,27 +1980,27 @@ void TextEditor::stripTrailingWhitespaces() {
 		}
 	}
 
-	// update cursor if transaction wasn't empty
+	 
 	if (endTransaction(transaction)) {
 		cursors.setCursor(document.normalizeCoordinate(cursors.getCurrent().getSelectionEnd()));
 	}
 }
 
 
-//
-//	TextEditor::filterLines
-//
+ 
+ 
+ 
 
 void TextEditor::filterLines(std::function<std::string(std::string_view)> filter) {
 	auto transaction = startTransaction();
 
-	// process all the lines
+	 
 	for (int i = 0; i < document.lineCount(); i++) {
-		// get original text and run it through filter
+		 
 		auto before = document.getLineText(i);
 		std::string after = filter(before);
 
-		// update line if anything changed
+		 
 		if (after != before) {
 			auto start = Coordinate(i, 0);
 			auto end = document.getEndOfLine(start);
@@ -2009,16 +2009,16 @@ void TextEditor::filterLines(std::function<std::string(std::string_view)> filter
 		}
 	}
 
-	// update cursor if transaction wasn't empty
+	 
 	if (endTransaction(transaction)) {
 		cursors.setCursor(document.normalizeCoordinate(cursors.getCurrent().getSelectionEnd()));
 	}
 }
 
 
-//
-//	TextEditor::tabsToSpaces
-//
+ 
+ 
+ 
 
 void TextEditor::tabsToSpaces() {
 	filterLines([this](const std::string_view& input) {
@@ -2049,9 +2049,9 @@ void TextEditor::tabsToSpaces() {
 }
 
 
-//
-//	TextEditor::spacesToTabs
-//
+ 
+ 
+ 
 
 void TextEditor::spacesToTabs() {
 	FilterLines([this](const std::string_view& input) {
@@ -2112,9 +2112,9 @@ void TextEditor::spacesToTabs() {
 }
 
 
-//
-//	TextEditor::startTransaction
-//
+ 
+ 
+ 
 
 std::shared_ptr<TextEditor::Transaction> TextEditor::startTransaction(bool cancelsAutoComplete) {
 	if (cancelsAutoComplete) {
@@ -2127,9 +2127,9 @@ std::shared_ptr<TextEditor::Transaction> TextEditor::startTransaction(bool cance
 }
 
 
-//
-//	TextEditor::endTransaction
-//
+ 
+ 
+ 
 
 bool TextEditor::endTransaction(std::shared_ptr<Transaction> transaction) {
 	if (transaction->actions() > 0) {
@@ -2165,15 +2165,15 @@ bool TextEditor::endTransaction(std::shared_ptr<Transaction> transaction) {
 }
 
 
-//
-//	TextEditor::insertTextIntoAllCursors
-//
+ 
+ 
+ 
 
 void TextEditor::insertTextIntoAllCursors(std::shared_ptr<Transaction> transaction, const std::string_view& text) {
-	// delete any selection content first
+	 
 	deleteTextFromAllCursors(transaction);
 
-	// insert the text
+	 
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		auto start = cursor->getSelectionStart();
 		auto end = insertText(transaction, start, text);
@@ -2183,9 +2183,9 @@ void TextEditor::insertTextIntoAllCursors(std::shared_ptr<Transaction> transacti
 }
 
 
-//
-//	TextEditor::deleteTextFromAllCursors
-//
+ 
+ 
+ 
 
 void TextEditor::deleteTextFromAllCursors(std::shared_ptr<Transaction> transaction) {
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
@@ -2199,28 +2199,28 @@ void TextEditor::deleteTextFromAllCursors(std::shared_ptr<Transaction> transacti
 }
 
 
-//
-//	TextEditor::autoIndentAllCursors
-//
+ 
+ 
+ 
 
 void TextEditor::autoIndentAllCursors(std::shared_ptr<Transaction> transaction) {
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		auto start = cursor->getSelectionStart();
 
-		// delete any selections
+		 
 		if (cursor->hasSelection()) {
 			auto end = cursor->getSelectionEnd();
 			deleteText(transaction, start, end);
 			cursors.adjustForDelete(cursor, start, end);
 		}
 
-		// get previous and next character
+		 
 		auto index = document.getIndex(start);
 		auto& line = document[start.line];
 		ImWchar previousChar = index > 0 ? line[index - 1].codepoint : 0;
 		ImWchar nextChar = index < line.size() ? line[index].codepoint : 0;
 
-		// remove extra whitespaces if required
+		 
 		if (CodePoint::isWhiteSpace(nextChar)) {
 			while (index < line.size() && CodePoint::isWhiteSpace(line[index].codepoint)) {
 				index++;
@@ -2231,7 +2231,7 @@ void TextEditor::autoIndentAllCursors(std::shared_ptr<Transaction> transaction) 
 			cursors.adjustForDelete(cursor, start, end);
 		}
 
-		// determine whitespace at start of current line
+		 
 		std::string whitespace;
 
 		for (size_t i = 0; i < line.size() && CodePoint::isWhiteSpace(line[i].codepoint); i++) {
@@ -2239,41 +2239,41 @@ void TextEditor::autoIndentAllCursors(std::shared_ptr<Transaction> transaction) 
 			whitespace.append(utf8, CodePoint::write(utf8, line[i].codepoint));
 		}
 
-		// determine text to insert
+		 
 		std::string insert = "\n" + whitespace;
 		auto newCursorIndex = static_cast<int>(whitespace.size());
 
-		// handle special cases
+		 
 		if (previousChar == CodePoint::openCurlyBracket || previousChar == CodePoint::openSquareBracket) {
-			// add to an existing block
+			 
 			insert += "\t";
 			newCursorIndex++;
 
 			if ((previousChar == CodePoint::openCurlyBracket && nextChar == CodePoint::closeCurlyBracket) ||
 				(previousChar == CodePoint::openSquareBracket && nextChar == CodePoint::closeSquareBracket)) {
 
-				// open a new block
+				 
 				insert += "\n" + whitespace;
 			}
 		}
 
-		// insert new text
+		 
 		auto end = insertText(transaction, start, insert);
 		cursors.adjustForInsert(cursor, start, end);
 
-		// set new cursor location
+		 
 		cursor->update(Coordinate(start.line + 1, document.getColumn(start.line + 1, newCursorIndex)), false);
 	}
 }
 
 
-//
-//	TextEditor::insertText
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::insertText(std::shared_ptr<Transaction> transaction, Coordinate start, const std::string_view& text) {
-	// update document, add transaction and return coordinate of end of insert
-	// this function does not touch the cursors
+	 
+	 
 	auto end = document.insertText(start, text);
 	transaction->addInsert(start, end, text);
 	makeCursorVisible();
@@ -2281,13 +2281,13 @@ TextEditor::Coordinate TextEditor::insertText(std::shared_ptr<Transaction> trans
 }
 
 
-//
-//	TextEditor::deleteText
-//
+ 
+ 
+ 
 
 void TextEditor::deleteText(std::shared_ptr<Transaction> transaction, Coordinate start, Coordinate end) {
-	// update document and add transaction
-	// this function does not touch the cursors
+	 
+	 
 	auto text = document.getSectionText(start, end);
 	document.deleteText(start, end);
 	transaction->addDelete(start, end, text);
@@ -2295,12 +2295,12 @@ void TextEditor::deleteText(std::shared_ptr<Transaction> transaction, Coordinate
 }
 
 
-//
-//	TextEditor::updatePalette
-//
+ 
+ 
+ 
 
 void TextEditor::updatePalette() {
-	// Update palette with the current alpha from style
+	 
 	paletteAlpha = ImGui::GetStyle().Alpha;
 
 	for (size_t i = 0; i < static_cast<size_t>(Color::count); i++) {
@@ -2311,34 +2311,34 @@ void TextEditor::updatePalette() {
 }
 
 
-//
-//	Color palettes
-//
+ 
+ 
+ 
 
 const TextEditor::Palette& TextEditor::GetDarkPalette() {
 	const static Palette p = {{
-		IM_COL32(224, 224, 224, 255),	// text
-		IM_COL32(197, 134, 192, 255),	// keyword
-		IM_COL32( 90, 179, 155, 255),	// declaration
-		IM_COL32(181, 206, 168, 255),	// number
-		IM_COL32(206, 145, 120, 255),	// string
-		IM_COL32(255, 255, 153, 255),	// punctuation
-		IM_COL32( 64, 192, 128, 255),	// preprocessor
-		IM_COL32(156, 220, 254, 255),	// identifier
-		IM_COL32( 79, 193, 255, 255),	// known identifier
-		IM_COL32(106, 153,  85, 255),	// comment
-		IM_COL32( 30,  30,  30, 255),	// background
-		IM_COL32(224, 224, 224, 255),	// cursor
-		IM_COL32( 32,  96, 160, 255),	// selection
-		IM_COL32( 80,  80,  80, 255),	// whitespace
-		IM_COL32( 70,  70,  70, 255),	// matchingBracketBackground
-		IM_COL32(140, 140, 140, 255),	// matchingBracketActive
-		IM_COL32(246, 222,  36, 255),	// matchingBracketLevel1
-		IM_COL32( 66, 120, 198, 255),	// matchingBracketLevel2
-		IM_COL32(213,  96, 213, 255),	// matchingBracketLevel3
-		IM_COL32(198,   8,  32, 255),	// matchingBracketError
-		IM_COL32(128, 128, 144, 255),	// line number
-		IM_COL32(224, 224, 240, 255),	// current line number
+		IM_COL32(224, 224, 224, 255),	 
+		IM_COL32(197, 134, 192, 255),	 
+		IM_COL32( 90, 179, 155, 255),	 
+		IM_COL32(181, 206, 168, 255),	 
+		IM_COL32(206, 145, 120, 255),	 
+		IM_COL32(255, 255, 153, 255),	 
+		IM_COL32( 64, 192, 128, 255),	 
+		IM_COL32(156, 220, 254, 255),	 
+		IM_COL32( 79, 193, 255, 255),	 
+		IM_COL32(106, 153,  85, 255),	 
+		IM_COL32( 30,  30,  30, 255),	 
+		IM_COL32(224, 224, 224, 255),	 
+		IM_COL32( 32,  96, 160, 255),	 
+		IM_COL32( 80,  80,  80, 255),	 
+		IM_COL32( 70,  70,  70, 255),	 
+		IM_COL32(140, 140, 140, 255),	 
+		IM_COL32(246, 222,  36, 255),	 
+		IM_COL32( 66, 120, 198, 255),	 
+		IM_COL32(213,  96, 213, 255),	 
+		IM_COL32(198,   8,  32, 255),	 
+		IM_COL32(128, 128, 144, 255),	 
+		IM_COL32(224, 224, 240, 255),	 
 	}};
 
 	return p;
@@ -2347,28 +2347,28 @@ const TextEditor::Palette& TextEditor::GetDarkPalette() {
 const TextEditor::Palette& TextEditor::GetLightPalette()
 {
 	const static Palette p = {{
-		IM_COL32( 64,  64,  64, 255),	// text
-		IM_COL32( 170,  0, 220, 255),	// keyword
-		IM_COL32( 65,   0, 255, 255),	// declaration
-		IM_COL32( 40, 140,  90, 255),	// number
-		IM_COL32(160,  32,  32, 255),	// string
-		IM_COL32(  0,   0,   0, 255),	// punctuation
-		IM_COL32( 96,  96,  64, 255),	// preprocessor
-		IM_COL32( 64,  64,  64, 255),	// identifier
-		IM_COL32( 16,  96,  96, 255),	// known identifier
-		IM_COL32( 35, 135,   5, 255),	// comment
-		IM_COL32(255, 255, 255, 255),	// background
-		IM_COL32(  0,   0,   0, 255),	// cursor
-		IM_COL32(  0,   0,  96,  64),	// selection
-		IM_COL32(144, 144, 144, 144),	// whitespace
-		IM_COL32(180, 180, 180, 144),	// matchingBracketBackground
-		IM_COL32( 72,  72,  72, 255),	// matchingBracketActive
-		IM_COL32( 70,   0, 250, 255),	// matchingBracketLevel1
-		IM_COL32( 80, 160,  70, 255),	// matchingBracketLevel2
-		IM_COL32(120,  60, 25, 255),	// matchingBracketLevel3
-		IM_COL32(198,   8,  32, 255),	// matchingBracketError
-		IM_COL32(  0,  80,  80, 255),	// line number
-		IM_COL32(  0,   0,   0, 255),	// current line number
+		IM_COL32( 64,  64,  64, 255),	 
+		IM_COL32( 170,  0, 220, 255),	 
+		IM_COL32( 65,   0, 255, 255),	 
+		IM_COL32( 40, 140,  90, 255),	 
+		IM_COL32(160,  32,  32, 255),	 
+		IM_COL32(  0,   0,   0, 255),	 
+		IM_COL32( 96,  96,  64, 255),	 
+		IM_COL32( 64,  64,  64, 255),	 
+		IM_COL32( 16,  96,  96, 255),	 
+		IM_COL32( 35, 135,   5, 255),	 
+		IM_COL32(255, 255, 255, 255),	 
+		IM_COL32(  0,   0,   0, 255),	 
+		IM_COL32(  0,   0,  96,  64),	 
+		IM_COL32(144, 144, 144, 144),	 
+		IM_COL32(180, 180, 180, 144),	 
+		IM_COL32( 72,  72,  72, 255),	 
+		IM_COL32( 70,   0, 250, 255),	 
+		IM_COL32( 80, 160,  70, 255),	 
+		IM_COL32(120,  60, 25, 255),	 
+		IM_COL32(198,   8,  32, 255),	 
+		IM_COL32(  0,  80,  80, 255),	 
+		IM_COL32(  0,   0,   0, 255),	 
 	}};
 
 	return p;
@@ -2377,9 +2377,9 @@ const TextEditor::Palette& TextEditor::GetLightPalette()
 TextEditor::Palette TextEditor::defaultPalette = TextEditor::GetDarkPalette();
 
 
-//
-//	TextEditor::Cursor::adjustCoordinateForInsert
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Cursor::adjustCoordinateForInsert(Coordinate coordinate, Coordinate insertStart, Coordinate insertEnd) {
 	if (coordinate.line == insertStart.line) {
@@ -2391,9 +2391,9 @@ TextEditor::Coordinate TextEditor::Cursor::adjustCoordinateForInsert(Coordinate 
 }
 
 
-//
-//	TextEditor::Cursor::adjustForInsert
-//
+ 
+ 
+ 
 
 void TextEditor::Cursor::adjustForInsert(Coordinate insertStart, Coordinate insertEnd) {
 	start = adjustCoordinateForInsert(start, insertStart, insertEnd);
@@ -2401,9 +2401,9 @@ void TextEditor::Cursor::adjustForInsert(Coordinate insertStart, Coordinate inse
 }
 
 
-//
-//	TextEditor::Cursor::adjustCoordinateForDelete
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Cursor::adjustCoordinateForDelete(Coordinate coordinate, Coordinate deleteStart, Coordinate deleteEnd) {
 	if (deleteStart.line == deleteEnd.line) {
@@ -2423,9 +2423,9 @@ TextEditor::Coordinate TextEditor::Cursor::adjustCoordinateForDelete(Coordinate 
 }
 
 
-//
-//	TextEditor::Cursor::adjustForDelete
-//
+ 
+ 
+ 
 
 void TextEditor::Cursor::adjustForDelete(Coordinate deleteStart, Coordinate deleteEnd) {
 	start = adjustCoordinateForDelete(start, deleteStart, deleteEnd);
@@ -2433,9 +2433,9 @@ void TextEditor::Cursor::adjustForDelete(Coordinate deleteStart, Coordinate dele
 }
 
 
-//
-//	TextEditor::Cursors::reset
-//
+ 
+ 
+ 
 
 void TextEditor::Cursors::reset() {
 	clear();
@@ -2444,9 +2444,9 @@ void TextEditor::Cursors::reset() {
 }
 
 
-//
-//	TextEditor::Cursors::setCursor
-//
+ 
+ 
+ 
 
 void TextEditor::Cursors::setCursor(Coordinate cursorStart, Coordinate cursorEnd) {
 	reset();
@@ -2456,9 +2456,9 @@ void TextEditor::Cursors::setCursor(Coordinate cursorStart, Coordinate cursorEnd
 }
 
 
-//
-//	TextEditor::Cursors::addCursor
-//
+ 
+ 
+ 
 
 void TextEditor::Cursors::addCursor(Coordinate start, Coordinate end) {
 	at(current).setCurrent(false);
@@ -2468,9 +2468,9 @@ void TextEditor::Cursors::addCursor(Coordinate start, Coordinate end) {
 }
 
 
-//
-//	TextEditor::Cursors::anyHasSelection
-//
+ 
+ 
+ 
 
 bool TextEditor::Cursors::anyHasSelection() const {
 	for (auto cursor = begin(); cursor < end(); cursor++) {
@@ -2483,9 +2483,9 @@ bool TextEditor::Cursors::anyHasSelection() const {
 }
 
 
-//
-//	TextEditor::Cursors::allHaveSelection
-//
+ 
+ 
+ 
 
 bool TextEditor::Cursors::allHaveSelection() const {
 	for (auto cursor = begin(); cursor < end(); cursor++) {
@@ -2498,9 +2498,9 @@ bool TextEditor::Cursors::allHaveSelection() const {
 }
 
 
-//
-//	TextEditor::Cursors::anyHasUpdate
-//
+ 
+ 
+ 
 
 bool TextEditor::Cursors::anyHasUpdate() const {
 	for (auto cursor = begin(); cursor < end(); cursor++) {
@@ -2513,9 +2513,9 @@ bool TextEditor::Cursors::anyHasUpdate() const {
 }
 
 
-//
-//	TextEditor::Cursors::clearAll
-//
+ 
+ 
+ 
 
 void TextEditor::Cursors::clearAll() {
 	reset();
@@ -2525,9 +2525,9 @@ void TextEditor::Cursors::clearAll() {
 }
 
 
-//
-//	TextEditor::Cursors::clearAdditional
-//
+ 
+ 
+ 
 
 void TextEditor::Cursors::clearAdditional(bool reset) {
 	for (auto cursor = begin(); cursor < end();) {
@@ -2549,9 +2549,9 @@ void TextEditor::Cursors::clearAdditional(bool reset) {
 }
 
 
-//
-//	TextEditor::Cursors::clearUpdated
-//
+ 
+ 
+ 
 
 void TextEditor::Cursors::clearUpdated() {
 	for (auto cursor = begin(); cursor < end(); cursor++) {
@@ -2560,22 +2560,22 @@ void TextEditor::Cursors::clearUpdated() {
 }
 
 
-//
-//	TextEditor::Cursors::update
-//
+ 
+ 
+ 
 
 void TextEditor::Cursors::update() {
-	// reset update flags
+	 
 	clearUpdated();
 
-	//  only sort and potential merge when we have multiple cursors
+	 
 	if (hasMultiple()) {
-		// sort cursors
+		 
 		std::sort(begin(), end(), [](Cursor& a, Cursor& b) {
 			return a.getSelectionStart() < b.getSelectionStart();
 		});
 
-		// merge cursors
+		 
 		for (auto cursor = rbegin(); cursor < rend() - 1;) {
 			auto previous = cursor + 1;
 
@@ -2613,7 +2613,7 @@ void TextEditor::Cursors::update() {
 			}
 		}
 
-		// find main and current cursor
+		 
 		for (size_t c = 0; c < size(); c++) {
 			if (at(c).isMain()) {
 				main = c;
@@ -2626,9 +2626,9 @@ void TextEditor::Cursors::update() {
 }
 
 
-//
-//	TextEditor::Cursors::adjustForInsert
-//
+ 
+ 
+ 
 
 void TextEditor::Cursors::adjustForInsert(iterator start, Coordinate insertStart, Coordinate insertEnd) {
 	for (auto cursor = start + 1; cursor < end(); cursor++) {
@@ -2637,9 +2637,9 @@ void TextEditor::Cursors::adjustForInsert(iterator start, Coordinate insertStart
 }
 
 
-//
-//	TextEditor::Cursors::adjustForDelete
-//
+ 
+ 
+ 
 
 void TextEditor::Cursors::adjustForDelete(iterator start, Coordinate deleteStart, Coordinate deleteEnd) {
 	for (auto cursor = start + 1; cursor < end(); cursor++) {
@@ -2648,17 +2648,17 @@ void TextEditor::Cursors::adjustForDelete(iterator start, Coordinate deleteStart
 }
 
 
-//
-//	TextEditor::Document::setText
-//
+ 
+ 
+ 
 
 void TextEditor::Document::setText(const std::string_view& text) {
-	// reset document
+	 
 	clearDocument();
 	appendLine();
 	updated = true;
 
-	// process UTF-8 and generate lines of glyphs
+	 
 	auto end = text.end();
 	auto i = CodePoint::skipBOM(text.begin(), end);
 
@@ -2681,22 +2681,22 @@ void TextEditor::Document::setText(const std::string_view& text) {
 		}
 	}
 
-	// update maximum column counts
+	 
 	updateMaximumColumn(0, lineCount() - 1);
 }
 
 
-//
-//	TextEditor::Document::setText
-//
+ 
+ 
+ 
 
 void TextEditor::Document::setText(const std::vector<std::string_view>& text) {
-	// reset document
+	 
 	clearDocument();
 	updated = true;
 
 	if (text.size()) {
-		// process input UTF-8 and generate lines of glyphs
+		 
 		for (auto& line : text) {
 			appendLine();
 			auto i = line.begin();
@@ -2723,31 +2723,31 @@ void TextEditor::Document::setText(const std::vector<std::string_view>& text) {
 		appendLine();
 	}
 
-	// update maximum column counts
+	 
 	updateMaximumColumn(0, lineCount() - 1);
 }
 
 
-//
-//	TextEditor::Document::insertText
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::insertText(Coordinate start, const std::string_view& text) {
 	auto line = begin() + start.line;
 	auto index = getIndex(start);
 	auto lineNo = start.line;
 
-	// process input as UTF-8
+	 
 	auto endOfText = text.end();
 	auto i = text.begin();
 
-	// process all codepoints
+	 
 	while (i < endOfText) {
 		ImWchar character;
 		i = CodePoint::read(i, endOfText, &character);
 
 		if (character == '\n') {
-			// split line
+			 
 			insertLine(lineNo + 1);
 			line = begin() + lineNo;
 			auto nextLine = begin() + ++lineNo;
@@ -2768,20 +2768,20 @@ TextEditor::Coordinate TextEditor::Document::insertText(Coordinate start, const 
 			}
 
 		} else if (character != '\r') {
-			// insert next glyph
+			 
 			line->insert(line->begin() + (index++), Glyph(character, Color::text));
 		}
 	}
 
-	// determine end of insert
+	 
 	auto end = Coordinate(lineNo, getColumn(static_cast<int>(line - begin()), index));
 
-	// mark affected lines for colorization
+	 
 	for (auto j = start.line; j <= end.line; j++) {
 		at(j).colorize = true;
 	}
 
-	// update maximum column counts
+	 
 	updateMaximumColumn(start.line, end.line);
 
 	updated = true;
@@ -2789,9 +2789,9 @@ TextEditor::Coordinate TextEditor::Document::insertText(Coordinate start, const 
 }
 
 
-//
-//	TextEditor::Document::deleteText
-//
+ 
+ 
+ 
 
 void TextEditor::Document::deleteText(Coordinate start, Coordinate end) {
 	auto& startLine = at(start.line);
@@ -2799,47 +2799,47 @@ void TextEditor::Document::deleteText(Coordinate start, Coordinate end) {
 	auto startIndex = getIndex(start);
 	auto endIndex = getIndex(end);
 
-	// see if start and end are on the same line
+	 
 	if (start.line == end.line) {
 		startLine.erase(startLine.begin() + startIndex, startLine.begin() + endIndex);
 
-	// start and end are on different lines
+	 
 	} else {
-		// remove end of first line
+		 
 		startLine.erase(startLine.begin() + startIndex, startLine.end());
 
-		// remove start of last line
+		 
 		endLine.erase(endLine.begin(), endLine.begin() + endIndex);
 
-		// join lines
+		 
 		startLine.insert(startLine.end(), endLine.begin(), endLine.end());
 
-		// delete lines
+		 
 		deleteLines(start.line + 1, end.line);
 	}
 
-	// remove marker
+	 
 	startLine.marker = 0;
 
-	// mark affected lines for colorization
+	 
 	auto last = (start.line == lineCount() - 1) ? start.line : start.line + 1;
 
 	for (auto line = start.line; line <= last; line++) {
 		at(line).colorize = true;
 	}
 
-	// update maximum column counts
+	 
 	updateMaximumColumn(start.line, end.line);
 	updated = true;
 }
 
 
-//
-//	TextEditor::Document::getText
-//
+ 
+ 
+ 
 
 std::string TextEditor::Document::getText() const {
-	// process all glyphs and generate UTF-8 output
+	 
 	std::string text;
 	char utf8[4];
 
@@ -2857,18 +2857,18 @@ std::string TextEditor::Document::getText() const {
 }
 
 
-//
-//	TextEditor::Document::getLineText
-//
+ 
+ 
+ 
 
 std::string TextEditor::Document::getLineText(int line) const {
 	return getSectionText(Coordinate(line, 0), Coordinate(line, at(line).maxColumn));
 }
 
 
-//
-//	TextEditor::Document::getSectionText
-//
+ 
+ 
+ 
 
 std::string TextEditor::Document::getSectionText(Coordinate start, Coordinate end) const {
 	std::string section;
@@ -2896,9 +2896,9 @@ std::string TextEditor::Document::getSectionText(Coordinate start, Coordinate en
 }
 
 
-//
-//	TextEditor::Document::getCodePoint
-//
+ 
+ 
+ 
 
 ImWchar TextEditor::Document::getCodePoint(Coordinate location) const {
 	auto index = getIndex(location);
@@ -2911,9 +2911,9 @@ ImWchar TextEditor::Document::getCodePoint(Coordinate location) const {
 	}
 }
 
-//
-//	TextEditor::Document::getColor
-//
+ 
+ 
+ 
 
 TextEditor::Color TextEditor::Document::getColor(Coordinate location)  const {
 	auto index = getIndex(location);
@@ -2927,14 +2927,14 @@ TextEditor::Color TextEditor::Document::getColor(Coordinate location)  const {
 }
 
 
-//
-//	TextEditor::Document::updateMaximumColumn
-//
+ 
+ 
+ 
 
 void TextEditor::Document::updateMaximumColumn(int first, int last) {
-	// process specified lines
+	 
 	for (auto line = begin() + first; line <= begin() + last; line++) {
-		// determine the maximum column number for this line
+		 
 		int column = 0;
 
 		for (auto glyph = line->begin(); glyph < line->end(); glyph++) {
@@ -2944,7 +2944,7 @@ void TextEditor::Document::updateMaximumColumn(int first, int last) {
 		line->maxColumn = column;
 	}
 
-	// determine maximum column number in document
+	 
 	maxColumn = 0;
 
 	for (auto line = begin(); line < end(); line++) {
@@ -2953,12 +2953,12 @@ void TextEditor::Document::updateMaximumColumn(int first, int last) {
 }
 
 
-//
-//	TextEditor::Document::getIndex
-//
+ 
+ 
+ 
 
 size_t TextEditor::Document::getIndex(const Line& line, int column) const {
-	// convert a column reference to a glyph index for a specified line (taking tabs into account)
+	 
 	auto end = line.end();
 	size_t index = 0;
 	auto leftCol = 0;
@@ -2981,12 +2981,12 @@ size_t TextEditor::Document::getIndex(const Line& line, int column) const {
 }
 
 
-//
-//	TextEditor::Document::getColumn
-//
+ 
+ 
+ 
 
 int TextEditor::Document::getColumn(const Line& line, size_t index) const {
-	// convert a glyph index to a column reference for the specified line (taking tabs into account)
+	 
 	auto end = line.begin() + index;
 	int column = 0;
 
@@ -2998,41 +2998,41 @@ int TextEditor::Document::getColumn(const Line& line, size_t index) const {
 }
 
 
-//
-//	TextEditor::Document::getUp
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::getUp(Coordinate from, int lines) const {
 	return normalizeCoordinate(Coordinate(from.line - lines, from.column));
 }
 
 
-//
-//	TextEditor::Document::getDown
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::getDown(Coordinate from, int lines) const {
 	return normalizeCoordinate(Coordinate(from.line + lines, from.column));
 }
 
 
-//
-//	TextEditor::Document::getLeft
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::getLeft(Coordinate from, bool wordMode) const {
 	if (wordMode) {
-		// first move left by one glyph
+		 
 		from = getLeft(from);
 
-		// now skip all whitespaces
+		 
 		from = findPreviousNonWhiteSpace(from, false);
 
-		// find the start of the current word
+		 
 		return findWordStart(from);
 
 	} else {
-		// calculate coordinate of previous glyph (could be on previous line)
+		 
 		auto index = getIndex(from);
 
 		if (index == 0) {
@@ -3045,24 +3045,24 @@ TextEditor::Coordinate TextEditor::Document::getLeft(Coordinate from, bool wordM
 }
 
 
-//
-//	TextEditor::Document::getRight
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::getRight(Coordinate from, bool wordMode) const {
 	if (wordMode) {
-		// first move right by one glyph
+		 
 		from = getRight(from);
 
-		// now skip all whitespaces
+		 
 		from = findNextNonWhiteSpace(from, false);
 
-		// find the end of the current word
+		 
 		auto index = getIndex(from);
 		return findWordEnd(Coordinate(from.line, getColumn(from.line, index)));
 
 	} else {
-		// calculate coordinate of next glyph (could be on next line)
+		 
 		auto index = getIndex(from);
 
 		if (index == at(from.line).size()) {
@@ -3075,18 +3075,18 @@ TextEditor::Coordinate TextEditor::Document::getRight(Coordinate from, bool word
 }
 
 
-//
-//	TextEditor::Document::getTop
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::getTop() const {
 	return Coordinate(0, 0);
 }
 
 
-//
-//	TextEditor::Document::getBottom
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::getBottom() const {
 	auto lastLine = lineCount() - 1;
@@ -3094,27 +3094,27 @@ TextEditor::Coordinate TextEditor::Document::getBottom() const {
 }
 
 
-//
-//	TextEditor::Document::getStartOfLine
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::getStartOfLine(Coordinate from) const {
 	return Coordinate(from.line, 0);
 }
 
 
-//
-//	TextEditor::Document::getEndOfLine
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::getEndOfLine(Coordinate from) const {
 	return Coordinate(from.line, at(from.line).maxColumn);
 }
 
 
-//
-//	TextEditor::Document::findWordStart
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::findWordStart(Coordinate from, bool wordOnly) const {
 	auto& line = at(from.line);
@@ -3148,9 +3148,9 @@ TextEditor::Coordinate TextEditor::Document::findWordStart(Coordinate from, bool
 }
 
 
-//
-//	TextEditor::Document::findWordEnd
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::findWordEnd(Coordinate from, bool wordOnly) const {
 	auto& line = at(from.line);
@@ -3184,12 +3184,12 @@ TextEditor::Coordinate TextEditor::Document::findWordEnd(Coordinate from, bool w
 }
 
 
-//
-//	TextEditor::Document::findText
-//
+ 
+ 
+ 
 
 bool TextEditor::Document::findText(Coordinate from, const std::string_view& text, bool caseSensitive, bool wholeWord, Coordinate& start, Coordinate& end) const {
-	// convert input string to vector of codepoints
+	 
 	std::vector<ImWchar> search;
 	auto endOfText = text.end();
 	auto i = text.begin();
@@ -3200,7 +3200,7 @@ bool TextEditor::Document::findText(Coordinate from, const std::string_view& tex
 		search.emplace_back(caseSensitive ? character : CodePoint::toLower(character));
 	}
 
-	// search document
+	 
 	auto startLine = from.line;
 	auto startIndex = getIndex(from);
 	auto searchLine = startLine;
@@ -3275,9 +3275,9 @@ bool TextEditor::Document::findText(Coordinate from, const std::string_view& tex
 }
 
 
-//
-//	TextEditor::Document::setUserData
-//
+ 
+ 
+ 
 
 void TextEditor::Document::setUserData(int line, void* data) {
 	if (line >= 0 && line < lineCount()) {
@@ -3286,9 +3286,9 @@ void TextEditor::Document::setUserData(int line, void* data) {
 }
 
 
-//
-//	TextEditor::Document::getUserData
-//
+ 
+ 
+ 
 
 void* TextEditor::Document::getUserData(int line) const {
 	if (line >= 0 && line < lineCount()) {
@@ -3299,9 +3299,9 @@ void* TextEditor::Document::getUserData(int line) const {
 	}
 }
 
-//
-//	TextEditor::Document::iterateUserData
-//
+ 
+ 
+ 
 
 void TextEditor::Document::iterateUserData(std::function<void(int line, void* data)> callback) const {
 	for (size_t i = 0; i < size(); i++) {
@@ -3310,9 +3310,9 @@ void TextEditor::Document::iterateUserData(std::function<void(int line, void* da
 }
 
 
-//
-//	TextEditor::Document::iterateIdentifiers
-//
+ 
+ 
+ 
 
 static inline bool isIdentifier(TextEditor::Color color) {
 	return
@@ -3345,9 +3345,9 @@ void TextEditor::Document::iterateIdentifiers(std::function<void(const std::stri
 }
 
 
-//
-//	TextEditor::Document::isWholeWord
-//
+ 
+ 
+ 
 
 bool TextEditor::Document::isWholeWord(Coordinate start, Coordinate end) const {
 	if (start.line != end.line || end.column - start.column < 1) {
@@ -3361,9 +3361,9 @@ bool TextEditor::Document::isWholeWord(Coordinate start, Coordinate end) const {
 }
 
 
-//
-//	TextEditor::Document::findPreviousNonWhiteSpace
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::findPreviousNonWhiteSpace(Coordinate from, bool includeEndOfLine) const {
 	bool done = false;
@@ -3397,9 +3397,9 @@ TextEditor::Coordinate TextEditor::Document::findPreviousNonWhiteSpace(Coordinat
 }
 
 
-//
-//	TextEditor::Document::findNextNonWhiteSpace
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::findNextNonWhiteSpace(Coordinate from, bool includeEndOfLine) const {
 	bool done = false;
@@ -3434,9 +3434,9 @@ TextEditor::Coordinate TextEditor::Document::findNextNonWhiteSpace(Coordinate fr
 }
 
 
-//
-//	TextEditor::Document::normalizeCoordinate
-//
+ 
+ 
+ 
 
 TextEditor::Coordinate TextEditor::Document::normalizeCoordinate(Coordinate coordinate) const {
 	if (coordinate.line < 0) {
@@ -3452,7 +3452,7 @@ TextEditor::Coordinate TextEditor::Document::normalizeCoordinate(Coordinate coor
 		return Coordinate(coordinate.line, at(coordinate.line).maxColumn);
 
 	} else {
-		// determine column numbers left and right of provided coordinate
+		 
 		auto& line = at(coordinate.line);
 		auto end = line.end();
 		auto leftCol = 0;
@@ -3470,14 +3470,14 @@ TextEditor::Coordinate TextEditor::Document::normalizeCoordinate(Coordinate coor
 }
 
 
-//
-//	TextEditor::Document::normalizeCoordinate
-//
+ 
+ 
+ 
 
 void TextEditor::Document::normalizeCoordinate(float line, float column, Coordinate& glyphCoordinate, Coordinate& cursorCoordinate) const {
-	// normalize coordinates by clamping them to the document and line range
-	// the returned glyphCoordinate addresses the glyph pointed to by the line and column parameters
-	// the returned cursorCoordinate returns the closest cursor position (which can be at the start or the end of the glyph)
+	 
+	 
+	 
 	if (line < 0.0f) {
 		glyphCoordinate = Coordinate(0, 0);
 		cursorCoordinate = glyphCoordinate;
@@ -3498,7 +3498,7 @@ void TextEditor::Document::normalizeCoordinate(float line, float column, Coordin
 			cursorCoordinate = glyphCoordinate;
 
 		} else {
-			// determine column numbers left and right of provided coordinate
+			 
 			auto leftCol = 0;
 			auto rightCol = 0;
 			auto end = at(lineNo).end();
@@ -3518,9 +3518,9 @@ void TextEditor::Document::normalizeCoordinate(float line, float column, Coordin
 }
 
 
-//
-//	TextEditor::Document::appendLine
-//
+ 
+ 
+ 
 
 void TextEditor::Document::appendLine() {
 	auto& line = emplace_back();
@@ -3531,9 +3531,9 @@ void TextEditor::Document::appendLine() {
 }
 
 
-//
-//	TextEditor::Document::insertLine
-//
+ 
+ 
+ 
 
 void TextEditor::Document::insertLine(int offsset) {
 	auto line = insert(begin() + offsset, Line());
@@ -3544,9 +3544,9 @@ void TextEditor::Document::insertLine(int offsset) {
 }
 
 
-//
-//	TextEditor::Document::deleteLines
-//
+ 
+ 
+ 
 
 void TextEditor::Document::deleteLines(int start, int end) {
 	if (deletor) {
@@ -3559,9 +3559,9 @@ void TextEditor::Document::deleteLines(int start, int end) {
 }
 
 
-//
-//	TextEditor::Document::clearDocument
-//
+ 
+ 
+ 
 
 void TextEditor::Document::clearDocument() {
 	if (deletor) {
@@ -3574,9 +3574,9 @@ void TextEditor::Document::clearDocument() {
 }
 
 
-//
-//	TextEditor::Transactions::reset
-//
+ 
+ 
+ 
 
 void TextEditor::Transactions::reset() {
 	clear();
@@ -3585,9 +3585,9 @@ void TextEditor::Transactions::reset() {
 }
 
 
-//
-//	TextEditor::Transactions::add
-//
+ 
+ 
+ 
 
 void TextEditor::Transactions::add(std::shared_ptr<Transaction> transaction) {
 	resize(undoIndex);
@@ -3597,9 +3597,9 @@ void TextEditor::Transactions::add(std::shared_ptr<Transaction> transaction) {
 }
 
 
-//
-//	TextEditor::Transactions::undo
-//
+ 
+ 
+ 
 
 void TextEditor::Transactions::undo(Document& document, Cursors& cursors) {
 	auto transaction = at(--undoIndex);
@@ -3618,9 +3618,9 @@ void TextEditor::Transactions::undo(Document& document, Cursors& cursors) {
 }
 
 
-//
-//	TextEditor::Transactions::redo
-//
+ 
+ 
+ 
 
 void TextEditor::Transactions::redo(Document& document, Cursors& cursors) {
 	auto transaction = at(undoIndex++);
@@ -3639,32 +3639,32 @@ void TextEditor::Transactions::redo(Document& document, Cursors& cursors) {
 }
 
 
-//
-//	TextEditor::Colorizer::update
-//
+ 
+ 
+ 
 
 TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* language) {
 	auto state = line.state;
 
-	// process all glyphs on this line
+	 
 	auto nonWhiteSpace = false;
 	auto glyph = line.begin();
 
 	while (glyph < line.end()) {
 		if (state == State::inText) {
-			// special handling for preprocessor lines
+			 
 			if (!nonWhiteSpace && language->preprocess && glyph->codepoint != language->preprocess && !CodePoint::isWhiteSpace(glyph->codepoint)) {
 				nonWhiteSpace = true;
 			}
 
-			// start parsing glyphs
+			 
 			auto start = glyph;
 
-			// mark whitespace characters
+			 
 			if (CodePoint::isWhiteSpace(glyph->codepoint)) {
 				(glyph++)->color = Color::whitespace;
 
-			// handle single line comments
+			 
 			} else if (language->singleLineComment.size() && matches(glyph, line.end(), language->singleLineComment)) {
 				setColor(glyph, line.end(), Color::comment);
 				glyph = line.end();
@@ -3673,14 +3673,14 @@ TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* lang
 				setColor(glyph, line.end(), Color::comment);
 				glyph = line.end();
 
-			// are we starting a multiline comment
+			 
 			} else if (language->commentStart.size() && matches(glyph, line.end(), language->commentStart)) {
 				state = State::inComment;
 				auto size = language->commentEnd.size();
 				setColor(glyph, glyph + size, Color::comment);
 				glyph += size;
 
-			// are we starting a special string
+			 
 			} else if (language->otherStringStart.size() && matches(glyph, line.end(), language->otherStringStart)) {
 				state = State::inOtherString;
 				auto size = language->otherStringStart.size();
@@ -3693,22 +3693,22 @@ TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* lang
 				setColor(glyph, glyph + size, Color::string);
 				glyph += size;
 
-			// are we starting a single quoted string
+			 
 			} else if (language->hasSingleQuotedStrings && glyph->codepoint == CodePoint::singleQuote) {
 				state = State::inSingleQuotedString;
 				(glyph++)->color = Color::string;
 
-			// are we starting a double quoted string
+			 
 			} else if (language->hasDoubleQuotedStrings && glyph->codepoint == CodePoint::doubleQuote) {
 				state = State::inDoubleQuotedString;
 				(glyph++)->color = Color::string;
 
-			// is this a preprocessor line
+			 
 			} else if (language->preprocess && !nonWhiteSpace && glyph->codepoint == language->preprocess) {
 				setColor(line.begin(), line.end(), Color::preprocessor);
 				glyph = line.end();
 
-			// handle custom tokenizer (if we have one)
+			 
 			} else if (language->customTokenizer) {
 				Color color;
 				Iterator tokenStart(&*glyph);
@@ -3723,15 +3723,15 @@ TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* lang
 			}
 
 			if (glyph == start) {
-				// nothing worked so far so it's time to do some tokenizing
+				 
 				Color color;
 				Iterator lineEnd(line.data() + line.size());
 				Iterator tokenStart(&*glyph);
 				Iterator tokenEnd;
 
-				// do we have an identifier
+				 
 				if (language->getIdentifier && (tokenEnd = language->getIdentifier(tokenStart, lineEnd)) != tokenStart) {
-					// determine identifier text and color color
+					 
 					auto size = tokenEnd - tokenStart;
 					std::string identifier;
 					color = Color::identifier;
@@ -3757,28 +3757,28 @@ TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* lang
 						color = Color::knownIdentifier;
 					}
 
-					// colorize identifier and move on
+					 
 					setColor(glyph, glyph + size, color);
 					glyph += size;
 
-				// do we have a number
+				 
 				} else if (language->getNumber && (tokenEnd = language->getNumber(tokenStart, lineEnd)) != tokenStart) {
 					auto size = tokenEnd - tokenStart;
 					setColor(glyph, glyph + size, Color::number);
 					glyph += size;
 
-				// is this punctuation
+				 
 				} else if (language->isPunctuation && language->isPunctuation(glyph->codepoint)) {
 					(glyph++)->color = Color::punctuation;
 
 				} else {
-					// I guess we don't know what this character is
+					 
 					(glyph++)->color = Color::text;
 				}
 			}
 
 		} else if (state == State::inComment) {
-			// stay in comment state until we see the end sequence
+			 
 			if (matches(glyph, line.end(), language->commentEnd)) {
 				auto size = language->commentEnd.size();
 				setColor(glyph, glyph + size, Color::comment);
@@ -3790,8 +3790,8 @@ TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* lang
 			}
 
 		} else if (state == State::inOtherString) {
-			// stay in otherString state until we see the end sequence
-			// skip escaped characters
+			 
+			 
 			if (glyph->codepoint == language->stringEscape) {
 				(glyph++)->color = Color::string;
 
@@ -3810,8 +3810,8 @@ TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* lang
 			}
 
 		} else if (state == State::inOtherStringAlt) {
-			// stay in otherStringAlt state until we see the end sequence
-			// skip escaped characters
+			 
+			 
 			if (glyph->codepoint == language->stringEscape) {
 				(glyph++)->color = Color::string;
 
@@ -3830,8 +3830,8 @@ TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* lang
 			}
 
 		} else if (state == State::inSingleQuotedString) {
-			// stay in single quote state until we see an end
-			// skip escaped characters
+			 
+			 
 			if (glyph->codepoint == language->stringEscape) {
 				(glyph++)->color = Color::string;
 
@@ -3848,8 +3848,8 @@ TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* lang
 			}
 
 		} else if (state == State::inDoubleQuotedString) {
-			// stay in double quote state until we see an end
-			// skip escaped characters
+			 
+			 
 			if (glyph->codepoint == language->stringEscape) {
 				(glyph++)->color = Color::string;
 
@@ -3872,9 +3872,9 @@ TextEditor::State TextEditor::Colorizer::update(Line& line, const Language* lang
 }
 
 
-//
-//	TextEditor::Colorizer::updateEntireDocument
-//
+ 
+ 
+ 
 
 void TextEditor::Colorizer::updateEntireDocument(Document& document, const Language* language) {
 	if (language) {
@@ -3900,9 +3900,9 @@ void TextEditor::Colorizer::updateEntireDocument(Document& document, const Langu
 }
 
 
-//
-//	TextEditor::Colorizer::updateChangedLines
-//
+ 
+ 
+ 
 
 void TextEditor::Colorizer::updateChangedLines(Document& document, const Language* language) {
 	for (auto line = document.begin(); line < document.end(); line++) {
@@ -3919,12 +3919,12 @@ void TextEditor::Colorizer::updateChangedLines(Document& document, const Languag
 }
 
 
-//
-//	TextEditor::Colorizer::matches
-//
+ 
+ 
+ 
 
 bool TextEditor::Colorizer::matches(Line::iterator start, Line::iterator end, const std::string_view& text) {
-	// see if text at iterators matches provided UTF-8 string
+	 
 	auto i = text.begin();
 
 	while (i < text.end()) {
@@ -3944,18 +3944,18 @@ bool TextEditor::Colorizer::matches(Line::iterator start, Line::iterator end, co
 }
 
 
-//
-//	TextEditor::Bracketeer::reset
-//
+ 
+ 
+ 
 
 void TextEditor::Bracketeer::reset() {
 	clear();
 }
 
 
-//
-//	TextEditor::Bracketeer::update
-//
+ 
+ 
+ 
 
 void TextEditor::Bracketeer::update(Document& document) {
 	Color bracketColors[] = {
@@ -3968,20 +3968,20 @@ void TextEditor::Bracketeer::update(Document& document) {
 	std::vector<size_t> levels;
 	int level = 0;
 
-	// process all the glyphs
+	 
 	for (int line = 0; line < document.lineCount(); line++) {
 		for (size_t index = 0; index < document[line].size(); index++) {
 			auto& glyph = document[line][index];
 
-			// handle a "bracket opener" that is not in a comment, string or preprocessor statement
+			 
 			if (isBracketCandidate(glyph) && CodePoint::isBracketOpener(glyph.codepoint)) {
-				// start a new level
+				 
 				levels.emplace_back(size());
 				emplace_back(glyph.codepoint, Coordinate(line, document.getColumn(line, index)), static_cast<ImWchar>(0), Coordinate::invalid(), level);
 				glyph.color = bracketColors[level % 3];
 				level++;
 
-			// handle a "bracket closer" that is not in a comment, string or preprocessor statement
+			 
 			} else if (isBracketCandidate(glyph) && CodePoint::isBracketCloser(glyph.codepoint)) {
 				if (levels.size()) {
 					auto& lastBracket = at(levels.back());
@@ -3989,19 +3989,19 @@ void TextEditor::Bracketeer::update(Document& document) {
 					level--;
 
 					if (lastBracket.startChar == CodePoint::toPairOpener(glyph.codepoint)) {
-						// handle matching bracket
+						 
 						glyph.color = bracketColors[level % 3];
 						lastBracket.endChar = glyph.codepoint;
 						lastBracket.end = Coordinate(line, document.getColumn(line, index));
 
 					} else {
-						// no matching bracket, mark brackets as errors
+						 
 						glyph.color = Color::matchingBracketError;
 						document[lastBracket.start.line][document.getIndex(lastBracket.start)].color = Color::matchingBracketError;
 						pop_back();
 					}
 
-				// this is a closer without an opener
+				 
 				} else {
 					glyph.color = Color::matchingBracketError;
 				}
@@ -4009,7 +4009,7 @@ void TextEditor::Bracketeer::update(Document& document) {
 		}
 	}
 
-	// handle levels left open and mark them as errors
+	 
 	if (levels.size()) {
 		for (auto i = levels.rbegin(); i < levels.rend(); i++) {
 			auto& start = at(*i).start;
@@ -4020,22 +4020,22 @@ void TextEditor::Bracketeer::update(Document& document) {
 }
 
 
-//
-//	TextEditor::Bracketeer::getEnclosingBrackets
-//
+ 
+ 
+ 
 
 TextEditor::Bracketeer::iterator TextEditor::Bracketeer::getEnclosingBrackets(Coordinate location) {
 	iterator brackets = end();
 	bool done = false;
 
 	for (auto i = begin(); !done && i < end(); i++) {
-		// brackets are sorted so no need to go past specified location
+		 
 		if (i->isAfter(location)) {
 			done = true;
 		}
 
 		else if (i->isAround(location)) {
-			// this could be what we're looking for
+			 
 			brackets = i;
 		}
 	}
@@ -4044,22 +4044,22 @@ TextEditor::Bracketeer::iterator TextEditor::Bracketeer::getEnclosingBrackets(Co
 }
 
 
-//
-//	TextEditor::Bracketeer::getEnclosingCurlyBrackets
-//
+ 
+ 
+ 
 
 TextEditor::Bracketeer::iterator TextEditor::Bracketeer::getEnclosingCurlyBrackets(Coordinate first, Coordinate last) {
 	iterator brackets = end();
 	bool done = false;
 
 	for (auto i = begin(); !done && i < end(); i++) {
-		// brackets are sorted so no need to go past specified location
+		 
 		if (i->isAfter(first)) {
 			done = true;
 		}
 
 		else if (i->isAround(first) && i->isAround(last) && i->startChar == CodePoint::openCurlyBracket) {
-			// this could be what we're looking for
+			 
 			brackets = i;
 		}
 	}
@@ -4068,9 +4068,9 @@ TextEditor::Bracketeer::iterator TextEditor::Bracketeer::getEnclosingCurlyBracke
 }
 
 
-//
-//	TextEditor::Bracketeer::getInnerCurlyBrackets
-//
+ 
+ 
+ 
 
 TextEditor::Bracketeer::iterator TextEditor::Bracketeer::getInnerCurlyBrackets(Coordinate first, Coordinate last) {
 	iterator brackets = end();
@@ -4099,9 +4099,9 @@ TextEditor::Bracketeer::iterator TextEditor::Bracketeer::getInnerCurlyBrackets(C
 }
 
 
-//
-//	latchButton
-//
+ 
+ 
+ 
 
 static bool latchButton(const char* label, bool* value, const ImVec2& size) {
 	auto changed = false;
@@ -4130,9 +4130,9 @@ static bool latchButton(const char* label, bool* value, const ImVec2& size) {
 }
 
 
-//
-//	inputString
-//
+ 
+ 
+ 
 
 static bool inputString(const char* label, std::string* value, ImGuiInputTextFlags flags=ImGuiInputTextFlags_None) {
 	flags |=
@@ -4151,17 +4151,17 @@ static bool inputString(const char* label, std::string* value, ImGuiInputTextFla
 }
 
 
-//
-//	TextEditor::renderFindReplace
-//
+ 
+ 
+ 
 
 void TextEditor::renderFindReplace(ImVec2 pos, float width) {
-	// render find/replace window (if required)
+	 
 	if (findReplaceVisible) {
-		// save current screen position
+		 
 		auto currentScreenPosition = ImGui::GetCursorScreenPos();
 
-		// calculate sizes
+		 
 		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f, 4.0f));
 		auto& style = ImGui::GetStyle();
 		auto fieldWidth = 250.0f;
@@ -4189,7 +4189,7 @@ void TextEditor::renderFindReplace(ImVec2 pos, float width) {
 			button2Width + style.ItemSpacing.x +
 			optionWidth * 3.0f + style.ItemSpacing.x * 2.0f;
 
-		// create window
+		 
 		ImGui::SetNextWindowPos(ImVec2(
 			pos.x + width - windowWidth - style.ItemSpacing.x,
 			pos.y + style.ItemSpacing.y * 2.0f));
@@ -4301,9 +4301,9 @@ void TextEditor::renderFindReplace(ImVec2 pos, float width) {
 }
 
 
-//
-//	TextEditor::selectFirstOccurrenceOf
-//
+ 
+ 
+ 
 
 void TextEditor::selectFirstOccurrenceOf(const std::string_view& text, bool caseSensitive, bool wholeWord) {
 	Coordinate start, end;
@@ -4318,9 +4318,9 @@ void TextEditor::selectFirstOccurrenceOf(const std::string_view& text, bool case
 }
 
 
-//
-//	TextEditor::selectNextOccurrenceOf
-//
+ 
+ 
+ 
 
 void TextEditor::selectNextOccurrenceOf(const std::string_view& text, bool caseSensitive, bool wholeWord) {
 	Coordinate start, end;
@@ -4335,9 +4335,9 @@ void TextEditor::selectNextOccurrenceOf(const std::string_view& text, bool caseS
 }
 
 
-//
-//	TextEditor::selectAllOccurrencesOf
-//
+ 
+ 
+ 
 
 void TextEditor::selectAllOccurrencesOf(const std::string_view& text, bool caseSensitive, bool wholeWord) {
 	Coordinate start, end;
@@ -4366,9 +4366,9 @@ void TextEditor::selectAllOccurrencesOf(const std::string_view& text, bool caseS
 }
 
 
-//
-//	TextEditor::addNextOccurrence
-//
+ 
+ 
+ 
 
 void TextEditor::addNextOccurrence() {
 
@@ -4382,9 +4382,9 @@ void TextEditor::addNextOccurrence() {
 }
 
 
-//
-//	TextEditor::addNextOccurrences
-//
+ 
+ 
+ 
 
 void TextEditor::selectAllOccurrences() {
 	auto cursor = cursors.getCurrent();
@@ -4393,21 +4393,21 @@ void TextEditor::selectAllOccurrences() {
 }
 
 
-//
-//	TextEditor::replaceTextInCurrentCursor
-//
+ 
+ 
+ 
 
 void TextEditor::replaceTextInCurrentCursor(const std::string_view& text) {
 	auto transaction = startTransaction();
 
-	// first delete old text
+	 
 	auto cursor = cursors.getCurrentAsIterator();
 	auto start = cursor->getSelectionStart();
 	auto end = cursor->getSelectionEnd();
 	deleteText(transaction, start, end);
 	cursors.adjustForDelete(cursor, start, end);
 
-	// now insert new text
+	 
 	Coordinate newEnd = insertText(transaction, start, text);
 	cursor->update(newEnd, false);
 	cursors.adjustForInsert(cursor, start, newEnd);
@@ -4416,9 +4416,9 @@ void TextEditor::replaceTextInCurrentCursor(const std::string_view& text) {
 }
 
 
-//
-//	TextEditor::replaceTextInAllCursors
-//
+ 
+ 
+ 
 
 void TextEditor::replaceTextInAllCursors(const std::string_view& text) {
 	auto transaction = startTransaction();
@@ -4427,9 +4427,9 @@ void TextEditor::replaceTextInAllCursors(const std::string_view& text) {
 }
 
 
-//
-//	TextEditor::replaceSectionText
-//
+ 
+ 
+ 
 
 void TextEditor::replaceSectionText(const Coordinate& start, const Coordinate& end, const std::string_view& text) {
 	auto transaction = startTransaction();
@@ -4441,23 +4441,23 @@ void TextEditor::replaceSectionText(const Coordinate& start, const Coordinate& e
 }
 
 
-//
-//	TextEditor::openFindReplace
-//
+ 
+ 
+ 
 
 void TextEditor::openFindReplace() {
-	// get main cursor location
+	 
 	auto cursor = cursors.getMain();
 
-	// see if we have a current selection that's on one line
+	 
 	if (cursor.hasSelection()) {
 		if (cursor.getSelectionStart().line == cursor.getSelectionEnd().line) {
-			// use it as the default search
+			 
 			findText = document.getSectionText(cursor.getSelectionStart(), cursor.getSelectionEnd());
 		}
 
 	} else {
-		// if cursor is inside "real" word, use that as the default
+		 
 		auto start = document.findWordStart(cursor.getSelectionStart(), true);
 		auto end = document.findWordEnd(cursor.getSelectionStart(), true);
 
@@ -4471,9 +4471,9 @@ void TextEditor::openFindReplace() {
 }
 
 
-//
-//	TextEditor::closeFindReplace
-//
+ 
+ 
+ 
 
 void TextEditor::closeFindReplace() {
 	findReplaceVisible = false;
@@ -4482,9 +4482,9 @@ void TextEditor::closeFindReplace() {
 }
 
 
-//
-//	TextEditor::find
-//
+ 
+ 
+ 
 
 void TextEditor::find() {
 	if (findText.size()) {
@@ -4495,9 +4495,9 @@ void TextEditor::find() {
 }
 
 
-//
-//	TextEditor::findNext
-//
+ 
+ 
+ 
 
 void TextEditor::findNext() {
 	if (findText.size()) {
@@ -4508,9 +4508,9 @@ void TextEditor::findNext() {
 }
 
 
-//
-//	TextEditor::findAll
-//
+ 
+ 
+ 
 
 void TextEditor::findAll() {
 	if (findText.size()) {
@@ -4521,9 +4521,9 @@ void TextEditor::findAll() {
 }
 
 
-//
-//	TextEditor::replace
-//
+ 
+ 
+ 
 
 void TextEditor::replace() {
 	if (findText.size()) {
@@ -4539,9 +4539,9 @@ void TextEditor::replace() {
 }
 
 
-//
-//	TextEditor::replaceAll
-//
+ 
+ 
+ 
 
 void TextEditor::replaceAll() {
 	if (findText.size()) {
@@ -4554,9 +4554,9 @@ void TextEditor::replaceAll() {
 
 
 
-//
-//	TextEditor::setAutoCompleteConfig
-//
+ 
+ 
+ 
 
 
 void TextEditor::Autocomplete::setConfig(const AutoCompleteConfig* config) {
@@ -4572,9 +4572,9 @@ void TextEditor::Autocomplete::setConfig(const AutoCompleteConfig* config) {
 }
 
 
-//
-//	TextEditor::Autocomplete::startTyping
-//
+ 
+ 
+ 
 
 bool TextEditor::Autocomplete::startTyping(Cursors& cursors) {
 	if (!active && !requestActivation && configured && configuration.triggerOnTyping) {
@@ -4588,9 +4588,9 @@ bool TextEditor::Autocomplete::startTyping(Cursors& cursors) {
 }
 
 
-//
-//	TextEditor::Autocomplete::startShortcut
-//
+ 
+ 
+ 
 
 bool TextEditor::Autocomplete::startShortcut(Cursors& cursors) {
 	if (!active && !requestActivation && configured && configuration.triggerOnShortcut) {
@@ -4604,9 +4604,9 @@ bool TextEditor::Autocomplete::startShortcut(Cursors& cursors) {
 }
 
 
-//
-//	TextEditor::Autocomplete::cancel
-//
+ 
+ 
+ 
 
 void TextEditor::Autocomplete::cancel() {
 	if (active) {
@@ -4615,12 +4615,12 @@ void TextEditor::Autocomplete::cancel() {
 }
 
 
-//
-//	renderSuggestion
-//
+ 
+ 
+ 
 
 static bool renderSuggestion(const std::string_view& suggestion, const std::string_view& searchTerm, float width, bool selected) {
-	// custom widget to render an autocomplete suggestion in the style of Visual Studio Code
+	 
 	auto glyphPos = ImGui::GetCursorScreenPos();
 	auto size = ImVec2(width, ImGui::GetFrameHeightWithSpacing());
 	auto clicked = ImGui::InvisibleButton("suggestion", size);
@@ -4630,12 +4630,12 @@ static bool renderSuggestion(const std::string_view& suggestion, const std::stri
 	auto fontSize = ImGui::GetFontSize();
 	auto glyphWidth = ImGui::CalcTextSize("#").x;
 
-	// highlight selected item
+	 
 	if (selected) {
 		drawList->AddRectFilled(glyphPos, glyphPos + size, ImGui::GetColorU32(ImGuiCol_Header));
 	}
 
-	// process all UTF-8 glyphs in suggestion
+	 
 	glyphPos += ImGui::GetStyle().FramePadding;
 	auto suggestionEnd = suggestion.end();
 	auto searchTermEnd = searchTerm.end();
@@ -4643,11 +4643,11 @@ static bool renderSuggestion(const std::string_view& suggestion, const std::stri
 	auto j = TextEditor::CodePoint::skipBOM(searchTerm.begin(), searchTermEnd);
 
 	while (i < suggestionEnd) {
-		// get next glyph from suggestion
+		 
 		ImWchar codepoint;
 		i = TextEditor::CodePoint::read(i, suggestionEnd, &codepoint);
 
-		// highlight glyph in suggestion that match search term
+		 
 		auto color = ImGui::GetColorU32(ImGuiCol_Text);
 
 		if (j < searchTermEnd) {
@@ -4660,7 +4660,7 @@ static bool renderSuggestion(const std::string_view& suggestion, const std::stri
 			}
 		}
 
-		// render the glyph
+		 
 		font->RenderChar(drawList, fontSize, glyphPos, color, codepoint);
 		glyphPos.x += glyphWidth;
 	}
@@ -4669,25 +4669,25 @@ static bool renderSuggestion(const std::string_view& suggestion, const std::stri
 }
 
 
-//
-//	TextEditor::Autocomplete::render
-//
+ 
+ 
+ 
 
 bool TextEditor::Autocomplete::render(Document& document, Cursors& cursors, const Language* language, float textOffset, ImVec2 glyphSize) {
-	// see if we need to activate autocomplete mode
+	 
 	if (requestActivation) {
-		// apply popup delay
+		 
 		if (std::chrono::system_clock::now() > activationTime) {
-			// reset activation flag
+			 
 			requestActivation = false;
 
-			// capture locations
+			 
 			startLocation = document.findWordStart(currentLocation, true);
 
-			// update the autocomplete state
+			 
 			updateState(document, language);
 
-			// handle cases where autocomplete request is ignored
+			 
 			if(state.inComment && !configuration.triggerInComments) {
 				return false;
 			}
@@ -4696,36 +4696,36 @@ bool TextEditor::Autocomplete::render(Document& document, Cursors& cursors, cons
 				return false;
 			}
 
-			// get initial list of suggestions from the app
+			 
 			refreshSuggestions();
 
-			// show autocomplete popup window
+			 
 			ImGui::OpenPopup("AutoCompleteContextMenu");
 			active = true;
 		}
 	}
 
-	// only continue if autocomplete is active
+	 
 	if (!active) {
 		return false;
 	}
 
-	// see if cursor moved since last time
+	 
 	auto newLocation = cursors.getMain().getSelectionEnd();
 
 	if (newLocation != currentLocation) {
-		// see if we need to deactivate autocomplete because cursor is on new line
+		 
 		if (newLocation.line != currentLocation.line) {
 			requestDeactivation = true;
 
 		} else {
-			// see if cursor moved away from current word
+			 
 			auto newStart = document.findWordStart(newLocation, true);
 
 			if (newStart == startLocation) {
 				currentLocation = newLocation;
 
-				// we deactivate autocomplete if the current location is the start
+				 
 				if (currentLocation == startLocation) {
 					requestDeactivation = true;
 
@@ -4740,7 +4740,7 @@ bool TextEditor::Autocomplete::render(Document& document, Cursors& cursors, cons
 		}
 	}
 
-	// open popup window
+	 
 	bool result = false;
 	auto cursorScreenPos = ImGui::GetCursorScreenPos();
 
@@ -4763,18 +4763,18 @@ bool TextEditor::Autocomplete::render(Document& document, Cursors& cursors, cons
 			ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
 		}
 
-		// deactivate popup (if requested)
+		 
 		if (requestDeactivation) {
 			ImGui::CloseCurrentPopup();
 			requestDeactivation = false;
 			active = false;
 
 		} else {
-			// do we have any suggestions
+			 
 			if (suggestions) {
 				auto items = state.suggestions.size();
 
-				// apply arrow keys to selected suggestion
+				 
 				if (ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
 					if (currentSelection == 0) {
 						currentSelection = items - 1;
@@ -4791,7 +4791,7 @@ bool TextEditor::Autocomplete::render(Document& document, Cursors& cursors, cons
 						currentSelection++;
 					}
 
-				// use selected suggestion if user hit tab of return
+				 
 				} else if (ImGui::IsKeyPressed(ImGuiKey_Tab) || ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter)) {
 					requestDeactivation = true;
 					result = true;
@@ -4801,12 +4801,12 @@ bool TextEditor::Autocomplete::render(Document& document, Cursors& cursors, cons
 					result = true;
 				}
 
-				// render suggestions
+				 
 				for (size_t i = 0; i < items; i++) {
-					// ensure unique ID
+					 
 					ImGui::PushID(static_cast<int>(i));
 
-					// scroll list to selected item (if required)
+					 
 					auto selected = i == currentSelection;
 
 					if (selected) {
@@ -4814,7 +4814,7 @@ bool TextEditor::Autocomplete::render(Document& document, Cursors& cursors, cons
 					}
 
 					if (renderSuggestion(state.suggestions[i].c_str(), state.searchTerm, ImGui::GetContentRegionAvail().x, selected)) {
-						// user clicked on a suggestion, use it
+						 
 						currentSelection = i;
 						requestDeactivation = true;
 						result = true;
@@ -4839,9 +4839,9 @@ bool TextEditor::Autocomplete::render(Document& document, Cursors& cursors, cons
 }
 
 
-//
-//	TextEditor::Autocomplete::setSuggestions
-//
+ 
+ 
+ 
 
 void TextEditor::Autocomplete::setSuggestions(const std::vector<std::string>& suggestions) {
 	state.suggestions = suggestions;
@@ -4849,9 +4849,9 @@ void TextEditor::Autocomplete::setSuggestions(const std::vector<std::string>& su
 }
 
 
-//
-//	TextEditor::Autocomplete::isSpecialKeyPressed
-//
+ 
+ 
+ 
 
 bool TextEditor::Autocomplete::isSpecialKeyPressed() const {
 	for (auto key : {ImGuiKey_Tab, ImGuiKey_Enter, ImGuiKey_KeypadEnter, ImGuiKey_UpArrow, ImGuiKey_DownArrow}) {
@@ -4864,21 +4864,21 @@ bool TextEditor::Autocomplete::isSpecialKeyPressed() const {
 }
 
 
-//
-//	TextEditor::Autocomplete::start
-//
+ 
+ 
+ 
 
 void TextEditor::Autocomplete::start(Cursors& cursors) {
-	// request start of autocomplete mode (can't be done here as the Dear ImGui context might not be right)
+	 
 	requestActivation = true;
 	currentLocation = cursors.getMain().getSelectionEnd();
 	activationTime = std::chrono::system_clock::now() + configuration.triggerDelay;
 }
 
 
-//
-//	TextEditor::Autocomplete::updateState
-//
+ 
+ 
+ 
 
 void TextEditor::Autocomplete::updateState(Document& document, const Language* language) {
 	state.searchTerm = document.getSectionText(startLocation, currentLocation);
@@ -4915,12 +4915,12 @@ void TextEditor::Autocomplete::updateState(Document& document, const Language* l
 }
 
 
-//
-//	TextEditor::Autocomplete::refreshSuggestions
-//
+ 
+ 
+ 
 
 void TextEditor::Autocomplete::refreshSuggestions() {
-	// populate suggestion list through callback (or clear it if there is none)
+	 
 	if (configuration.callback) {
 		configuration.callback(state);
 
@@ -4932,9 +4932,9 @@ void TextEditor::Autocomplete::refreshSuggestions() {
 }
 
 
-//
-//	TextEditor::Trie::insert
-//
+ 
+ 
+ 
 
 void TextEditor::Trie::insert(const std::string_view& word) {
 	auto node = root.get();
@@ -4956,18 +4956,18 @@ void TextEditor::Trie::insert(const std::string_view& word) {
 }
 
 
-//
-//	TextEditor::Trie::findSuggestions
-//
+ 
+ 
+ 
 
 void TextEditor::Trie::findSuggestions(std::vector<std::string>& suggestions, const std::string_view& searchTerm, size_t limit, size_t maxSkippedLetters) {
-	// clear result vector
+	 
 	maxSkip = maxSkippedLetters;
 	suggestions.clear();
 
-	// don't even try if search term is empty
+	 
 	if (searchTerm.size() != 0) {
-		// convert search term into vector of code blocks
+		 
 		searchCodepoints.clear();
 		auto end = searchTerm.end();
 		auto i = TextEditor::CodePoint::skipBOM(searchTerm.begin(), end);
@@ -4978,20 +4978,20 @@ void TextEditor::Trie::findSuggestions(std::vector<std::string>& suggestions, co
 			searchCodepoints.emplace_back(codepoint);
 		}
 
-		// recursively evaluate nodes
+		 
 		candidates.clear();
 		evaluateNode(root.get(), 0, 0, maxSkip);
 
-		// did we find anything?
+		 
 		if (candidates.size()) {
-			// sort candidates by cost
+			 
 			std::sort(candidates.begin(), candidates.end());
 
-			// remove duplicates which are caused by mutiple paths based on skips
+			 
 			auto last = std::unique(candidates.begin(), candidates.end());
 			candidates.erase(last, candidates.end());
 
-			// populate suggestions (applying limit)
+			 
 			auto size = std::min(static_cast<size_t>(limit), candidates.size());
 
 			for (size_t j = 0; j < size; j++) {
@@ -5002,25 +5002,25 @@ void TextEditor::Trie::findSuggestions(std::vector<std::string>& suggestions, co
 }
 
 
-//
-//	TextEditor::Trie::evaluateNode
-//
+ 
+ 
+ 
 
 void TextEditor::Trie::evaluateNode(const Node* node, size_t index, size_t cost, size_t skip) {
-	// see if that is one of our children (check both lower and uppercase matches)
+	 
 	ImWchar codepointLower = TextEditor::CodePoint::toLower(searchCodepoints[index]);
 	Node* childLower = nullptr;
 
 	if (node->children.find(codepointLower) != node->children.end()) {
-		// codepoint found, is this the last one in our searchTerm?
+		 
 		childLower = node->children.at(codepointLower).get();
 
 		if (index == searchCodepoints.size() - 1) {
-			// yes, add candidate words to results
+			 
 			addCandidates(childLower, cost);
 
 		} else {
-			// no, try to find the rest
+			 
 			evaluateNode(childLower, index + 1, cost, maxSkip);
 		}
 	}
@@ -5029,20 +5029,20 @@ void TextEditor::Trie::evaluateNode(const Node* node, size_t index, size_t cost,
 	Node* childUpper = nullptr;
 
 	if (node->children.find(codepointUpper) != node->children.end()) {
-		// codepoint found, is this the last one in our searchTerm?
+		 
 		childUpper = node->children.at(codepointUpper).get();
 
 		if (index == searchCodepoints.size() - 1) {
-			// yes, add candidate words to results
+			 
 			addCandidates(childUpper, cost);
 
 		} else {
-			// no, try to find the rest
+			 
 			evaluateNode(childUpper, index + 1, cost, maxSkip);
 		}
 	}
 
-	// also try children to support detection of missing letters (if we haven't skipped too many entries yet)
+	 
 	if (skip) {
 		for (auto const& [key, value] : node->children) {
 			auto next = value.get();
@@ -5055,9 +5055,9 @@ void TextEditor::Trie::evaluateNode(const Node* node, size_t index, size_t cost,
 }
 
 
-//
-//	TextEditor::Trie::addCandidates
-//
+ 
+ 
+ 
 
 void TextEditor::Trie::addCandidates(const Node* node, size_t cost) {
 	if (node->word.size()) {
@@ -5070,9 +5070,9 @@ void TextEditor::Trie::addCandidates(const Node* node, size_t cost) {
 }
 
 
-//
-//	Range table types
-//
+ 
+ 
+ 
 
 template <typename T>
 struct Range {
@@ -5096,9 +5096,9 @@ using CaseRange16 = CaseRange<char16_t>;
 using CaseRange32 = CaseRange<char32_t>;
 
 
-//
-//	letters16
-//
+ 
+ 
+ 
 
 static Range16 letters16[] = {
 	{0x0041, 0x005a, 0x0001}, {0x0061, 0x007a, 0x0001}, {0x00aa, 0x00b5, 0x000b}, {0x00ba, 0x00c0, 0x0006},
@@ -5194,9 +5194,9 @@ static Range16 letters16[] = {
 };
 
 
-//
-//	letters32
-//
+ 
+ 
+ 
 
 #if defined(IMGUI_USE_WCHAR32)
 
@@ -5279,9 +5279,9 @@ static Range32 letters32[] = {
 #endif
 
 
-//
-//	lower16
-//
+ 
+ 
+ 
 
 static Range16 lower16[] = {
 	{0x0061, 0x007a, 0x0001}, {0x00b5, 0x00df, 0x002a}, {0x00e0, 0x00f6, 0x0001}, {0x00f8, 0x00ff, 0x0001},
@@ -5318,9 +5318,9 @@ static Range16 lower16[] = {
 };
 
 
-//
-//	lower32
-//
+ 
+ 
+ 
 
 #if defined(IMGUI_USE_WCHAR32)
 
@@ -5341,9 +5341,9 @@ static Range32 lower32[] = {
 #endif
 
 
-//
-//	upper16
-//
+ 
+ 
+ 
 
 static Range16 upper16[] = {
 	{0x0041, 0x005a, 0x0001}, {0x00c0, 0x00d6, 0x0001}, {0x00d8, 0x00de, 0x0001}, {0x0100, 0x0136, 0x0002},
@@ -5377,9 +5377,9 @@ static Range16 upper16[] = {
 };
 
 
-//
-//	upper32
-//
+ 
+ 
+ 
 
 #if defined(IMGUI_USE_WCHAR32)
 
@@ -5400,9 +5400,9 @@ static Range32 upper32[] = {
 #endif
 
 
-//
-//	numbers16
-//
+ 
+ 
+ 
 
 static Range16 numbers16[] = {
 	{0x0030, 0x0039, 0x0001}, {0x0660, 0x0669, 0x0001}, {0x06f0, 0x06f9, 0x0001}, {0x07c0, 0x07c9, 0x0001},
@@ -5418,9 +5418,9 @@ static Range16 numbers16[] = {
 };
 
 
-//
-//	numbers32
-//
+ 
+ 
+ 
 
 #if defined(IMGUI_USE_WCHAR32)
 
@@ -5439,9 +5439,9 @@ static Range32 numbers32[] = {
 #endif
 
 
-//
-//	whitespace16
-//
+ 
+ 
+ 
 
 static Range16 whitespace16[] = {
 	{0x0009, 0x000d, 0x0001}, {0x0020, 0x0085, 0x0065}, {0x00a0, 0x1680, 0x15e0}, {0x2000, 0x200a, 0x0001},
@@ -5449,9 +5449,9 @@ static Range16 whitespace16[] = {
 };
 
 
-//
-//	xidStart16
-//
+ 
+ 
+ 
 
 static Range16 xidStart16[] = {
 	{0x0041, 0x005a, 0x0001}, {0x0061, 0x007a, 0x0001}, {0x00aa, 0x00b5, 0x000b}, {0x00ba, 0x00c0, 0x0006},
@@ -5547,9 +5547,9 @@ static Range16 xidStart16[] = {
 };
 
 
-//
-//	xidStart32
-//
+ 
+ 
+ 
 
 #if defined(IMGUI_USE_WCHAR32)
 
@@ -5632,9 +5632,9 @@ static Range32 xidStart32[] = {
 #endif
 
 
-//
-//	xidContinue16
-//
+ 
+ 
+ 
 
 static Range16 xidContinue16[] = {
 	{0x0030, 0x0039, 0x0001}, {0x0041, 0x005a, 0x0001}, {0x005f, 0x0061, 0x0002}, {0x0062, 0x007a, 0x0001},
@@ -5743,9 +5743,9 @@ static Range16 xidContinue16[] = {
 };
 
 
-//
-//	xidContinue32
-//
+ 
+ 
+ 
 
 #if defined(IMGUI_USE_WCHAR32)
 
@@ -5845,9 +5845,9 @@ static Range32 xidContinue32[] = {
 #endif
 
 
-//
-//	case16
-//
+ 
+ 
+ 
 
 static CaseRange16 case16[] = {
 	{0x0041, 0x005a,      0,     32}, {0x0061, 0x007a,    -32,      0}, {0x00b5, 0x00b5,    743,      0},
@@ -5948,9 +5948,9 @@ static CaseRange16 case16[] = {
 };
 
 
-//
-//	case32
-//
+ 
+ 
+ 
 
 #if defined(IMGUI_USE_WCHAR32)
 
@@ -5966,9 +5966,9 @@ static CaseRange32 case32[] = {
 #endif
 
 
-//
-//	rangeContains
-//
+ 
+ 
+ 
 
 template <typename T, typename C>
 bool rangeContains(const T& table, C codepoint) {
@@ -5993,9 +5993,9 @@ bool rangeContains(const T& table, C codepoint) {
 }
 
 
-//
-//	caseRangeFind
-//
+ 
+ 
+ 
 
 template <typename T, typename C>
 const CaseRange<C>* caseRangeFind(const T& table, C codepoint) {
@@ -6020,9 +6020,9 @@ const CaseRange<C>* caseRangeFind(const T& table, C codepoint) {
 }
 
 
-//
-//	caseRangeToUpper
-//
+ 
+ 
+ 
 
 template <typename T, typename C>
 C caseRangeToUpper(const T& table, C codepoint) {
@@ -6041,9 +6041,9 @@ C caseRangeToUpper(const T& table, C codepoint) {
 }
 
 
-//
-//	caseRangeToLower
-//
+ 
+ 
+ 
 
 template <typename T, typename C>
 C caseRangeToLower(const T& table, C codepoint) {
@@ -6062,9 +6062,9 @@ C caseRangeToLower(const T& table, C codepoint) {
 }
 
 
-//
-//	Internal type conversions because "char" is signed
-//
+ 
+ 
+ 
 
 static inline ImWchar uch(char c) {
 	return static_cast<ImWchar>(c);
@@ -6075,15 +6075,15 @@ static inline char sch(ImWchar i) {
 }
 
 
-//
-//	skipBOM
-//
+ 
+ 
+ 
 
 std::string_view::const_iterator TextEditor::CodePoint::skipBOM(std::string_view::const_iterator i, std::string_view::const_iterator end) {
-	// skip Byte Order Mark (BOM) just in case there is one
+	 
 
-	// Note: the standard states that:
-	// Use of a BOM is neither required nor recommended for UTF-8
+	 
+	 
 	static constexpr char bom1 = static_cast<char>(0xEF);
 	static constexpr char bom2 = static_cast<char>(0xBB);
 	static constexpr char bom3 = static_cast<char>(0xBF);
@@ -6091,12 +6091,12 @@ std::string_view::const_iterator TextEditor::CodePoint::skipBOM(std::string_view
 }
 
 
-//
-//	TextEditor::CodePoint::read
-//
+ 
+ 
+ 
 
 std::string_view::const_iterator TextEditor::CodePoint::read(std::string_view::const_iterator i, std::string_view::const_iterator end, ImWchar *codepoint) {
-	// parse a UTF-8 sequence into a unicode codepoint
+	 
 	if (i < end && (uch(*i) & 0x80) == 0) {
 		*codepoint = uch(*i);
 		i++;
@@ -6126,12 +6126,12 @@ std::string_view::const_iterator TextEditor::CodePoint::read(std::string_view::c
 }
 
 
-//
-//	TextEditor::CodePoint::write
-//
+ 
+ 
+ 
 
 size_t TextEditor::CodePoint::write(char* start, ImWchar codepoint) {
-	// generate UTF-8 sequence from a unicode codepoint
+	 
 	auto i = start;
 
 	if (codepoint < 0x80) {
@@ -6171,9 +6171,9 @@ size_t TextEditor::CodePoint::write(char* start, ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::isLetter
-//
+ 
+ 
+ 
 
 bool TextEditor::CodePoint::isLetter(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6190,9 +6190,9 @@ bool TextEditor::CodePoint::isLetter(ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::isNumber
-//
+ 
+ 
+ 
 
 bool TextEditor::CodePoint::isNumber(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6209,9 +6209,9 @@ bool TextEditor::CodePoint::isNumber(ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::isXidStart
-//
+ 
+ 
+ 
 
 bool TextEditor::CodePoint::isXidStart(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6228,9 +6228,9 @@ bool TextEditor::CodePoint::isXidStart(ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::isWhiteSpace
-//
+ 
+ 
+ 
 
 bool TextEditor::CodePoint::isWhiteSpace(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6247,9 +6247,9 @@ bool TextEditor::CodePoint::isWhiteSpace(ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::isWord
-//
+ 
+ 
+ 
 
 bool TextEditor::CodePoint::isWord(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6275,9 +6275,9 @@ bool TextEditor::CodePoint::isWord(ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::isXidContinue
-//
+ 
+ 
+ 
 
 bool TextEditor::CodePoint::isXidContinue(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6294,9 +6294,9 @@ bool TextEditor::CodePoint::isXidContinue(ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::isLower
-//
+ 
+ 
+ 
 
 bool TextEditor::CodePoint::isLower(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6313,9 +6313,9 @@ bool TextEditor::CodePoint::isLower(ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::isUpper
-//
+ 
+ 
+ 
 
 bool TextEditor::CodePoint::isUpper(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6332,9 +6332,9 @@ bool TextEditor::CodePoint::isUpper(ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::toUpper
-//
+ 
+ 
+ 
 
 ImWchar TextEditor::CodePoint::toUpper(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6351,9 +6351,9 @@ ImWchar TextEditor::CodePoint::toUpper(ImWchar codepoint) {
 }
 
 
-//
-//	TextEditor::CodePoint::toLower
-//
+ 
+ 
+ 
 
 ImWchar TextEditor::CodePoint::toLower(ImWchar codepoint) {
 	if (codepoint < 0x7f) {
@@ -6370,9 +6370,9 @@ ImWchar TextEditor::CodePoint::toLower(ImWchar codepoint) {
 }
 
 
-//
-//	getCStyleIdentifier
-//
+ 
+ 
+ 
 
 static TextEditor::Iterator getCStyleIdentifier(TextEditor::Iterator start, TextEditor::Iterator end) {
 	if (start < end && TextEditor::CodePoint::isXidStart(*start)) {
@@ -6387,9 +6387,9 @@ static TextEditor::Iterator getCStyleIdentifier(TextEditor::Iterator start, Text
 }
 
 
-//
-//	getCStyleNumber
-//
+ 
+ 
+ 
 
 static TextEditor::Iterator getCStyleNumber(TextEditor::Iterator start, TextEditor::Iterator end) {
 	TextEditor::Iterator i = start;
@@ -7284,9 +7284,9 @@ yy82:
 }
 
 
-//
-//	isCStylePunctuation
-//
+ 
+ 
+ 
 
 static bool isCStylePunctuation(ImWchar character) {
 	static bool punctuation[128] = {
@@ -7304,9 +7304,9 @@ static bool isCStylePunctuation(ImWchar character) {
 }
 
 
-//
-//	TextEditor::Language::C
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::C() {
 	static bool initialized = false;
@@ -7346,9 +7346,9 @@ const TextEditor::Language* TextEditor::Language::C() {
 }
 
 
-//
-//	TextEditor::Language::Cpp
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::Cpp() {
 	static bool initialized = false;
@@ -7394,9 +7394,9 @@ const TextEditor::Language* TextEditor::Language::Cpp() {
 }
 
 
-//
-//	getCsStyleNumber
-//
+ 
+ 
+ 
 
 static TextEditor::Iterator getCsStyleNumber(TextEditor::Iterator start, TextEditor::Iterator end) {
 	TextEditor::Iterator i = start;
@@ -7926,9 +7926,9 @@ yy49:
 }
 
 
-//
-//	TextEditor::Language::Cs
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::Cs() {
 	static bool initialized = false;
@@ -7966,9 +7966,9 @@ const TextEditor::Language* TextEditor::Language::Cs() {
 }
 
 
-//
-//	TextEditor::Language::AngelScript
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::AngelScript() {
 	static bool initialized = false;
@@ -8005,9 +8005,9 @@ const TextEditor::Language* TextEditor::Language::AngelScript() {
 }
 
 
-//
-//	getLuaStyleNumber
-//
+ 
+ 
+ 
 
 static TextEditor::Iterator getLuaStyleNumber(TextEditor::Iterator start, TextEditor::Iterator end) {
 	TextEditor::Iterator i = start;
@@ -8253,10 +8253,10 @@ yy18:
 }
 
 
-//
-//	isLuaStylePunctuation
-//	[]{}!%#^&*()-+=~|<>?:/;,.
-//
+ 
+ 
+ 
+ 
 
 static bool isLuaStylePunctuation(ImWchar character) {
 	static bool punctuation[128] = {
@@ -8274,9 +8274,9 @@ static bool isLuaStylePunctuation(ImWchar character) {
 }
 
 
-//
-//	TextEditor::Language::Lua
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::Lua() {
 	static bool initialized = false;
@@ -8310,9 +8310,9 @@ const TextEditor::Language* TextEditor::Language::Lua() {
 }
 
 
-//
-//	getPythonStyleNumber
-//
+ 
+ 
+ 
 
 static TextEditor::Iterator getPythonStyleNumber(TextEditor::Iterator start, TextEditor::Iterator end) {
 	TextEditor::Iterator i = start;
@@ -8578,9 +8578,9 @@ yy18:
 }
 
 
-//
-//	TextEditor::Language::Python
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::Python() {
 	static bool initialized = false;
@@ -8616,9 +8616,9 @@ const TextEditor::Language* TextEditor::Language::Python() {
 }
 
 
-//
-//	TextEditor::Language::Glsl
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::Glsl() {
 	static bool initialized = false;
@@ -8634,7 +8634,7 @@ const TextEditor::Language* TextEditor::Language::Glsl() {
 		language.hasDoubleQuotedStrings = true;
 		language.stringEscape = '\\';
 
-		// source: https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.4.60.html
+		 
 		static const char* const keywords[] = {
 			"atomic_uint", "attribute", "bool", "break", "buffer", "bvec2", "bvec3", "bvec4", "case", "centroid",
 			"coherent", "const", "continue", "default", "discard", "dmat2", "dmat2x2", "dmat2x3", "dmat2x4", "dmat3",
@@ -8670,9 +8670,9 @@ const TextEditor::Language* TextEditor::Language::Glsl() {
 }
 
 
-//
-//	TextEditor::Language::Hlsl
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::Hlsl() {
 	static bool initialized = false;
@@ -8727,9 +8727,9 @@ const TextEditor::Language* TextEditor::Language::Hlsl() {
 }
 
 
-//
-//	tokenizeJson
-//
+ 
+ 
+ 
 
 static TextEditor::Iterator tokenizeJson(TextEditor::Iterator start, TextEditor::Iterator end, TextEditor::Color& color) {
 	TextEditor::Iterator i = start;
@@ -9000,9 +9000,9 @@ yy24:
 }
 
 
-//
-//	TextEditor::Language::Json
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::Json() {
 	static bool initialized = false;
@@ -9027,9 +9027,9 @@ const TextEditor::Language* TextEditor::Language::Json() {
 }
 
 
-//
-//	tokenizeMarkdown
-//
+ 
+ 
+ 
 
 static TextEditor::Iterator tokenizeMarkdown(TextEditor::Iterator start, TextEditor::Iterator end, TextEditor::Color& color) {
 	TextEditor::Iterator i = start;
@@ -9440,9 +9440,9 @@ yy37:
 }
 
 
-//
-//	TextEditor::Language::Markdown
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::Markdown() {
 	static bool initialized = false;
@@ -9461,9 +9461,9 @@ const TextEditor::Language* TextEditor::Language::Markdown() {
 }
 
 
-//
-//	TextEditor::Language::Sql
-//
+ 
+ 
+ 
 
 const TextEditor::Language* TextEditor::Language::Sql() {
 	static bool initialized = false;

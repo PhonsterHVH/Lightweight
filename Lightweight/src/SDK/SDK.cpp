@@ -7,23 +7,22 @@
 
 #pragma warning (disable : 6385)
 
+ 
+ 
+ 
+ 
+ 
 static BOOL CALLBACK TeamFortressWindow(HWND hWindow, LPARAM lParam)
 {
 	DWORD iProcess1 = GetCurrentProcessId();
 	DWORD iProcess2; GetWindowThreadProcessId(hWindow, &iProcess2);
-	if (iProcess1 != iProcess2)
+	if (iProcess1 != iProcess2 || !IsWindowVisible(hWindow))
 		return TRUE;
 
-	char sWindowTitle[64];
-	GetWindowText(hWindow, sWindowTitle, sizeof(sWindowTitle));
-	switch (FNV1A::Hash32(sWindowTitle))
-	{
-	case FNV1A::Hash32Const("Team Fortress 2 - Direct3D 9 - 64 Bit"):
-	case FNV1A::Hash32Const("Team Fortress 2 - Vulkan - 64 Bit"):
-		break;
-	default:
+	char sWindowClass[64]{};
+	GetClassNameA(hWindow, sWindowClass, sizeof(sWindowClass));
+	if (strcmp(sWindowClass, "Valve001") != 0)
 		return TRUE;
-	}
 
 	*reinterpret_cast<HWND*>(lParam) = hWindow;
 	return FALSE;
@@ -554,7 +553,7 @@ void SDK::CanAttack(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, const CUserCmd* p
 	bPrimary = bSecondary = bReloading = false;
 
 	if (pWeapon->GetMaxClip1() != WEAPON_NOCLIP && !pWeapon->m_bReloadsSingly())
-	{	// dumb fix
+	{	 
 		float flOldCurtime = I::GlobalVars->curtime;
 		I::GlobalVars->curtime = TICKS_TO_TIME(pLocal->m_nTickBase());
 		pWeapon->CheckReload();
@@ -580,7 +579,7 @@ void SDK::CanAttack(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, const CUserCmd* p
 		case TF_WEAPON_FLAME_BALL:
 			if (bPrimary)
 			{
-				// do this, otherwise it will be a tick behind
+				 
 				float flFrametime = TICK_INTERVAL * 100;
 				float flMeterMult = S::IHasGenericMeter_GetMeterMultiplier.Call<float>(pWeapon->m_pMeter());
 				float flRate = SDK::AttribHookValue(1.f, "item_meter_charge_rate", pWeapon) - 1;
@@ -716,7 +715,7 @@ int SDK::IsAttacking(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, const CUserCmd* 
 				return 1;
 		}
 		break;
-	case TF_WEAPON_CLEAVER: // we can randomly use attack2 to fire
+	case TF_WEAPON_CLEAVER:  
 	case TF_WEAPON_JAR:
 	case TF_WEAPON_JAR_MILK:
 	case TF_WEAPON_JAR_GAS:
@@ -877,7 +876,7 @@ Vec3 SDK::ComputeMove(const CUserCmd* pCmd, CTFPlayer* pLocal, const Vec3& vFrom
 	const float flPitch = Math::Deg2Rad(vAngle.x - pCmd->viewangles.x);
 
 	Vec3 vMove = { cos(flYaw) * 450.f, -sin(flYaw) * 450.f, -cos(flPitch) * 450.f };
-	if (!(I::EngineTrace->GetPointContents(pLocal->GetShootPos()) & CONTENTS_WATER)) // only apply upmove in water
+	if (!(I::EngineTrace->GetPointContents(pLocal->GetShootPos()) & CONTENTS_WATER))  
 		vMove.z = pCmd->upmove;
 
 	return vMove;

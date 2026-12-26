@@ -7,7 +7,7 @@ struct InterfaceInit_t
 	void** m_pPtr;
 	const char* m_sDLL;
 	const char* m_sName;
-	uint8_t m_nType; // 0: find interface, 1: get export, 2: sig scan
+	uint8_t m_nType;  
 	int8_t m_nOffset;
 	uint8_t m_nDereferenceCount;
 	bool m_bNullCheck;

@@ -8,8 +8,8 @@
 
 namespace
 {
-	// Parse IDA-style patterns strictly. A malformed token must fail the scan,
-	// rather than silently becoming a zero byte and producing a false match.
+	 
+	 
 	bool ParsePattern(const char* szPattern, std::vector<int>& vPattern, bool bAllowWildcards)
 	{
 		if (!szPattern)
@@ -52,8 +52,8 @@ namespace
 		return !vPattern.empty();
 	}
 
-	// Anchor-based scan: search for the first fixed byte, then verify the full
-	// pattern only at candidate positions. Includes the final legal match.
+	 
+	 
 	uintptr_t ScanPattern(const byte* pStart, size_t iRange, const int* pPattern, size_t iPatternSize)
 	{
 		if (!pStart || !pPattern || !iPatternSize || iPatternSize > iRange)

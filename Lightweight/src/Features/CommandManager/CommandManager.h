@@ -1,15 +1,29 @@
 #pragma once
 #include "../../SDK/SDK.h"
 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
 using CommandAllowsFn = bool(*)(int iCommandNumber, const void* pContext);
 
 namespace CommandPriorityEnum
 {
 	enum CommandPriorityEnum
 	{
-		PillSpinLow = 10,	      
+		PillSpinLow = 10,	 
 		Crit = 20,
-		PillSpinHigh = 30	      
+		PillSpinHigh = 30	 
 	};
 }
 
@@ -31,8 +45,12 @@ public:
 	void Clear() { m_iCount = 0; }
 	bool Empty() const { return m_iCount == 0; }
 
+	 
 	void Add(int iPriority, CommandAllowsFn fAllows, const void* pContext);
 
+	 
+	 
+	 
 	int Resolve(int iBase, int iAttempts, int* piSatisfied = nullptr) const;
 };
 

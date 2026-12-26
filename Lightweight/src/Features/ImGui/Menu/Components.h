@@ -13,7 +13,8 @@
 Enum(FTabs, None = 0, Horizontal = 0, Vertical = 1 << 0, HorizontalIcons = 0, VerticalIcons = 1 << 1, AlignCenter = 0, AlignLeft = 1 << 2, AlignRight = 1 << 3, AlignTop = 1 << 4, AlignBottom = 1 << 5, AlignForward = 0, AlignReverse = 1 << 6, BarLeft = 1 << 7, BarRight = 1 << 8, BarTop = 1 << 9, BarBottom = 1 << 10, Fit = 1 << 11, BarAlignContent = 1 << 12);
 Enum(FText, None = 0, Middle = 1 << 0, Right = 1 << 1, SameLine = 1 << 2);
 Enum(FButton, None = 0, Left = 1 << 0, Right = 1 << 1, Fit = 1 << 2, SameLine = 1 << 3, NoUpper = 1 << 4);
-Enum(FKeybind, None = 0, AllowNone = 1 << 5);
+Enum(FKeybind, None = 0, Left = 1 << 0, Right = 1 << 1, NoUnbind = 1 << 2);
+Enum(KeybindMode, HoldEnable, HoldDisable, Toggle, DoubleClick, Always);
 Enum(FToggle, None = 0, Left = 1 << 0, Right = 1 << 1, PlainColor = 1 << 2);
 Enum(FSlider, None = 0, Left = 1 << 0, Right = 1 << 1, Clamp = 1 << 2, Min = 1 << 3, Max = 1 << 4, Precision = 1 << 5, NoAutoUpdate = 1 << 6);
 Enum(FDropdown, None = 0, Left = 1 << 0, Right = 1 << 1, Multi = 1 << 2, Modifiable = 1 << 3, NoSanitization = 1 << 4);
@@ -31,7 +32,7 @@ struct WidgetWindow_t
 	int m_iChildFlags;
 };
 
-//#define ALTERNATE_FULL_SLIDER
+ 
 
 static inline bool    operator==(const ImVec2& lhs, const ImVec2& rhs) { return lhs.x == rhs.x && lhs.y == rhs.y; }
 static inline bool    operator!=(const ImVec2& lhs, const ImVec2& rhs) { return lhs.x != rhs.x || lhs.y != rhs.y; }
@@ -184,21 +185,21 @@ namespace ImGui
 
 	inline void DebugDummy(ImVec2 vSize)
 	{
-		/*
-		ImDrawList* pDrawList = GetWindowDrawList();
-		ImVec2 vDrawPos = GetDrawPos() + GetCursorPos();
-		pDrawList->AddRectFilled(vDrawPos, vDrawPos + ImVec2(std::max(vSize.x, 2.f), std::max(vSize.y, 2.f)), ImColor(0.f, 0.f, 0.f, 0.5f));
-		*/
+		 
+
+
+
+
 
 		Dummy(vSize);
 	}
 	inline void DebugShift(ImVec2 vSize)
 	{
-		/*
-		ImDrawList* pDrawList = GetWindowDrawList();
-		ImVec2 vDrawPos = GetDrawPos() + GetCursorPos();
-		pDrawList->AddRectFilled(vDrawPos, vDrawPos + ImVec2(std::max(vSize.x, 2.f), std::max(vSize.y, 2.f)), ImColor(1.f, 1.f, 1.f, 0.5f));
-		*/
+		 
+
+
+
+
 
 		SetCursorPos(GetCursorPos() + vSize);
 	}
@@ -209,11 +210,11 @@ namespace ImGui
 		bool bWithin = x <= vMouse.x && vMouse.x < x + w
 					&& y <= vMouse.y && vMouse.y < y + h;
 
-		/*
-		ImDrawList* pDrawList = GetWindowDrawList();
-		ImVec2 vDrawPos = GetDrawPos() - GetWindowPos();
-		pDrawList->AddRectFilled(vDrawPos + ImVec2(x, y), vDrawPos + ImVec2(x + w, y + h), bWithin ? ImColor(1.f, 0.f, 0.f, 0.5f) : ImColor(0.f, 1.f, 1.f, 0.5f));
-		*/
+		 
+
+
+
+
 
 		return bWithin;
 	}
@@ -381,7 +382,7 @@ namespace ImGui
 
 	inline std::string TruncateText(const std::string& sText, int iPixels, ImFont* pFont = nullptr, const char* sEnd = "...", int iMin = 0, int* pLength = nullptr)
 	{
-		if (sText.empty() || FCalcTextSize(sText.c_str(), pFont).x < iPixels) // no unnecessary truncation
+		if (sText.empty() || FCalcTextSize(sText.c_str(), pFont).x < iPixels)  
 			return sText;
 
 		std::string sTruncated = "";
@@ -403,7 +404,7 @@ namespace ImGui
 			return {};
 		}
 
-		if (sText.empty() || sText.find("\n") == std::string::npos && FCalcTextSize(sText.c_str(), pFont).x < vPixels.front()) // no unnecessary wrapping
+		if (sText.empty() || sText.find("\n") == std::string::npos && FCalcTextSize(sText.c_str(), pFont).x < vPixels.front())  
 			return { sText };
 
 		std::vector<std::string> vWords = { "" };
@@ -481,16 +482,16 @@ namespace ImGui
 
 			ImVec2 vP1 = vPos + ImVec2(vText.x / 2 - H::Draw.Scale(8), H::Draw.Scale(1) - 0.5f), vP2 = vPos + ImVec2(vText.x / 2 + H::Draw.Scale(8), H::Draw.Scale(1) - 0.5f), vP3 = vPos + ImVec2(vText.x / 2, H::Draw.Scale(-7) - 0.5f);
 
-			/*
-			float flInset = H::Draw.Scale(0.5f) - 0.5f;
-			pDrawList->AddRect(vPos + ImVec2(flInset, flInset), vPos + ImVec2(vText.x - flInset, vText.y - flInset), F::Render.Background2, H::Draw.Scale(4), ImDrawFlags_None, H::Draw.Scale());
-			flInset = H::Draw.Scale();
-			pDrawList->AddTriangle(vP1 + ImVec2(-flInset / 2, 0), vP2 + ImVec2(flInset / 2, 0), vP3 + ImVec2(0, -flInset / 2), F::Render.Background2, H::Draw.Scale());
-			
-			pDrawList->AddRectFilled(vPos + ImVec2(flInset, flInset), vPos + ImVec2(vText.x-flInset, vText.y - flInset), F::Render.Background1p5, H::Draw.Scale(3));
-			flInset = 1;
-			pDrawList->AddTriangleFilled(vP1 + ImVec2(flInset / 2, 0), vP2 + ImVec2(-flInset / 2, 0), vP3 + ImVec2(0, flInset / 2), F::Render.Background1p5);
-			*/
+			 
+
+
+
+
+
+
+
+
+
 
 			pDrawList->AddRectFilled(vPos, { vPos.x + vText.x, vPos.y + vText.y }, F::Render.Background2, H::Draw.Scale(3));
 			pDrawList->AddTriangleFilled(vP1, vP2, vP3, F::Render.Background2);
@@ -500,7 +501,7 @@ namespace ImGui
 			for (size_t i = 0; i < vWraps.size(); i++)
 			{
 				auto& sText = vWraps[i];
-				//vTextSize.x = CalcTextSize(sText.c_str()).x;
+				 
 				pDrawList->AddText(vPos + ImVec2(-vText.x / 2, H::Draw.Scale(6) + H::Draw.Scale(16) * i), F::Render.Active, sText.c_str());
 			}
 
@@ -814,9 +815,9 @@ namespace ImGui
 		return bReturn;
 	}
 
-	// widgets
+	 
 	inline bool FTabs(std::vector<std::vector<const char*>> vEntries, std::vector<int*> vVars, const ImVec2 vSize, const ImVec2 vPos, int iFlags = FTabsEnum::None, std::vector<std::vector<const char*>> vIcons = {}, ImVec2 vAllTextOffset = {}, ImVec2 vAllBarOffset = {}, ImVec2 vSubTextOffset = {}, ImVec2 vSubBarOffset = {}, float flBarSizeMod = 0.f, float flBarThickness = 1.f)
-	{	// WOW fuck this
+	{	 
 		if (!vIcons.empty() && vIcons.size() != vEntries.size())
 		{
 			IM_ASSERT_USER_ERROR(0, "FTabs() vIcons size mismatch to vEntries.");
@@ -913,7 +914,7 @@ namespace ImGui
 				std::string sStripped = StripDoubleHash(sEntry);
 
 				ImVec2 vTextSize = FCalcTextSize(sStripped.c_str());
-				ImVec2 vIconSize = { H::Draw.Scale(16), H::Draw.Scale(16) }; //IconSize(vIcons[i]);
+				ImVec2 vIconSize = { H::Draw.Scale(16), H::Draw.Scale(16) };  
 
 				ImVec2 vTextOffset, vIconOffset;
 				if (bIcons)
@@ -922,23 +923,23 @@ namespace ImGui
 					{
 						switch (iAlign)
 						{
-						case 0: // center
+						case 0:  
 							vTextOffset = { (vNewSize.x - vTextSize.x) / 2 + vIconSize.x / 1.5f, (vNewSize.y - vTextSize.y) / 2 };
 							vIconOffset = { (vNewSize.x - vTextSize.x) / 2 - vIconSize.x / 1.5f, (vNewSize.y - vIconSize.y) / 2 };
 							break;
-						case 1: // left
+						case 1:  
 							vTextOffset = { vIconSize.x * 1.5f, (vNewSize.y - vTextSize.y) / 2 };
 							vIconOffset = { 0.f, (vNewSize.y - vIconSize.y) / 2 };
 							break;
-						case 2: // right
+						case 2:  
 							vTextOffset = { vNewSize.x - vTextSize.x, (vNewSize.y - vTextSize.y) / 2 };
 							vIconOffset = { vNewSize.x - vTextSize.x - vIconSize.x * 1.5f, (vNewSize.y - vIconSize.y) / 2 };
 							break;
-						case 3: // top
+						case 3:  
 							vTextOffset = { (vNewSize.x - vTextSize.x) / 2 + vIconSize.x / 1.5f, { (vIconSize.y - vTextSize.y) / 2 } };
 							vIconOffset = { (vNewSize.x - vTextSize.x) / 2 - vIconSize.x / 1.5f, 0.f };
 							break;
-						case 4: // bottom
+						case 4:  
 							vTextOffset = { (vNewSize.x - vTextSize.x) / 2 + vIconSize.x / 1.5f, vNewSize.y - vTextSize.y - (vIconSize.y - vTextSize.y) / 2 };
 							vIconOffset = { (vNewSize.x - vTextSize.x) / 2 - vIconSize.x / 1.5f, vNewSize.y - vIconSize.y };
 							break;
@@ -948,23 +949,23 @@ namespace ImGui
 					{
 						switch (iAlign)
 						{
-						case 0: // center
+						case 0:  
 							vTextOffset = { (vNewSize.x - vTextSize.x) / 2, (vNewSize.y - vTextSize.y) / 2 + vIconSize.y / 1.5f };
 							vIconOffset = { (vNewSize.x - vIconSize.x) / 2, (vNewSize.y - vTextSize.y) / 2 - vIconSize.y / 1.5f };
 							break;
-						case 1: // left
+						case 1:  
 							vTextOffset = { 0.f, (vNewSize.y - vTextSize.y) / 2 + vIconSize.y / 1.5f };
 							vIconOffset = { (vTextSize.x - vIconSize.x) / 2, (vNewSize.y - vTextSize.y) / 2 - vIconSize.y / 1.5f };
 							break;
-						case 2: // right
+						case 2:  
 							vTextOffset = { vNewSize.x - vTextSize.x, (vNewSize.y - vTextSize.y) / 2 + vIconSize.y / 1.5f };
 							vIconOffset = { vNewSize.x - (vTextSize.x + vIconSize.x) / 2, (vNewSize.y - vTextSize.y) / 2 - vIconSize.y / 1.5f };
 							break;
-						case 3: // top
+						case 3:  
 							vTextOffset = { (vNewSize.x - vTextSize.x) / 2, vIconSize.y * 1.5f };
 							vIconOffset = { (vNewSize.x - vIconSize.x) / 2, 0.f };
 							break;
-						case 4: // bottom
+						case 4:  
 							vTextOffset = { (vNewSize.x - vTextSize.x) / 2, vNewSize.y - vTextSize.y };
 							vIconOffset = { (vNewSize.x - vIconSize.x) / 2, vNewSize.y - vTextSize.y - vIconSize.y * 1.5f };
 							break;
@@ -975,19 +976,19 @@ namespace ImGui
 				{
 					switch (iAlign)
 					{
-					case 0: // center
+					case 0:  
 						vTextOffset = { (vNewSize.x - vTextSize.x) / 2, (vNewSize.y - vTextSize.y) / 2 };
 						break;
-					case 1: // left
+					case 1:  
 						vTextOffset = { 0.f, (vNewSize.y - vTextSize.y) / 2 };
 						break;
-					case 2: // right
+					case 2:  
 						vTextOffset = { vNewSize.x - vTextSize.x, (vNewSize.y - vTextSize.y) / 2 };
 						break;
-					case 3: // top
+					case 3:  
 						vTextOffset = { (vNewSize.x - vTextSize.x) / 2, 0.f };
 						break;
-					case 4: // bottom
+					case 4:  
 						vTextOffset = { (vNewSize.x - vTextSize.x) / 2, vNewSize.y - vTextSize.y };
 						break;
 					}
@@ -998,8 +999,8 @@ namespace ImGui
 					ImVec2 vBarOffset = vCurBarOffset;
 					if ((iFlags & FTabsEnum::BarAlignContent) && !bVertical && (iBar == 3 || iBar == 4))
 					{
-						// Preserve the bar's current length while centering it below the
-						// visible label (plus its icon), rather than the wider tab hitbox.
+						 
+						 
 						float flContentMinX = vCurTextOffset.x + vTextOffset.x;
 						float flContentMaxX = flContentMinX + vTextSize.x;
 						if (sIcon)
@@ -1014,28 +1015,28 @@ namespace ImGui
 
 					switch (iBar)
 					{
-					case 1: // left
+					case 1:  
 						pDrawList->AddRectFilled(
 							vDrawPos + vBarOffset + ImVec2(0, flBarSizeMod),
 							vDrawPos + vBarOffset + ImVec2(H::Draw.Scale(flBarThickness), vNewSize.y - flBarSizeMod),
 							F::Render.Accent
 						);
 						break;
-					case 2: // right
+					case 2:  
 						pDrawList->AddRectFilled(
 							vDrawPos + vBarOffset + ImVec2(vNewSize.x - H::Draw.Scale(flBarThickness), flBarSizeMod),
 							vDrawPos + vBarOffset + ImVec2(vNewSize.x, vNewSize.y - flBarSizeMod),
 							F::Render.Accent
 						);
 						break;
-					case 3: // top
+					case 3:  
 						pDrawList->AddRectFilled(
 							vDrawPos + vBarOffset + ImVec2(flBarSizeMod, 0),
 							vDrawPos + vBarOffset + ImVec2(vNewSize.x - flBarSizeMod, H::Draw.Scale(flBarThickness)),
 							F::Render.Accent
 						);
 						break;
-					case 4: // bottom
+					case 4:  
 						pDrawList->AddRectFilled(
 							vDrawPos + vBarOffset + ImVec2(flBarSizeMod, vNewSize.y - H::Draw.Scale(flBarThickness)),
 							vDrawPos + vBarOffset + ImVec2(vNewSize.x - flBarSizeMod, vNewSize.y),
@@ -1172,7 +1173,7 @@ namespace ImGui
 		ImVec2 vOriginalPos = GetCursorPos();
 
 		auto vWrapped = WrapText(StripDoubleHash(sLabel), vSize.x - H::Draw.Scale(24));
-		int iWraps = std::min(int(vWrapped.size()), 2); // prevent too many wraps
+		int iWraps = std::min(int(vWrapped.size()), 2);  
 		vSize.y = H::Draw.Scale(6 + 18 * iWraps);
 
 		bool bReturn = Button(std::format("##{}", sLabel).c_str(), vSize);
@@ -1264,7 +1265,7 @@ namespace ImGui
 #else
 		auto vWrapped = WrapText(StripDoubleHash(sLabel), vSize.x - H::Draw.Scale(14) - flEntryWidth);
 #endif
-		int iWraps = std::min(int(vWrapped.size()), 2); // prevent too many wraps
+		int iWraps = std::min(int(vWrapped.size()), 2);  
 #ifdef ALTERNATE_FULL_SLIDER
 		vSize.y = H::Draw.Scale(H::Draw.Scale(bFull ? 6 : 14) + 18 * iWraps);
 #else
@@ -1294,7 +1295,7 @@ namespace ImGui
 				sText = pVar2 ? FormatText(fmt, flSVar1, flSVar2) : FormatText(fmt, flSVar1);
 			else
 			{
-				SetCursorPos({ -1000, flTextY }); // lol
+				SetCursorPos({ -1000, flTextY });  
 				SetKeyboardFocusHere();
 				InputText("##SliderText", &sInput, ImGuiInputTextFlags_CharsDecimal); sText = sInput;
 
@@ -1354,7 +1355,7 @@ namespace ImGui
 				else if (IsItemClicked())
 				{
 					float* pVar = !pVar2 || GetMousePos().x - vDrawPos.x - vOriginalPos2.x < flWidth / 2 ? pVar1 : pVar2;
-					sInput = std::format("{}", *pVar); // would use to_string but i don't like its formatting
+					sInput = std::format("{}", *pVar);  
 					ActiveMap[uHash2] = pVar == pVar1 ? 1 : 2;
 				}
 			}
@@ -1450,7 +1451,7 @@ namespace ImGui
 
 		PopStyleColor();
 		SetCursorPos(vOriginalPos + vMins + ImVec2(-6, -6));
-		Button("##", { vMaxs.x - vMins.x + 12, 14 }); // don't drag it around
+		Button("##", { vMaxs.x - vMins.x + 12, 14 });  
 		SetCursorPos(vOriginalPos);
 		AddRowSize(vOriginalPos, vSize);
 		DebugDummy({ vSize.x, GetRowSize(vSize.y) });
@@ -1466,7 +1467,7 @@ namespace ImGui
 
 	inline bool FSlider(const char* sLabel, int* pVar1, int* pVar2, int iMin, int iMax, int iStep = 1, const char* fmt = "%i", int iFlags = FSliderEnum::None, bool* pHovered = nullptr)
 	{
-		// replace incorrect formats as it will be converted to float
+		 
 		std::string sReplace = fmt;
 
 		std::string sFrom = "%d", sTo = "%g";
@@ -1597,7 +1598,7 @@ namespace ImGui
 		DebugShift({ 0, GetStyle().WindowPadding.y });
 
 		if (Disabled)
-		{	// lol
+		{	 
 			Button("##", vSize);
 			SetCursorPos(vOriginalPos);
 			DebugShift({ 0, GetStyle().WindowPadding.y });
@@ -1665,7 +1666,7 @@ namespace ImGui
 					TextColored(*pVar == vValues[i] ? F::Render.Active : F::Render.Inactive, sStripped.c_str());
 					SameLine(); DebugDummy({ H::Draw.Scale(!GetCurrentWindow()->ScrollbarY ? 16 : 9), 0 });
 
-					if (iFlags & FDropdownEnum::Modifiable) // do second image here so as to not cover
+					if (iFlags & FDropdownEnum::Modifiable)  
 					{
 						SetCursorPos(vOriginalPos2 + ImVec2(H::Draw.Scale(15), H::Draw.Scale(-1)));
 						IconImage(vValues[i] == -1 ? ICON_MD_ADD_CIRCLE : ICON_MD_REMOVE_CIRCLE);
@@ -1750,7 +1751,7 @@ namespace ImGui
 		DebugShift({ 0, GetStyle().WindowPadding.y });
 
 		if (Disabled)
-		{	// lol
+		{	 
 			Button("##", vSize);
 			SetCursorPos(vOriginalPos);
 			DebugShift({ 0, GetStyle().WindowPadding.y });
@@ -1772,9 +1773,9 @@ namespace ImGui
 
 			ActiveMap[uHash] = true;
 
-			// this textinput is being used as a temporary measure to prevent the main window drawing over the popup
+			 
 			ImVec2 vOriginalPos2 = GetCursorPos();
-			SetCursorPos({ -1000, vEntries.empty() ? -100 : GetScrollY() }); // lol
+			SetCursorPos({ -1000, vEntries.empty() ? -100 : GetScrollY() });  
 			if (!IsAnyItemActive())
 				SetKeyboardFocusHere();
 			bool bEnter = InputText("##FSDropdown", &sInput, ImGuiInputTextFlags_EnterReturnsTrue);
@@ -1964,7 +1965,7 @@ namespace ImGui
 	{
 		ImVec2 vOriginalPos = GetCursorPos();
 		if (Disabled)
-		{	// lol
+		{	 
 			Button("##", vSize);
 			SetCursorPos(vOriginalPos);
 		}
@@ -1995,7 +1996,7 @@ namespace ImGui
 		return bReturn;
 	}
 
-	// if items overlap, use before to have working input, e.g. a right toggle and a color picker
+	 
 	inline bool FColorPicker(const char* sLabel, Color_t* pColor, int iFlags = FColorPickerEnum::None, ImVec2 vOffset = {}, ImVec2 vSize = { H::Draw.Scale(12), H::Draw.Scale(12) }, ImVec2 vIconOffset = {}, bool* pHovered = nullptr)
 	{
 		if (Transparent || Disabled)
@@ -2059,7 +2060,7 @@ namespace ImGui
 		if (iFlags & (FColorPickerEnum::Left | FColorPickerEnum::Right | FColorPickerEnum::Full))
 		{
 			vWrapped = WrapText(StripDoubleHash(sLabel), vContentSize.x - H::Draw.Scale(24));
-			iWraps = std::min(int(vWrapped.size()), 2); // prevent too many wraps
+			iWraps = std::min(int(vWrapped.size()), 2);  
 			float flNewSizeY = std::max(H::Draw.Scale(6 + 18 * iWraps), vContentSize.y);
 			vIconOffset.y += (flNewSizeY - vContentSize.y) / 2;
 			vContentSize.y = flNewSizeY;
@@ -2097,87 +2098,255 @@ namespace ImGui
 		return bReturn;
 	}
 
-	inline void FKeybind(const char* sLabel, int& iOutput, int iFlags = FKeybindEnum::None, std::vector<int> vIgnore = { Vars::Menu::PrimaryKey[DEFAULT_BIND], Vars::Menu::SecondaryKey[DEFAULT_BIND] }, ImVec2 vSize = { 0, 30 }, int iSizeOffset = 0, bool* pHovered = nullptr)
+	inline std::string KeybindName(int iKey)
 	{
-		ImGuiID uId = GetID(sLabel);
-		PushID(sLabel);
-
-		if (GetActiveID() == uId)
+		switch (iKey)
 		{
-			F::Menu.m_bInKeybind = true;
+		case 0: return "";
+		case VK_LBUTTON: return "M1";
+		case VK_RBUTTON: return "M2";
+		case VK_MBUTTON: return "M3";
+		case VK_XBUTTON1: return "M4";
+		case VK_XBUTTON2: return "M5";
+		}
+		std::string sKey = U::KeyHandler.String(iKey);
+		if (!sKey.empty())
+			sKey[0] = char(::toupper(static_cast<unsigned char>(sKey[0])));
+		return sKey;
+	}
 
-			bool bHovered = false;
-			FButton(std::format("{}: ...", sLabel).c_str(), iFlags | FButtonEnum::NoUpper, vSize, iSizeOffset, nullptr, &bHovered);
-			if (pHovered)
-				*pHovered = bHovered;
+	struct Keybind_t
+	{
+		int m_iKey = 0;
+		int m_iMode = KeybindModeEnum::HoldEnable;
+		bool m_bShow = true;
+	};
 
-			if (bHovered && IsMouseReleased(ImGuiMouseButton_Left))
-				ClearActiveID();
-			else
+	 
+	inline bool KeybindWidget(const char* sTitle, Keybind_t& tKeybind, bool bActive, int iFlags, int iDefaultMode, int iModes, bool bListOption, const std::vector<int>& vIgnore, bool* pHovered)
+	{
+		static ImGuiID uAssigning = 0, uLeftPress = 0, uRightPress = 0;
+		static int iAssignFrame = 0, iHeldKey = 0;
+		bool bChanged = false;
+
+		const ImGuiID uId = GetID("##Assign");
+
+		if (Transparent || Disabled)
+			PushStyleVar(ImGuiStyleVar_Alpha, 0.5f);
+
+		ImVec2 vSize = { GetWindowWidth(), H::Draw.Scale(24) };
+		if (iFlags & (FKeybindEnum::Left | FKeybindEnum::Right))
+			vSize.x = vSize.x / 2 - GetStyle().WindowPadding.x * 1.5f;
+		else
+			vSize.x -= GetStyle().WindowPadding.x * 2;
+		if (iFlags & FKeybindEnum::Right)
+			SameLine(vSize.x + GetStyle().WindowPadding.x * 2.f);
+
+		const ImVec2 vOriginalPos = GetCursorPos();
+		Button("##Row", vSize);
+		const bool bHovered = IsItemHovered();
+		if (pHovered)
+			*pHovered = bHovered;
+
+		 
+		if (uAssigning == uId && iAssignFrame < GetFrameCount() - 1)
+			uAssigning = 0, iHeldKey = 0;
+
+		if (uAssigning == uId)
+		{
+			iAssignFrame = GetFrameCount();
+			F::Menu.m_bInKeybind = true;  
+			SetActiveID(uId, GetCurrentWindow());  
+
+			if (iHeldKey)
+			{	 
+				if (!U::KeyHandler.Down(iHeldKey))
+					uAssigning = 0, iHeldKey = 0, ClearActiveID();
+			}
+			else for (short iKey = 1; iKey < 255; iKey++)
 			{
-				SetActiveID(uId, GetCurrentWindow());
+				if (!U::KeyHandler.Pressed(iKey) || std::find(vIgnore.begin(), vIgnore.end(), iKey) != vIgnore.end())
+					continue;
+				 
+				if (iKey == tKeybind.m_iKey && (iKey >= VK_SHIFT && iKey <= VK_MENU || iKey >= VK_LSHIFT && iKey <= VK_RMENU))
+					continue;
 
-				for (short iKey = 1; iKey < 255; iKey++)
+				if (iKey == VK_ESCAPE)
 				{
-					bool bValid = U::KeyHandler.Pressed(iKey);
-					if (!bValid)
-						continue;
-
-					bValid = vIgnore.empty() || std::find(vIgnore.begin(), vIgnore.end(), iKey) == vIgnore.end();
-					if (!bValid)
-						continue;
-
-					switch (iKey)
-					{
-					case VK_LBUTTON:
-						bValid = !bHovered; break;
-					case VK_SHIFT:
-					case VK_LSHIFT:
-					case VK_RSHIFT:
-					case VK_CONTROL:
-					case VK_LCONTROL:
-					case VK_RCONTROL:
-					case VK_MENU:
-					case VK_LMENU:
-					case VK_RMENU:
-						bValid = iKey != iOutput; break;
-					}
-					if (!bValid)
-						continue;
-
-					switch (iKey)
-					{
-					case VK_ESCAPE:
-						if (iFlags & FKeybindEnum::AllowNone)
-						{
-							iOutput = 0x0;
-							break;
-						}
-						[[fallthrough]];
-					default:
-						iOutput = iKey;
-					}
-					ClearActiveID();
-					break;
+					if (!(iFlags & FKeybindEnum::NoUnbind))
+						tKeybind.m_iKey = 0, tKeybind.m_iMode = iDefaultMode, bChanged = true;
 				}
-
-				GetCurrentContext()->ActiveIdAllowOverlap = true;
+				else
+				{
+					tKeybind.m_iKey = iKey;
+					if (tKeybind.m_iMode == KeybindModeEnum::Always)
+						tKeybind.m_iMode = iDefaultMode;
+					bChanged = true;
+				}
+				iHeldKey = iKey;
+				break;
 			}
 		}
-		else if (FButton(std::format("{}: {}", sLabel, U::KeyHandler.String(iOutput)).c_str(), iFlags | FButtonEnum::NoUpper, vSize, iSizeOffset, nullptr, pHovered))
-			SetActiveID(uId, GetCurrentWindow());
+		else if (!Disabled)
+		{
+			if (bHovered)
+			{
+				SetMouseCursor(ImGuiMouseCursor_Hand);
+				if (IsMouseClicked(ImGuiMouseButton_Left))
+					uLeftPress = uId;
+				if (IsMouseClicked(ImGuiMouseButton_Right))
+					uRightPress = uId;
+			}
+			if (uLeftPress == uId && IsMouseReleased(ImGuiMouseButton_Left))
+			{
+				uLeftPress = 0;
+				if (bHovered)
+					uAssigning = uId, iHeldKey = 0, iAssignFrame = GetFrameCount(), F::Menu.m_bInKeybind = true;
+			}
+			if (uRightPress == uId && IsMouseReleased(ImGuiMouseButton_Right))
+			{
+				uRightPress = 0;
+				if (bHovered)
+					OpenPopup("##KeybindMenu");
+			}
+		}
 
+		std::string sBind;
+		if (uAssigning == uId && !iHeldKey)
+			sBind = "[Assign...]";
+		else if (tKeybind.m_iMode == KeybindModeEnum::Always)
+			sBind = "[Always]";
+		else if (tKeybind.m_iKey)
+			sBind = std::format("[{}]", KeybindName(tKeybind.m_iKey));
+
+		float flPosX = H::Draw.Scale(24);
+		SetCursorPos(vOriginalPos + ImVec2(H::Draw.Scale(4), H::Draw.Scale(4)));
+		IconImage(ICON_MD_KEYBOARD, bActive ? F::Render.Accent : F::Render.Inactive);
+		if (!sBind.empty())
+		{
+			SetCursorPos(vOriginalPos + ImVec2(flPosX, H::Draw.Scale(5)));
+			TextColored(uAssigning == uId ? F::Render.Accent : F::Render.Inactive, "%s", sBind.c_str());
+			flPosX += FCalcTextSize(sBind.c_str()).x + H::Draw.Scale(4);
+		}
+		SetCursorPos(vOriginalPos + ImVec2(flPosX, H::Draw.Scale(5)));
+		TextColored(bActive ? F::Render.Active : F::Render.Inactive, "%s", TruncateText(StripDoubleHash(sTitle), vSize.x - flPosX).c_str());
+
+		SetCursorPos(vOriginalPos);
+		AddRowSize(vOriginalPos, vSize);
+		DebugDummy({ vSize.x, GetRowSize(vSize.y) });
+
+		SetNextWindowSize({ H::Draw.Scale(220), 0 }, ImGuiCond_Always);
+		if (FBeginPopup("##KeybindMenu"))
+		{
+			PushStyleVar(ImGuiStyleVar_Alpha, 1.f);
+			PushStyleVar(ImGuiStyleVar_ItemSpacing, { H::Draw.Scale(8), H::Draw.Scale(4) });
+
+			auto fOption = [](const char* sText, const char* sIcon, bool bEnabled, bool bClose) -> bool
+			{
+				const ImVec2 vPos = GetCursorPos();
+				PushStyleVar(ImGuiStyleVar_Alpha, bEnabled ? 1.f : 0.35f);
+				const bool bClicked = FSelectable(std::format("##{}", sText).c_str(), nullptr, 0, false,
+					(bEnabled ? 0 : ImGuiSelectableFlags_Disabled) | (bClose ? 0 : ImGuiSelectableFlags_DontClosePopups), { 0, H::Draw.Scale(20) });
+				const ImVec2 vNext = GetCursorPos();
+				SetCursorPos(vPos + ImVec2(H::Draw.Scale(12), H::Draw.Scale(3)));
+				TextUnformatted(sText);
+				if (sIcon)
+				{
+					SetCursorPos(vPos + ImVec2(GetWindowWidth() - H::Draw.Scale(36), H::Draw.Scale(2)));
+					IconImage(sIcon, F::Render.Accent);
+				}
+				PopStyleVar();
+				SetCursorPos(vNext); DebugDummy({});
+				return bClicked && bEnabled;
+			};
+
+			static const char* aModes[] = { "Hold to enable", "Hold to disable", "Toggle", "Double-click toggle", "Always on" };
+			for (int i = 0; i <= KeybindModeEnum::Always; i++)
+			{
+				if (fOption(aModes[i], tKeybind.m_iMode == i ? ICON_MD_CHECK_BOX : nullptr, iModes & (1 << i), true) && tKeybind.m_iMode != i)
+					tKeybind.m_iMode = i, bChanged = true;
+			}
+			Separator();
+			const bool bBound = tKeybind.m_iKey || tKeybind.m_iMode == KeybindModeEnum::Always;
+			if (fOption("Show in bind list", tKeybind.m_bShow ? ICON_MD_CHECK_BOX : ICON_MD_CHECK_BOX_OUTLINE_BLANK, bListOption, false))
+				tKeybind.m_bShow = !tKeybind.m_bShow, bChanged = true;
+			Separator();
+			if (fOption("Unbind", nullptr, !(iFlags & FKeybindEnum::NoUnbind) && bBound, true))
+				tKeybind.m_iKey = 0, tKeybind.m_iMode = iDefaultMode, bChanged = true;
+
+			PopStyleVar(2);
+			EndPopup();
+		}
+
+		if (Transparent || Disabled)
+			PopStyleVar();
+
+		return bChanged;
+	}
+
+	inline int KeybindModeOf(const Bind_t& tBind)
+	{
+		switch (tBind.m_iInfo)
+		{
+		case BindEnum::KeyEnum::Toggle: return KeybindModeEnum::Toggle;
+		case BindEnum::KeyEnum::DoubleClick: return KeybindModeEnum::DoubleClick;
+		case BindEnum::KeyEnum::Always: return KeybindModeEnum::Always;
+		}
+		return tBind.m_bNot ? KeybindModeEnum::HoldDisable : KeybindModeEnum::HoldEnable;
+	}
+	inline void ApplyKeybind(Bind_t& tBind, const Keybind_t& tKeybind)
+	{
+		if (tBind.m_iKey != tKeybind.m_iKey || KeybindModeOf(tBind) != tKeybind.m_iMode)
+		{	 
+			tBind.m_iKey = tKeybind.m_iKey;
+			switch (tKeybind.m_iMode)
+			{
+			case KeybindModeEnum::Toggle: tBind.m_iInfo = BindEnum::KeyEnum::Toggle; break;
+			case KeybindModeEnum::DoubleClick: tBind.m_iInfo = BindEnum::KeyEnum::DoubleClick; break;
+			case KeybindModeEnum::Always: tBind.m_iInfo = BindEnum::KeyEnum::Always; break;
+			default: tBind.m_iInfo = BindEnum::KeyEnum::Hold;
+			}
+			tBind.m_bNot = tKeybind.m_iMode == KeybindModeEnum::HoldDisable;
+			tBind.m_bActive = false;
+			tBind.m_tKeyStorage = {};
+		}
+		if (!tKeybind.m_bShow)
+			tBind.m_iVisibility = BindVisibilityEnum::Hidden;
+		else if (tBind.m_iVisibility == BindVisibilityEnum::Hidden)
+			tBind.m_iVisibility = BindVisibilityEnum::Always;
+	}
+
+	 
+	inline void FKeybind(const char* sLabel, Bind_t& tBind, int iFlags = FKeybindEnum::None, bool* pHovered = nullptr)
+	{
+		Keybind_t tKeybind = { tBind.m_iKey, KeybindModeOf(tBind), tBind.m_iVisibility != BindVisibilityEnum::Hidden };
+		PushID(sLabel);
+		if (KeybindWidget(sLabel, tKeybind, tBind.m_bActive, iFlags, KeybindModeEnum::HoldEnable, ~0, true,
+			{ Vars::Menu::PrimaryKey[DEFAULT_BIND], Vars::Menu::SecondaryKey[DEFAULT_BIND] }, pHovered) && !Disabled)
+			ApplyKeybind(tBind, tKeybind);
 		PopID();
 	}
-	inline void FKeybind(ConfigVar<int>& tVar, int iFlags = FKeybindEnum::None, std::vector<int> vIgnore = { Vars::Menu::PrimaryKey[DEFAULT_BIND], Vars::Menu::SecondaryKey[DEFAULT_BIND] }, ImVec2 vSize = { 0, 30 }, int iSizeOffset = 0, bool* pHovered = nullptr)
+
+	 
+	inline void FKeybind(ConfigVar<int>& tVar, int iFlags = FKeybindEnum::None, std::vector<int> vIgnore = {}, bool* pHovered = nullptr)
 	{
-		FKeybind(tVar.m_vNames.front(), tVar[DEFAULT_BIND], iFlags, vIgnore, vSize, iSizeOffset, pHovered);
+		if (tVar.m_iFlags & NOUNBIND)
+			iFlags |= FKeybindEnum::NoUnbind;
+
+		Keybind_t tKeybind = { tVar[DEFAULT_BIND], KeybindModeEnum::Toggle, false };
+		PushID(tVar.Name());
+		if (KeybindWidget(tVar.m_vNames.front(), tKeybind, F::Menu.m_bIsOpen, iFlags, KeybindModeEnum::Toggle, 1 << KeybindModeEnum::Toggle, false, vIgnore, pHovered) && !Disabled)
+		{
+			tVar[DEFAULT_BIND] = tKeybind.m_iKey;
+			F::Binds.SetVars(H::Entities.GetLocal(), H::Entities.GetWeapon(), false);
+		}
+		PopID();
 	}
 
-	// dropdown for materials
+	 
 	inline bool FMDropdown(const char* sLabel, std::vector<std::pair<std::string, Color_t>>* pVar, int iFlags = FDropdownEnum::None, int iSizeOffset = 0, bool* pHovered = nullptr)
 	{
-		// material stuff
+		 
 		std::vector<Material_t> vMaterials;
 		for (auto& tMaterial : F::Materials.m_mMaterials | std::views::values)
 		{
@@ -2187,7 +2356,7 @@ namespace ImGui
 
 		std::sort(vMaterials.begin(), vMaterials.end(), [&](const auto& a, const auto& b) -> bool
 		{
-			// keep locked materials higher
+			 
 			if (a.m_bLocked && !b.m_bLocked)
 				return true;
 			if (!a.m_bLocked && b.m_bLocked)
@@ -2200,7 +2369,7 @@ namespace ImGui
 		for (auto& pair : vMaterials)
 			vEntries.push_back(pair.m_sName.c_str());
 
-		// actual dropdown
+		 
 		bool bReturn = false;
 
 		if (Transparent || Disabled)
@@ -2236,7 +2405,7 @@ namespace ImGui
 		DebugShift({ 0, GetStyle().WindowPadding.y });
 
 		if (Disabled)
-		{	// lol
+		{	 
 			Button("##", vSize);
 			SetCursorPos(vOriginalPos);
 			DebugShift({ 0, GetStyle().WindowPadding.y });
@@ -2269,7 +2438,7 @@ namespace ImGui
 				int iEntry = bFlagActive ? std::distance(pVar->begin(), mIts[sEntry]) + 1 : 0;
 
 				ImVec2 vOriginalPos2 = GetCursorPos();
-				if (bFlagActive) // do here so as to not sink input
+				if (bFlagActive)  
 				{
 					SetCursorPos(vOriginalPos2 + ImVec2(vSize.x - H::Draw.Scale(31), H::Draw.Scale(1)));
 					ColorPicker(std::format("MaterialColor{}", iEntry).c_str(), &it->second->second, false);
@@ -2287,7 +2456,7 @@ namespace ImGui
 				}
 				bHovered = !bHovered && IsItemHovered();
 
-				// shift based on number of digits in var size
+				 
 				ImVec2 vOriginalPos3 = GetCursorPos();
 				SetCursorPos(vOriginalPos2 + ImVec2(H::Draw.Scale(40 + 6 * int(log10(std::max(pVar->size(), 1ui64)))), 0));
 				TextColored(bFlagActive ? F::Render.Active : F::Render.Inactive, (bHovered ? sEntry : TruncateText(sEntry, vSize.x - (bFlagActive ? 81 : 57))).c_str());
@@ -2351,7 +2520,7 @@ namespace ImGui
 		return bReturn;
 	}
 
-	// convar wrappers
+	 
 	template <class T>
 	inline int GetBind(ConfigVar<T>& tVar, bool bForce = false)
 	{
@@ -2372,7 +2541,7 @@ namespace ImGui
 	}
 
 	template <class T>
-	inline T GetParentValue(ConfigVar<T>& tVar, int iBind) // oh my god
+	inline T GetParentValue(ConfigVar<T>& tVar, int iBind)  
 	{
 		int iParent = iBind;
 		while (true)
@@ -2482,7 +2651,7 @@ namespace ImGui
 		std::vector<const char*> vEntries = {};
 		std::vector<int> vValues = {};
 
-		std::vector<std::string> vStrings = {}; // prevent dangling pointers
+		std::vector<std::string> vStrings = {};  
 		for (auto& _iBind : tVar.Map | std::views::keys)
 		{
 			if (_iBind != DEFAULT_BIND)
@@ -2571,7 +2740,9 @@ namespace ImGui
 			SetCursorPos(vOriginalPos);
 		}
 
-		auto vTable = tBind.m_iType == BindEnum::Key ? WidgetTable(3, H::Draw.Scale(40), { H::Draw.Scale(80), H::Draw.Scale(104), H::Draw.Scale(116) + 1 }) : WidgetTable(2, H::Draw.Scale(40));
+		auto vTable = tBind.m_iType == BindEnum::Key
+			? WidgetTable(2, H::Draw.Scale(40), { H::Draw.Scale(80) })
+			: WidgetTable(2, H::Draw.Scale(40));
 
 		if (BeginWidgetTable(0, vTable))
 		{
@@ -2583,29 +2754,24 @@ namespace ImGui
 		{
 			switch (tBind.m_iType)
 			{
-			case BindEnum::Key: FDropdown("Behavior", &tBind.m_iInfo, { "Hold", "Toggle", "Double click" }, {}, FDropdownEnum::None, 0, "None", &bHovered); break;
 			case BindEnum::Class: FDropdown("Class", &tBind.m_iInfo, { "Scout", "Soldier", "Pyro", "Demoman", "Heavy", "Engineer", "Medic", "Sniper", "Spy" }, {}, FDropdownEnum::None, 0, "None", &bHovered); break;
 			case BindEnum::WeaponType: FDropdown("Weapon type", &tBind.m_iInfo, { "Hitscan", "Projectile", "Melee", "Throwable" }, {}, FDropdownEnum::None, 0, "None", &bHovered); break;
 			case BindEnum::ItemSlot: FDropdown("Item slot", &tBind.m_iInfo, { "1", "2", "3", "4", "5", "6", "7", "8", "9" }, {}, FDropdownEnum::None, 0, "None", &bHovered); break;
 			case BindEnum::Misc: FDropdown("Misc", &tBind.m_iInfo, { "Spectated", "Spectated 1st", "Spectated 3rd", "##Divider", "Zoomed", "Aiming" }, {}, FDropdownEnum::None); break;
+			case BindEnum::Key:
+				SetCursorPosY(GetCursorPosY() + H::Draw.Scale(8));
+				FKeybind("Key", tBind, FKeybindEnum::None, &bHovered);
+				bLastHovered |= bHovered;
+				break;
 			}
 			bLastHovered |= bHovered;
 		} EndChild();
-
-		if (vTable.size() == 3)
-		{
-			if (BeginWidgetTable(2, vTable))
-			{
-				FKeybind("Key", tBind.m_iKey, FKeybindEnum::None, { Vars::Menu::PrimaryKey[DEFAULT_BIND], Vars::Menu::SecondaryKey[DEFAULT_BIND] }, { 0, 40 }, 0, &bHovered);
-				bLastHovered |= bHovered;
-			} EndChild();
-		}
 
 		if (!Disabled && iBind != DEFAULT_BIND && iBind < F::Binds.m_vBinds.size())
 		{
 			tVar[iBind] = tVal;
 
-			// don't completely override to retain misc info
+			 
 			auto& _tBind = F::Binds.m_vBinds[iBind];
 			_tBind.m_iType = tBind.m_iType;
 			_tBind.m_iInfo = tBind.m_iInfo;
@@ -2630,7 +2796,7 @@ namespace ImGui
 	inline bool function(ConfigVar<type>& tVar, parameters, bool* pHovered = nullptr, int iBindOverride = -1, int iLabelOverride = -1) \
 	{ \
 		const char* sLabel = iLabelOverride != -1 ? tVar.m_vNames[iLabelOverride] : tVar.m_vNames.front(); \
-		int iVarFlags = tVar.m_iFlags & ~(VISUAL | NOSAVE | NOBIND | DEBUGVAR); \
+		int iVarFlags = tVar.m_iFlags & ~(VISUAL | NOSAVE | NOBIND | DEBUGVAR | NOUNBIND | KEYBIND | KEYBIND_TOGGLE); \
 		iFlags |= iVarFlags; \
 		auto tVal = FGet(tVar, true); \
 		bool bHovered = false; \
@@ -2639,7 +2805,7 @@ namespace ImGui
 		if (pHovered) \
 			*pHovered = bHovered; \
 		if (!(tVar.m_iFlags & (NOBIND | NOSAVE)) && !Disabled && CurrentBind == DEFAULT_BIND) \
-		{	/*probably a better way to do this*/ \
+		{	  \
 			static auto tStaticVal = tVal; \
 			bool bNewPopup = bHovered && IsMouseReleased(ImGuiMouseButton_Right) && !IsMouseDown(ImGuiMouseButton_Left) && !IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId); \
 			if (bNewPopup) \
@@ -2653,7 +2819,7 @@ namespace ImGui
 			{ \
 				std::string sBind = iBindOverride != -1 ? tVar.m_vNames[iBindOverride] : tVar.m_vNames.back(); \
 				std::transform(sBind.begin(), sBind.end(), sBind.begin(), ::tolower); \
-				iFlags = iVarFlags; /*get rid of any visual flags*/ \
+				iFlags = iVarFlags;   \
 				if (FNV1A::Hash32Const(#function) == FNV1A::Hash32Const("FColorPicker")) \
 					iFlags |= FColorPickerEnum::Full | FColorPickerEnum::RemoveVisuals; \
 				PushTransparent(false); \
@@ -2682,4 +2848,85 @@ namespace ImGui
 	WRAPPER(FMDropdown, VA_LIST(std::vector<std::pair<std::string, Color_t>>), VA_LIST(int iFlags = 0, int iSizeOffset = 0), VA_LIST(&tVal, iFlags, iSizeOffset))
 	WRAPPER(FColorPicker, Color_t, VA_LIST(int iFlags = 0, ImVec2 vOffset = {}, ImVec2 vSize = { H::Draw.Scale(12), H::Draw.Scale(12) }, ImVec2 vIconOffset = {}), VA_LIST(&tVal, iFlags, vOffset, vSize, vIconOffset))
 	WRAPPER(FColorPicker, Gradient_t, VA_LIST(bool bStart = true, int iFlags = 0, ImVec2 vOffset = {}, ImVec2 vSize = { H::Draw.Scale(12), H::Draw.Scale(12) }, ImVec2 vIconOffset = {}), VA_LIST(bStart ? &tVal.StartColor : &tVal.EndColor, iFlags, vOffset, vSize, vIconOffset))
+
+	 
+	inline int FindKeybind(ConfigVar<bool>& tVar)
+	{
+		for (int i = 0; i < F::Binds.m_vBinds.size(); i++)
+		{
+			auto& tBind = F::Binds.m_vBinds[i];
+			if (tBind.m_iType == BindEnum::Key && tBind.m_iParent == DEFAULT_BIND && tVar.contains(i) && tVar.Map[i])
+				return i;
+		}
+		return DEFAULT_BIND;
+	}
+
+	inline void WriteKeybind(ConfigVar<bool>& tVar, const Keybind_t& tKeybind, int iDefaultMode)
+	{
+		int iBind = FindKeybind(tVar);
+		auto fDetach = [&]()
+		{
+			tVar.Map.erase(iBind);
+			std::erase(F::Binds.m_vBinds[iBind].m_vVars, static_cast<BaseVar*>(&tVar));
+		};
+		const bool bShared = iBind != DEFAULT_BIND && (F::Binds.m_vBinds[iBind].m_vVars.size() > 1 || F::Binds.HasChildren(iBind));
+		tVar[DEFAULT_BIND] = false;  
+
+		if (!tKeybind.m_iKey && tKeybind.m_iMode == iDefaultMode && tKeybind.m_bShow)
+		{	 
+			if (bShared)
+				fDetach();
+			else if (iBind != DEFAULT_BIND)
+				F::Binds.RemoveBind(iBind);
+		}
+		else
+		{
+			Bind_t tBind = {};
+			if (iBind != DEFAULT_BIND)
+				tBind = F::Binds.m_vBinds[iBind];
+			tBind.m_bEnabled = true;
+			ApplyKeybind(tBind, tKeybind);
+
+			 
+			if (iBind == DEFAULT_BIND || bShared)
+			{
+				if (bShared)
+					fDetach();
+				tBind.m_sName = tVar.m_vNames.back();
+				tBind.m_vVars = { &tVar };
+				iBind = int(F::Binds.m_vBinds.size());
+				F::Binds.m_vBinds.push_back(tBind);
+				tVar[iBind] = true;
+			}
+			else
+				F::Binds.m_vBinds[iBind] = tBind;
+		}
+
+		F::Binds.SetVars(H::Entities.GetLocal(), H::Entities.GetWeapon(), false);
+	}
+
+	 
+	inline void FKeybind(ConfigVar<bool>& tVar, int iFlags = FKeybindEnum::None, bool* pHovered = nullptr)
+	{
+		 
+		if (CurrentBind != DEFAULT_BIND)
+		{
+			FToggle(tVar, iFlags & (FKeybindEnum::Left | FKeybindEnum::Right), pHovered);
+			return;
+		}
+
+		const int iDefaultMode = tVar.m_iFlags & KEYBIND_TOGGLE ? KeybindModeEnum::Toggle : KeybindModeEnum::HoldEnable;
+		Keybind_t tKeybind = { 0, tVar[DEFAULT_BIND] ? KeybindModeEnum::Always : iDefaultMode, true };
+		if (const int iBind = FindKeybind(tVar); iBind != DEFAULT_BIND)
+		{
+			const auto& tBind = F::Binds.m_vBinds[iBind];
+			tKeybind = { tBind.m_iKey, KeybindModeOf(tBind), tBind.m_iVisibility != BindVisibilityEnum::Hidden };
+		}
+
+		PushID(tVar.Name());
+		if (KeybindWidget(tVar.m_vNames.back(), tKeybind, tVar.Value, iFlags, iDefaultMode, ~0, true,
+			{ Vars::Menu::PrimaryKey[DEFAULT_BIND], Vars::Menu::SecondaryKey[DEFAULT_BIND] }, pHovered) && !Disabled)
+			WriteKeybind(tVar, tKeybind, iDefaultMode);
+		PopID();
+	}
 }

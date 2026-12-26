@@ -1,12 +1,12 @@
 //========= Copyright © 1996-2010, Valve LLC, All rights reserved. ============
-//
-// Purpose: utilities to decode/decrypt a ticket from the
-// ISteamUser::RequestEncryptedAppTicket, ISteamUser::GetEncryptedAppTicket API
-// 
-// To use: declare CSteamEncryptedAppTicket, then call BDecryptTicket
-// if BDecryptTicket returns true, other accessors are valid
-// 
-//=============================================================================
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
 #include "Steam_API.h"
 

@@ -40,7 +40,7 @@ struct PriorityLabel_t
 
 	bool m_bLabel = false;
 	bool m_bAssignable = true;
-	bool m_bLocked = false; // don't allow it to be removed
+	bool m_bLocked = false;  
 };
 
 Enum(NameType, None = 0, Local = 1 << 0, Friend = 1 << 1, Party = 1 << 2, Player = 1 << 3, Custom = 1 << 4, Privacy = Local | Friend | Party | Player);
@@ -113,8 +113,8 @@ public:
 
 	int GetPriority(uint32_t uAccountID, bool bCache = true);
 	int GetPriority(int iIndex, bool bCache = true);
-	PriorityLabel_t* GetSignificantTag(uint32_t uAccountID, int iMode = 1); // iMode: 0 - Priorities & Labels, 1 - Priorities, 2 - Labels
-	PriorityLabel_t* GetSignificantTag(int iIndex, int iMode = 1); // iMode: 0 - Priorities & Labels, 1 - Priorities, 2 - Labels
+	PriorityLabel_t* GetSignificantTag(uint32_t uAccountID, int iMode = 1);  
+	PriorityLabel_t* GetSignificantTag(int iIndex, int iMode = 1);  
 	bool IsIgnored(uint32_t uAccountID);
 	bool IsIgnored(int iIndex);
 	bool IsPrioritized(uint32_t uAccountID);

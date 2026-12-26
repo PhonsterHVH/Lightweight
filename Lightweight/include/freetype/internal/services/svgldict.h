@@ -25,11 +25,11 @@
 FT_BEGIN_HEADER
 
 
-  /*
-   * A service used to retrieve glyph names, as well as to find the index of
-   * a given glyph name in a font.
-   *
-   */
+   
+
+
+
+
 
 #define FT_SERVICE_ID_GLYPH_DICT  "glyph-dict"
 
@@ -48,7 +48,7 @@ FT_BEGIN_HEADER
   FT_DEFINE_SERVICE( GlyphDict )
   {
     FT_GlyphDict_GetNameFunc    get_name;
-    FT_GlyphDict_NameIndexFunc  name_index;  /* optional */
+    FT_GlyphDict_NameIndexFunc  name_index;   
   };
 
 
@@ -60,13 +60,13 @@ FT_BEGIN_HEADER
     get_name_, name_index_                                             \
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVGLDICT_H_ */
+#endif  
 
 
-/* END */
+ 

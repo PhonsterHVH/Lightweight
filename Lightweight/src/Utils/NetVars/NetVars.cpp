@@ -1,7 +1,7 @@
 #include "NetVars.h"
 
-// <Windows.h> #defines GetProp -> GetPropA, which would rename RecvTable::GetProp / CNetVars::GetProp.
-// Pull Windows in first and drop the macro BEFORE the SDK header declares RecvTable, so both keep their real name.
+ 
+ 
 #include <Windows.h>
 #ifdef GetProp
 	#undef GetProp

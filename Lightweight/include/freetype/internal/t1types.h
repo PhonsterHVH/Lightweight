@@ -31,44 +31,44 @@
 FT_BEGIN_HEADER
 
 
-  /*************************************************************************/
-  /*************************************************************************/
-  /*************************************************************************/
-  /***                                                                   ***/
-  /***                                                                   ***/
-  /***              REQUIRED TYPE1/TYPE2 TABLES DEFINITIONS              ***/
-  /***                                                                   ***/
-  /***                                                                   ***/
-  /*************************************************************************/
-  /*************************************************************************/
-  /*************************************************************************/
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
 
 
-  /**************************************************************************
-   *
-   * @struct:
-   *   T1_EncodingRec
-   *
-   * @description:
-   *   A structure modeling a custom encoding.
-   *
-   * @fields:
-   *   num_chars ::
-   *     The number of character codes in the encoding.  Usually 256.
-   *
-   *   code_first ::
-   *     The lowest valid character code in the encoding.
-   *
-   *   code_last ::
-   *     The highest valid character code in the encoding + 1. When equal to
-   *     code_first there are no valid character codes.
-   *
-   *   char_index ::
-   *     An array of corresponding glyph indices.
-   *
-   *   char_name ::
-   *     An array of corresponding glyph names.
-   */
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   typedef struct  T1_EncodingRecRec_
   {
     FT_Int       num_chars;
@@ -81,11 +81,11 @@ FT_BEGIN_HEADER
   } T1_EncodingRec, *T1_Encoding;
 
 
-  /* used to hold extra data of PS_FontInfoRec that
-   * cannot be stored in the publicly defined structure.
-   *
-   * Note these can't be blended with multiple-masters.
-   */
+   
+
+
+
+
   typedef struct  PS_FontExtraRec_
   {
     FT_UShort  fs_type;
@@ -95,10 +95,10 @@ FT_BEGIN_HEADER
 
   typedef struct  T1_FontRec_
   {
-    PS_FontInfoRec   font_info;         /* font info dictionary   */
-    PS_FontExtraRec  font_extra;        /* font info extra fields */
-    PS_PrivateRec    private_dict;      /* private dictionary     */
-    FT_String*       font_name;         /* top-level dictionary   */
+    PS_FontInfoRec   font_info;          
+    PS_FontExtraRec  font_extra;         
+    PS_PrivateRec    private_dict;       
+    FT_String*       font_name;          
 
     T1_EncodingType  encoding_type;
     T1_EncodingRec   encoding;
@@ -113,8 +113,8 @@ FT_BEGIN_HEADER
     FT_Hash          subrs_hash;
 
     FT_Int           num_glyphs;
-    FT_String**      glyph_names;       /* array of glyph names       */
-    FT_Byte**        charstrings;       /* array of glyph charstrings */
+    FT_String**      glyph_names;        
+    FT_Byte**        charstrings;        
     FT_UInt*         charstrings_len;
 
     FT_Byte          paint_type;
@@ -137,7 +137,7 @@ FT_BEGIN_HEADER
   } CID_SubrsRec, *CID_Subrs;
 
 
-  /* this structure is used to store the BlendDesignMap entry for an axis */
+   
   typedef struct  PS_DesignMap_
   {
     FT_Byte    num_points;
@@ -146,7 +146,7 @@ FT_BEGIN_HEADER
 
   } PS_DesignMapRec, *PS_DesignMap;
 
-  /* backward compatible definition */
+   
   typedef PS_DesignMapRec  T1_DesignMap;
 
 
@@ -169,33 +169,33 @@ FT_BEGIN_HEADER
 
     FT_BBox*         bboxes    [T1_MAX_MM_DESIGNS + 1];
 
-    /* since 2.3.0 */
+     
 
-    /* undocumented, optional: the default design instance;   */
-    /* corresponds to default_weight_vector --                */
-    /* num_default_design_vector == 0 means it is not present */
-    /* in the font and associated metrics files               */
+     
+     
+     
+     
     FT_UInt          default_design_vector[T1_MAX_MM_DESIGNS];
     FT_UInt          num_default_design_vector;
 
   } PS_BlendRec, *PS_Blend;
 
 
-  /* backward compatible definition */
+   
   typedef PS_BlendRec  T1_Blend;
 
 
-  /*************************************************************************/
-  /*************************************************************************/
-  /*************************************************************************/
-  /***                                                                   ***/
-  /***                                                                   ***/
-  /***                AFM FONT INFORMATION STRUCTURES                    ***/
-  /***                                                                   ***/
-  /***                                                                   ***/
-  /*************************************************************************/
-  /*************************************************************************/
-  /*************************************************************************/
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
 
   typedef struct  AFM_TrackKernRec_
   {
@@ -220,27 +220,27 @@ FT_BEGIN_HEADER
   {
     FT_Bool        IsCIDFont;
     FT_BBox        FontBBox;
-    FT_Fixed       Ascender;     /* optional, mind the zero */
-    FT_Fixed       Descender;    /* optional, mind the zero */
-    AFM_TrackKern  TrackKerns;   /* free if non-NULL */
+    FT_Fixed       Ascender;      
+    FT_Fixed       Descender;     
+    AFM_TrackKern  TrackKerns;    
     FT_UInt        NumTrackKern;
-    AFM_KernPair   KernPairs;    /* free if non-NULL */
+    AFM_KernPair   KernPairs;     
     FT_UInt        NumKernPair;
 
   } AFM_FontInfoRec, *AFM_FontInfo;
 
 
-  /*************************************************************************/
-  /*************************************************************************/
-  /*************************************************************************/
-  /***                                                                   ***/
-  /***                                                                   ***/
-  /***                ORIGINAL T1_FACE CLASS DEFINITION                  ***/
-  /***                                                                   ***/
-  /***                                                                   ***/
-  /*************************************************************************/
-  /*************************************************************************/
-  /*************************************************************************/
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
 
 
   typedef struct T1_FaceRec_*   T1_Face;
@@ -257,21 +257,21 @@ FT_BEGIN_HEADER
     FT_CharMapRec  charmaprecs[2];
     FT_CharMap     charmaps[2];
 
-    /* support for Multiple Masters fonts */
+     
     PS_Blend       blend;
 
-    /* undocumented, optional: indices of subroutines that express      */
-    /* the NormalizeDesignVector and the ConvertDesignVector procedure, */
-    /* respectively, as Type 2 charstrings; -1 if keywords not present  */
+     
+     
+     
     FT_Int         ndv_idx;
     FT_Int         cdv_idx;
 
-    /* undocumented, optional: has the same meaning as len_buildchar */
-    /* for Type 2 fonts; manipulated by othersubrs 19, 24, and 25    */
+     
+     
     FT_UInt        len_buildchar;
     FT_Long*       buildchar;
 
-    /* since version 2.1 - interface to PostScript hinter */
+     
     const void*    pshinter;
 
   } T1_FaceRec;
@@ -289,11 +289,11 @@ FT_BEGIN_HEADER
 #endif
     CID_Subrs        subrs;
 
-    /* since version 2.1 - interface to PostScript hinter */
+     
     void*            pshinter;
 
-    /* since version 2.1.8, but was originally positioned after `afm_data' */
-    FT_Byte*         binary_data; /* used if hex data has been converted */
+     
+    FT_Byte*         binary_data;  
     FT_Stream        cid_stream;
 
   } CID_FaceRec;
@@ -301,7 +301,7 @@ FT_BEGIN_HEADER
 
 FT_END_HEADER
 
-#endif /* T1TYPES_H_ */
+#endif  
 
 
-/* END */
+ 

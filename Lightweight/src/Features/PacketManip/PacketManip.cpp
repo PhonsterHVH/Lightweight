@@ -4,6 +4,8 @@
 #include "../Ticks/Ticks.h"
 #include "../Players/PlayerUtils.h"
 
+ 
+
 void CPacketManager::Begin(bool* pSendPacket)
 {
 	m_pSendPacket = pSendPacket;
@@ -28,6 +30,8 @@ void CPacketManager::Reset()
 
 int CPacketManager::GetMaxChokeTicks() const
 {
+	 
+	 
 	return std::clamp(F::Ticks.m_iMaxUsrCmdProcessTicks - F::Ticks.m_iShiftedTicks, 1, 22);
 }
 
@@ -64,6 +68,8 @@ void CPacketManager::ForceSend(bool bNextTick)
 			*m_pSendPacket = true;
 	}
 }
+
+ 
 
 static inline bool WorldVisible(const Vec3& vFrom, const Vec3& vTo)
 {
@@ -124,6 +130,8 @@ void CHeadshotThreat::UpdateVis(CTFPlayer* pLocal)
 {
 	m_bVisDone = true;
 
+	 
+	 
 	Vec3 vPositions[10];
 	bool bBuilt = false;
 
@@ -159,6 +167,7 @@ void CHeadshotThreat::UpdateVis(CTFPlayer* pLocal)
 		if (bSeen)
 			continue;
 
+		 
 		for (float flAng = -180.f; flAng < 180.f && !bSeen; flAng += 45.f)
 		{
 			const Vec3 vPoint = WorldPoint(vEye, flAng, 64.f);
@@ -186,6 +195,8 @@ int CHeadshotThreat::Get(CTFPlayer* pLocal, bool bCheatersOnly, bool bVisCheck)
 	return iCount;
 }
 
+ 
+
 static inline bool AntiAimCheck(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd)
 {
 	return F::AntiAim.YawOn() && F::AntiAim.ShouldRun(pLocal, pWeapon, pCmd) && !F::Ticks.m_bRecharge
@@ -198,6 +209,6 @@ void CPacketManip::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd
 
 	*pSendPacket = true;
 	F::FakeLag.Run(pLocal, pWeapon, pCmd, pSendPacket);
-	if (AntiAimCheck(pLocal, pWeapon, pCmd))
+	if (AntiAimCheck(pLocal, pWeapon, pCmd) && !F::PacketManager.ForcedSend())
 		*pSendPacket = false;
 }

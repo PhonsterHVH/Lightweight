@@ -16,13 +16,13 @@ struct PlayerInfo
 
 	struct PacketChoking_t
 	{
-		std::deque<int> m_vChokes = {}; // store last 3 choke counts
-		bool m_bInfract = false; // infract the user for choking?
+		std::deque<int> m_vChokes = {};  
+		bool m_bInfract = false;  
 	} m_PacketChoking;
 
 	struct AimFlicking_t
 	{
-		std::deque<AngleHistory_t> m_vAngles = {}; // store last 3 angles & if damage was dealt
+		std::deque<AngleHistory_t> m_vAngles = {};  
 	} m_AimFlicking;
 					
 	struct DuckSpeed_t

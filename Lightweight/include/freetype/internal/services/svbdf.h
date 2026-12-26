@@ -54,13 +54,13 @@ FT_BEGIN_HEADER
     get_charset_id_, get_property_                                       \
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVBDF_H_ */
+#endif  
 
 
-/* END */
+ 

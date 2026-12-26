@@ -146,7 +146,7 @@ void CChams::Store(CTFPlayer* pLocal)
 
 		if (pEntity->IsPlayer() && pEntity != pLocal && pGroup->m_iBacktrack & BacktrackEnum::Enabled && pGroup->m_tBacktrackChams(false)
 			&& (F::Backtrack.GetFakeLatency() || F::Backtrack.GetFakeInterp() > G::Lerp || F::Backtrack.GetWindow()))
-		{	// backtrack
+		{	 
 			auto pWeapon = H::Entities.GetWeapon();
 			if (pWeapon && (pGroup->m_iBacktrack & BacktrackEnum::Always || G::PrimaryWeaponType != EWeaponType::PROJECTILE))
 			{
@@ -165,7 +165,7 @@ void CChams::Store(CTFPlayer* pLocal)
 	Group_t* pGroup = nullptr;
 	if (F::FakeAngle.bDrawChams && F::FakeAngle.bBonesSetup
 		&& F::Groups.GetGroup(TargetsEnum::FakeAngle, pGroup) && pGroup->m_tChams(false))
-	{	// fakeangle
+	{	 
 		m_vEntities.emplace_back(pLocal, &pGroup->m_tChams, 1);
 	}
 }

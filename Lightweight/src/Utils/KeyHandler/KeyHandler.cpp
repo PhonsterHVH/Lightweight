@@ -9,17 +9,17 @@ void CKeyHandler::StoreKey(byte iKey, KeyStorage* pStorage)
 	if (!pStorage)
 		pStorage = &m_aKeyStorage[iKey];
 
-	// down
+	 
 	const bool bDown = iKey && GetAsyncKeyState(iKey) & 0x8000 && SDK::IsGameWindowInFocus();
 
-	// pressed
+	 
 	const bool bPressed = bDown && !pStorage->m_bIsDown;
 
-	// double click
+	 
 	const double dFloatTime = SDK::PlatFloatTime();
 	const bool bDouble = bPressed && dFloatTime < pStorage->m_dPressTime + 0.25;
 
-	// released
+	 
 	const bool bReleased = !bDown && pStorage->m_bIsDown;
 
 	pStorage->m_bIsDown = bDown;

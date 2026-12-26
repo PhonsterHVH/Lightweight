@@ -25,11 +25,11 @@
 FT_BEGIN_HEADER
 
 
-  /*
-   * A trivial service used to return the name of a face's font driver,
-   * according to the XFree86 nomenclature.  Note that the service data is a
-   * simple constant string pointer.
-   */
+   
+
+
+
+
 
 #define FT_SERVICE_ID_FONT_FORMAT  "font-format"
 
@@ -43,13 +43,13 @@ FT_BEGIN_HEADER
 #define FT_FONT_FORMAT_PFR       "PFR"
 #define FT_FONT_FORMAT_WINFNT    "Windows FNT"
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVFNTFMT_H_ */
+#endif  
 
 
-/* END */
+ 

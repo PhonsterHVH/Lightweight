@@ -160,7 +160,7 @@ void CGlow::Store(CTFPlayer* pLocal)
 	Group_t* pGroup = nullptr;
 	if (F::FakeAngle.bDrawChams && F::FakeAngle.bBonesSetup
 		&& F::Groups.GetGroup(TargetsEnum::FakeAngle, pGroup) && pGroup->m_tGlow())
-	{	// fakeangle
+	{	 
 		m_mEntities[pGroup->m_tGlow].emplace_back(pLocal, pGroup->m_tColor, 1);
 	}
 }
@@ -223,13 +223,13 @@ void CGlow::RenderBacktrack(const DrawModelState_t& pState, const ModelRenderInf
 	bool bDrawLast = m_iFlags & BacktrackEnum::Last;
 	bool bDrawFirst = m_iFlags & BacktrackEnum::First;
 
-	//float flOriginalBlend = I::RenderView->GetBlend();
+	 
 	auto fDrawModel = [&](Vec3& vOrigin, const DrawModelState_t& pState, const ModelRenderInfo_t& pInfo, matrix3x4* pBoneToWorld, float flBlend)
 	{
 		if (!SDK::IsOnScreen(pEntity, vOrigin))
 			return;
 
-		//I::RenderView->SetBlend(flBlend * flOriginalBlend);
+		 
 		static auto IVModelRender_DrawModelExecute = U::Hooks.m_mHooks["IVModelRender_DrawModelExecute"];
 		IVModelRender_DrawModelExecute->Call<void>(I::ModelRender, pState, pInfo, pBoneToWorld);
 	};
@@ -256,7 +256,7 @@ void CGlow::RenderBacktrack(const DrawModelState_t& pState, const ModelRenderInf
 				fDrawModel(pRecord->m_vOrigin, pState, pInfo, pRecord->m_aBones, flBlend);
 		}
 	}
-	//I::RenderView->SetBlend(flOriginalBlend);
+	 
 }
 void CGlow::RenderFakeAngle(const DrawModelState_t& pState, const ModelRenderInfo_t& pInfo)
 {
@@ -296,7 +296,7 @@ void CGlow::RenderViewmodel(void* rcx, int flags)
 
 	const int w = H::Draw.m_nScreenW, h = H::Draw.m_nScreenH;
 
-	pRenderContext->CullMode(MATERIAL_CULLMODE_CCW); // glow won't work properly with MATERIAL_CULLMODE_CW
+	pRenderContext->CullMode(MATERIAL_CULLMODE_CCW);  
 	FirstBegin(pRenderContext);
 	CBaseAnimating_InternalDrawModel->Call<int>(rcx, flags);
 	FirstEnd(pRenderContext);

@@ -555,7 +555,7 @@ namespace Math
 		return vProjection;
 	}
 
-	// note: not clamped
+	 
 	inline float FullFraction(const Vec3& vDir, const CGameTrace& trace)
 	{
 		if (!trace.DidHit() || FNV1A::Hash32(trace.surface.name) == FNV1A::Hash32Const("**displacement**"))

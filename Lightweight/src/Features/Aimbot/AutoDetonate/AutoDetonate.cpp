@@ -68,7 +68,7 @@ Vec3 CAutoDetonate::GetOrigin(CBaseEntity* pProjectile, EntityEnum::EntityEnum e
 	Vec3 vOrigin = SDK::PredictOrigin(pProjectile->m_vecOrigin(), pProjectile->GetAbsVelocity(), flLatency);
 
 	if (eGroup == EntityEnum::LocalStickies)
-	{	// why is this even a thing?
+	{	 
 		CGameTrace trace = {};
 		CTraceFilterWorldAndPropsOnly filter = {};
 
@@ -82,7 +82,7 @@ Vec3 CAutoDetonate::GetOrigin(CBaseEntity* pProjectile, EntityEnum::EntityEnum e
 
 bool CAutoDetonate::CheckEntity(CBaseEntity* pEntity, CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, CBaseEntity* pProjectile, float flRadius, Vec3 vOrigin)
 {
-	// CEntitySphereQuery actually does a box test so we need to make sure the distance is less than the radius first
+	 
 	Vec3 vPos; pEntity->m_Collision()->CalcNearestPoint(vOrigin, &vPos);
 	float flRadiusSqr = powf(flRadius, 2);
 	if (vOrigin.DistToSqr(vPos) > flRadiusSqr)

@@ -60,6 +60,17 @@ static inline void GetBinds(int iParent, CTFPlayer* pLocal, CTFWeaponBase* pWeap
 			{
 			case BindEnum::Key:
 			{
+				if (tBind.m_iInfo == BindEnum::KeyEnum::Always)
+				{
+					tBind.m_bActive = true;
+					break;
+				}
+				if (!tBind.m_iKey)  
+				{
+					tBind.m_bActive = false;
+					break;
+				}
+
 				bool bKey = false;
 				switch (tBind.m_iInfo)
 				{
@@ -67,7 +78,7 @@ static inline void GetBinds(int iParent, CTFPlayer* pLocal, CTFWeaponBase* pWeap
 				case BindEnum::KeyEnum::Toggle: bKey = U::KeyHandler.Pressed(tBind.m_iKey, false, &tBind.m_tKeyStorage); break;
 				case BindEnum::KeyEnum::DoubleClick: bKey = U::KeyHandler.Double(tBind.m_iKey, false, &tBind.m_tKeyStorage); break;
 				}
-				bKey &= !s_bUI || s_bMenu && (!F::Menu.m_bWindowHovered || tBind.m_iKey != VK_LBUTTON && tBind.m_iKey != VK_RBUTTON); // allow in menu
+				bKey &= !s_bUI || s_bMenu && (!F::Menu.m_bWindowHovered || tBind.m_iKey != VK_LBUTTON && tBind.m_iKey != VK_RBUTTON);  
 
 				switch (tBind.m_iInfo)
 				{
@@ -201,7 +212,7 @@ void CBinds::Run()
 	auto pWeapon = H::Entities.GetWeapon();
 
 	for (auto& tBind : m_vBinds)
-	{	// don't delay inputs for binds
+	{	 
 		if (tBind.m_iType != BindEnum::Key)
 			continue;
 
@@ -223,7 +234,7 @@ void CBinds::Run()
 	SetVars(pLocal, pWeapon);
 
 	for (auto& tBind : m_vBinds)
-	{	// clear inputs for binds
+	{	 
 		if (tBind.m_iType != BindEnum::Key)
 			continue;
 

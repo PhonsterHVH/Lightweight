@@ -33,8 +33,8 @@ void CRender::Render(IDirect3DDevice9* pDevice)
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
 
-	// This consumes only a prepared screen-space snapshot. Entity access and
-	// projection are performed earlier on the VGUI/game thread.
+	 
+	 
 	F::OffscreenArrows.Draw();
 
 	F::Menu.Render();
@@ -68,7 +68,7 @@ void CRender::LoadColors()
 	colors[ImGuiCol_FrameBgHovered] = Background1p5L;
 	colors[ImGuiCol_FrameBgActive] = Background1p5;
 	colors[ImGuiCol_Header] = {};
-	colors[ImGuiCol_HeaderHovered] = { Background1p5L.Value.x * 1.1f, Background1p5L.Value.y * 1.1f, Background1p5L.Value.z * 1.1f, Background1p5.Value.w }; // divd by 1.1
+	colors[ImGuiCol_HeaderHovered] = { Background1p5L.Value.x * 1.1f, Background1p5L.Value.y * 1.1f, Background1p5L.Value.z * 1.1f, Background1p5.Value.w };  
 	colors[ImGuiCol_HeaderActive] = Background1p5;
 	colors[ImGuiCol_ModalWindowDimBg] = { Background0.Value.x, Background0.Value.y, Background0.Value.z, 0.4f };
 	colors[ImGuiCol_PopupBg] = Background1p5L;
@@ -98,7 +98,7 @@ void CRender::LoadFonts()
 	FontRegular = io.Fonts->AddFontFromFileTTF(R"(C:\Windows\Fonts\verdana.ttf)", H::Draw.Scale(13), &tFontConfig);
 	FontBold = io.Fonts->AddFontFromFileTTF(R"(C:\Windows\Fonts\verdanab.ttf)", H::Draw.Scale(13), &tFontConfig);
 	FontLarge = io.Fonts->AddFontFromFileTTF(R"(C:\Windows\Fonts\verdana.ttf)", H::Draw.Scale(14), &tFontConfig);
-	FontMono = io.Fonts->AddFontFromFileTTF(R"(C:\Windows\Fonts\cour.ttf)", H::Draw.Scale(16), &tFontConfig); // windows mono font installed by default
+	FontMono = io.Fonts->AddFontFromFileTTF(R"(C:\Windows\Fonts\cour.ttf)", H::Draw.Scale(16), &tFontConfig);  
 #else
 	FontSmall = io.Fonts->AddFontFromMemoryCompressedTTF(RobotoMedium_compressed_data, RobotoMedium_compressed_size, H::Draw.Scale(12), &tFontConfig);
 	FontRegular = io.Fonts->AddFontFromMemoryCompressedTTF(RobotoMedium_compressed_data, RobotoMedium_compressed_size, H::Draw.Scale(13), &tFontConfig);
@@ -145,7 +145,7 @@ void CRender::Initialize(IDirect3DDevice9* pDevice)
 	ImGui_ImplDX9_Init(pDevice);
 
 	auto& io = ImGui::GetIO();
-	//io.IniFilename = nullptr;
+	 
 	io.LogFilename = nullptr;
 
 	LoadFonts();

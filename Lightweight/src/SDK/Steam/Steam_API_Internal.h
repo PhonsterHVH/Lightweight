@@ -1,11 +1,11 @@
 //====== Copyright Valve Corporation, All rights reserved. ====================
-//
-// Internal implementation details of the steamworks SDK.
-//
-// You should be able to figure out how to use the SDK by reading
-// Steam_API_Common.h, and should not need to understand anything in here.
-// 
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
 #ifdef STEAM_CALLBACK_BEGIN
 #error "This file should only be included from Steam_API_Common.h"
@@ -13,7 +13,7 @@
 
 #include <string.h>
 
-// Internal functions used to locate/create interfaces
+ 
 S_API HSteamPipe S_CALLTYPE SteamAPI_GetHSteamPipe();
 S_API HSteamUser S_CALLTYPE SteamAPI_GetHSteamUser();
 S_API HSteamPipe S_CALLTYPE SteamGameServer_GetHSteamPipe();
@@ -23,13 +23,13 @@ S_API void *S_CALLTYPE SteamInternal_CreateInterface( const char *ver );
 S_API void *S_CALLTYPE SteamInternal_FindOrCreateUserInterface( HSteamUser hSteamUser, const char *pszVersion );
 S_API void *S_CALLTYPE SteamInternal_FindOrCreateGameServerInterface( HSteamUser hSteamUser, const char *pszVersion );
 
-// Macro used to define a type-safe accessor that will always return the version
-// of the interface of the *header file* you are compiling with!  We also bounce
-// through a safety function that checks for interfaces being created or destroyed.
-//
-// SteamInternal_ContextInit takes a base pointer for the equivalent of
-// struct { void (*pFn)(void* pCtx); uintptr_t counter; void *ptr; }
-// Do not change layout or add non-pointer aligned data!
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 #define STEAM_DEFINE_INTERFACE_ACCESSOR( type, name, expr, kind, version ) \
 	inline void S_CALLTYPE SteamInternal_Init_ ## name( type *p ) { *p = (type)( expr ); } \
 	STEAM_CLANG_ATTR( "interface_accessor_kind:" kind ";interface_accessor_version:" version ";" ) \
@@ -43,14 +43,14 @@ S_API void *S_CALLTYPE SteamInternal_FindOrCreateGameServerInterface( HSteamUser
 #define STEAM_DEFINE_GAMESERVER_INTERFACE_ACCESSOR( type, name, version ) \
 	STEAM_DEFINE_INTERFACE_ACCESSOR( type, name, SteamInternal_FindOrCreateGameServerInterface( SteamGameServer_GetHSteamUser(), version ), "gameserver", version )
 
-//
-// Internal stuff used for the standard, higher-level callback mechanism
-//
+ 
+ 
+ 
 
-// Internal functions used by the utility CCallback objects to receive callbacks
+ 
 S_API void S_CALLTYPE SteamAPI_RegisterCallback( class CCallbackBase *pCallback, int iCallback );
 S_API void S_CALLTYPE SteamAPI_UnregisterCallback( class CCallbackBase *pCallback );
-// Internal functions used by the utility CCallResult objects to receive async call results
+ 
 S_API void S_CALLTYPE SteamAPI_RegisterCallResult( class CCallbackBase *pCallback, SteamAPICall_t hAPICall );
 S_API void S_CALLTYPE SteamAPI_UnregisterCallResult( class CCallbackBase *pCallback, SteamAPICall_t hAPICall );
 
@@ -122,7 +122,7 @@ inline CCallResult<T, P>::~CCallResult()
 template< class T, class P >
 inline void CCallResult<T, P>::Run( void *pvParam )
 {
-	m_hAPICall = k_uAPICallInvalid; // caller unregisters for us
+	m_hAPICall = k_uAPICallInvalid;  
 	(m_pObj->*m_Func)((P *)pvParam, false);
 }
 
@@ -131,7 +131,7 @@ inline void CCallResult<T, P>::Run( void *pvParam, bool bIOFailure, SteamAPICall
 {
 	if ( hSteamAPICall == m_hAPICall )
 	{
-		m_hAPICall = k_uAPICallInvalid; // caller unregisters for us
+		m_hAPICall = k_uAPICallInvalid;  
 		(m_pObj->*m_Func)((P *)pvParam, bIOFailure);
 	}
 }
@@ -158,14 +158,14 @@ inline void CCallback< T, P, bGameserver >::Register( T *pObj, func_t func )
 
 	m_pObj = pObj;
 	m_Func = func;
-	// SteamAPI_RegisterCallback sets k_ECallbackFlagsRegistered
+	 
 	SteamAPI_RegisterCallback( this, P::k_iCallback );
 }
 
 template< class T, class P, bool bGameserver >
 inline void CCallback< T, P, bGameserver >::Unregister()
 {
-	// SteamAPI_UnregisterCallback removes k_ECallbackFlagsRegistered
+	 
 	SteamAPI_UnregisterCallback( this );
 }
 
@@ -175,10 +175,10 @@ inline void CCallback< T, P, bGameserver >::Run( void *pvParam )
 	(m_pObj->*m_Func)((P *)pvParam);
 }
 
-#endif // #ifndef API_GEN
+#endif  
 
-// structure that contains client callback data
-// see callbacks documentation for more details
+ 
+ 
 #if defined( VALVE_CALLBACK_PACK_SMALL )
 #pragma pack( push, 4 )
 #elif defined( VALVE_CALLBACK_PACK_LARGE )
@@ -187,17 +187,17 @@ inline void CCallback< T, P, bGameserver >::Run( void *pvParam )
 #error Steam_API_Common.h should define VALVE_CALLBACK_PACK_xxx
 #endif 
 
-/// Internal structure used in manual callback dispatch
+ 
 struct CallbackMsg_t
 {
-	HSteamUser m_hSteamUser; // Specific user to whom this callback applies.
-	int m_iCallback; // Callback identifier.  (Corresponds to the k_iCallback enum in the callback structure.)
-	uint8 *m_pubParam; // Points to the callback structure
-	int m_cubParam; // Size of the data pointed to by m_pubParam
+	HSteamUser m_hSteamUser;  
+	int m_iCallback;  
+	uint8 *m_pubParam;  
+	int m_cubParam;  
 };
 #pragma pack( pop )
 
-// Macros to define steam callback structures.  Used internally for debugging
+ 
 #ifdef STEAM_CALLBACK_INSPECTION_ENABLED
 	#include "../../clientdll/steam_api_callback_inspection.h"
 #else
@@ -207,7 +207,7 @@ struct CallbackMsg_t
 	#define STEAM_CALLBACK_END(nArgs) };
 #endif
 
-// Forward declare all of the Steam interfaces.  (Do we really need to do this?)
+ 
 class ISteamClient;
 class ISteamUser;
 class ISteamGameServer;
@@ -238,13 +238,13 @@ class ISteamInput;
 class ISteamParties;
 class ISteamRemotePlay;
 
-// Forward declare types
+ 
 struct SteamNetworkingIdentity;
 
-//-----------------------------------------------------------------------------
-// Purpose: Base values for callback identifiers, each callback must
-//			have a unique ID.
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
+ 
 enum { k_iSteamUserCallbacks = 100 };
 enum { k_iSteamGameServerCallbacks = 200 };
 enum { k_iSteamFriendsCallbacks = 300 };
@@ -266,7 +266,7 @@ enum { k_iSteam2AsyncCallbacks = 1900 };
 enum { k_iSteamGameStatsCallbacks = 2000 };
 enum { k_iSteamHTTPCallbacks = 2100 };
 enum { k_iSteamScreenshotsCallbacks = 2300 };
-// NOTE: 2500-2599 are reserved
+ 
 enum { k_iSteamStreamLauncherCallbacks = 2600 };
 enum { k_iSteamControllerCallbacks = 2800 };
 enum { k_iSteamUGCCallbacks = 3400 };
@@ -284,10 +284,10 @@ enum { k_iSteamPartiesCallbacks = 5300 };
 enum { k_iSteamSTARCallbacks = 5500 };
 enum { k_iSteamRemotePlayCallbacks = 5700 };
 enum { k_iSteamChatCallbacks = 5900 };
-// NOTE: Internal "IClientXxx" callback IDs go in clientenums.h
+ 
 
-// Macros used to annotate various Steamworks interfaces to generate the
-// flat API
+ 
+ 
 #ifdef API_GEN
 # define STEAM_CLANG_ATTR(ATTR) __attribute__((annotate( ATTR )))
 #else
@@ -308,18 +308,18 @@ enum { k_iSteamChatCallbacks = 5900 };
 #define STEAM_CALL_BACK(RESULT_TYPE) STEAM_CLANG_ATTR("callback:" #RESULT_TYPE ";")
 #define STEAM_FLAT_NAME(NAME) STEAM_CLANG_ATTR("flat_name:" #NAME ";")
 
-// CSteamAPIContext encapsulates the Steamworks API global accessors into
-// a single object.
-//
-// DEPRECATED: Used the global interface accessors instead!
-//
-// This will be removed in a future iteration of the SDK
+ 
+ 
+ 
+ 
+ 
+ 
 class CSteamAPIContext
 {
 public:
 	CSteamAPIContext() { Clear(); }
 	inline void Clear() { memset( this, 0, sizeof(*this) ); }
-	inline bool Init(); // NOTE: This is defined in Steam_API.h, to avoid this file having to include everything
+	inline bool Init();  
 	ISteamClient*		SteamClient() const					{ return m_pSteamClient; }
 	ISteamUser*			SteamUser() const					{ return m_pSteamUser; }
 	ISteamFriends*		SteamFriends() const				{ return m_pSteamFriends; }
@@ -374,7 +374,7 @@ class CSteamGameServerAPIContext
 public:
 	CSteamGameServerAPIContext() { Clear(); }
 	inline void Clear() { memset( this, 0, sizeof(*this) ); }
-	inline bool Init(); // NOTE: This is defined in Steam_Gameserver.h, to avoid this file having to include everything
+	inline bool Init();  
 
 	ISteamClient *SteamClient() const					{ return m_pSteamClient; }
 	ISteamGameServer *SteamGameServer() const			{ return m_pSteamGameServer; }

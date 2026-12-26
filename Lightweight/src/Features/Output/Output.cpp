@@ -24,7 +24,7 @@ static inline void OutputInfo(int iFlags, const char* sName,
 		SDK::Output(Vars::Menu::CheatTag.Value.c_str(), sColor, tColor, iTo, nullptr, MB_NONE, "", "");
 }
 
-// Event info
+ 
 void COutput::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 {
 	if (uHash == FNV1A::Hash32Const("game_newmap"))
@@ -38,7 +38,7 @@ void COutput::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 
 	switch (uHash)
 	{
-	case FNV1A::Hash32Const("vote_cast"): // Voting
+	case FNV1A::Hash32Const("vote_cast"):  
 	{
 		if (!(Vars::Logging::Logs.Value & Vars::Logging::LogsEnum::VoteCast))
 			return;
@@ -63,7 +63,7 @@ void COutput::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 
 		return;
 	}
-	case FNV1A::Hash32Const("player_changeclass"): // Class change
+	case FNV1A::Hash32Const("player_changeclass"):  
 	{
 		if (!(Vars::Logging::Logs.Value & Vars::Logging::LogsEnum::ClassChanges))
 			return;
@@ -75,7 +75,7 @@ void COutput::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 
 		auto pResource = H::Entities.GetResource();
 		if (!pResource || pResource->IsFakePlayer(iIndex))
-			return; // dont spam chat by giving class changes for bots
+			return;  
 
 		auto sName = F::PlayerUtils.GetPlayerName(iIndex, pResource->GetName(iIndex));
 		bool bSameTeam = pEntity->As<CTFPlayer>()->m_iTeamNum() == pLocal->m_iTeamNum();
@@ -87,7 +87,7 @@ void COutput::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 
 		return;
 	}
-	case FNV1A::Hash32Const("player_hurt"): // Damage
+	case FNV1A::Hash32Const("player_hurt"):  
 	{
 		if (!(Vars::Logging::Logs.Value & Vars::Logging::LogsEnum::Damage))
 			return;
@@ -120,7 +120,7 @@ void COutput::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 
 		return;
 	}
-	case FNV1A::Hash32Const("player_connect_client"): // tags/alias (player join)
+	case FNV1A::Hash32Const("player_connect_client"):  
 	{
 		if (!(Vars::Logging::Logs.Value & Vars::Logging::LogsEnum::Tags) && !(Vars::Logging::Logs.Value & Vars::Logging::LogsEnum::Aliases) || m_bInfoOnJoin)
 			return;
@@ -134,7 +134,7 @@ void COutput::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 		{
 			sID.replace(0, 5, ""); sID.pop_back();
 			uint32_t uAccountID = std::stoul(sID);
-			if (H::Entities.InParty(uAccountID)) // ignore party
+			if (H::Entities.InParty(uAccountID))  
 				return;
 
 			auto sName = pEvent->GetString("name");
@@ -144,7 +144,7 @@ void COutput::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 
 		return;
 	}
-	case FNV1A::Hash32Const("player_spawn"): // tags/alias (local join)
+	case FNV1A::Hash32Const("player_spawn"):  
 	{
 		if (!(Vars::Logging::Logs.Value & (1 << 5)) && !(Vars::Logging::Logs.Value & (1 << 6)) || !m_bInfoOnJoin)
 			return;
@@ -158,7 +158,7 @@ void COutput::Event(IGameEvent* pEvent, uint32_t uHash, CTFPlayer* pLocal)
 	}
 }
 
-// Vote start
+ 
 void COutput::UserMessage(bf_read& msgData)
 {
 	if (!(Vars::Logging::Logs.Value & Vars::Logging::LogsEnum::VoteStart))
@@ -173,11 +173,11 @@ void COutput::UserMessage(bf_read& msgData)
 		return;
 
 	int iTeam = msgData.ReadByte();
-	/*int iVoteID =*/ msgData.ReadLong();
+	  msgData.ReadLong();
 	int iCaller = msgData.ReadByte();
 	char sIssue[256]; msgData.ReadString(sIssue, sizeof(sIssue));
 	char sParam[256]; msgData.ReadString(sParam, sizeof(sParam));
-	/*bool bYesNo =*/ msgData.ReadOneBit();
+	  msgData.ReadOneBit();
 	int iTarget = msgData.ReadByte();
 	msgData.Seek(0);
 	if (!iCaller || !iTarget)
@@ -200,7 +200,7 @@ void COutput::UserMessage(bf_read& msgData)
 	);
 }
 
-// Move
+ 
 void COutput::Move()
 {
 	if (m_bInfoOnJoin && I::EngineClient->IsPlayingDemo() && I::EngineClient->IsConnected() && I::EngineClient->IsInGame())
@@ -210,7 +210,7 @@ void COutput::Move()
 	}
 }
 
-// Cheat detection
+ 
 void COutput::CheatDetection(const char* sName, const char* sAction, const char* sReason)
 {
 	if (!(Vars::Logging::Logs.Value & Vars::Logging::LogsEnum::CheatDetection))
@@ -223,7 +223,7 @@ void COutput::CheatDetection(const char* sName, const char* sAction, const char*
 	);
 }
 
-// Info
+ 
 bool COutput::AllInfoOnJoin()
 {
 	auto pResource = H::Entities.GetResource();
@@ -233,7 +233,7 @@ bool COutput::AllInfoOnJoin()
 	for (int n = 1; n <= I::EngineClient->GetMaxClients(); n++)
 	{
 		if (!pResource->m_bValid(n) || !pResource->m_bConnected(n) || pResource->IsFakePlayer(n) || n == I::EngineClient->GetLocalPlayer()
-			|| H::Entities.InParty(n)) // ignore party
+			|| H::Entities.InParty(n))  
 			continue;
 
 		auto sName = pResource->m_szName(n);
@@ -252,7 +252,7 @@ void COutput::InfoOnJoin(const char* sName, uint32_t uAccountID)
 	AliasOnJoin(sName, uAccountID);
 }
 
-// Tags
+ 
 void COutput::TagsOnJoin(const char* sName, uint32_t uAccountID)
 {
 	if (!(Vars::Logging::Logs.Value & Vars::Logging::LogsEnum::Tags))
@@ -324,7 +324,7 @@ void COutput::TagsChanged(const char* sName, const char* sAction, const char* sC
 	);
 }
 
-// Aliases
+ 
 void COutput::AliasOnJoin(const char* sName, uint32_t uAccountID)
 {
 	if (!(Vars::Logging::Logs.Value & Vars::Logging::LogsEnum::Aliases))

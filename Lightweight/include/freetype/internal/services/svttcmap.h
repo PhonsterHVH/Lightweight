@@ -16,8 +16,8 @@
  *
  */
 
-/* Development of this service is support of
-   Information-technology Promotion Agency, Japan. */
+ 
+
 
 #ifndef SVTTCMAP_H_
 #define SVTTCMAP_H_
@@ -32,28 +32,28 @@ FT_BEGIN_HEADER
 #define FT_SERVICE_ID_TT_CMAP  "tt-cmaps"
 
 
-  /**************************************************************************
-   *
-   * @struct:
-   *   TT_CMapInfo
-   *
-   * @description:
-   *   A structure used to store TrueType/sfnt specific cmap information
-   *   which is not covered by the generic @FT_CharMap structure.  This
-   *   structure can be accessed with the @FT_Get_TT_CMap_Info function.
-   *
-   * @fields:
-   *   language ::
-   *     The language ID used in Mac fonts.  Definitions of values are in
-   *     `ttnameid.h`.
-   *
-   *   format ::
-   *     The cmap format.  OpenType 1.6 defines the formats 0 (byte encoding
-   *     table), 2~(high-byte mapping through table), 4~(segment mapping to
-   *     delta values), 6~(trimmed table mapping), 8~(mixed 16-bit and 32-bit
-   *     coverage), 10~(trimmed array), 12~(segmented coverage), 13~(last
-   *     resort font), and 14 (Unicode Variation Sequences).
-   */
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   typedef struct  TT_CMapInfo_
   {
     FT_ULong  language;
@@ -79,12 +79,12 @@ FT_BEGIN_HEADER
     get_cmap_info_                                              \
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
-#endif /* SVTTCMAP_H_ */
+#endif  
 
 
-/* END */
+ 

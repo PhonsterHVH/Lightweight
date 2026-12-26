@@ -280,7 +280,7 @@ PriorityLabel_t* CPlayerlistUtils::GetSignificantTag(uint32_t uAccountID, int iM
 
 	std::sort(vTags.begin(), vTags.end(), [&](const PriorityLabel_t* a, const PriorityLabel_t* b) -> bool
 	{
-		// sort by priority if unequal
+		 
 		if (a->m_iPriority != b->m_iPriority)
 			return a->m_iPriority > b->m_iPriority;
 

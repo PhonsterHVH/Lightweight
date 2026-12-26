@@ -183,7 +183,7 @@ void CTicks::Move(float accumulated_extra_samples, bool bFinalTick)
 	}
 
 	m_iShiftedGoal = std::clamp(m_iShiftedGoal, 0, m_iMaxShift);
-	if (m_iShiftedTicks > m_iShiftedGoal) // normal use/doubletap/teleport
+	if (m_iShiftedTicks > m_iShiftedGoal)  
 	{
 		m_iShiftStart = m_iShiftedTicks - 1;
 		m_bShifted = false;
@@ -200,7 +200,7 @@ void CTicks::Move(float accumulated_extra_samples, bool bFinalTick)
 
 		m_bDoubletap = m_bWarp = false;
 	}
-	else // else recharge, run once if we have any choked ticks
+	else  
 	{
 		if (I::ClientState->chokedcommands)
 			MoveFunc(accumulated_extra_samples, bFinalTick);
@@ -264,7 +264,7 @@ void CTicks::ManagePacket(CUserCmd* pCmd, bool* pSendPacket)
 	if (!m_bDoubletap && !m_bWarp && !m_bSpeedhack)
 	{
 		static bool bWasSet = false;
-		bool bCanChoke = CanChoke(true); // failsafe
+		bool bCanChoke = CanChoke(true);  
 		if (G::PSilentAngles && bCanChoke)
 			*pSendPacket = false, bWasSet = true;
 		else if (bWasSet || !bCanChoke)
@@ -283,7 +283,7 @@ void CTicks::ManagePacket(CUserCmd* pCmd, bool* pSendPacket)
 		}
 
 		*pSendPacket = m_iShiftedGoal == m_iShiftedTicks;
-		if (I::ClientState->chokedcommands >= 21) // prevent overchoking
+		if (I::ClientState->chokedcommands >= 21)  
 			*pSendPacket = true;
 	}
 }
@@ -402,8 +402,8 @@ Vec3* CTicks::GetShootAngle()
 }
 
 bool CTicks::IsTimingUnsure()
-{	// actually knowing when we'll shoot would be better than this, but this is fine for now
-	return m_bTimingUnsure || m_bSpeedhack /*|| m_bWarp*/;
+{	 
+	return m_bTimingUnsure || m_bSpeedhack  ;
 }
 
 void CTicks::Draw(CTFPlayer* pLocal)

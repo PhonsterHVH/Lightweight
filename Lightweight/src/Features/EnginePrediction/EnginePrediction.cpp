@@ -3,7 +3,7 @@
 #include "../Ticks/Ticks.h"
 #include "../Simulation/MovementSimulation/MovementSimulation.h"
 
-// account for interp and origin compression when simulating local player
+ 
 void CEnginePrediction::AdjustPlayers(CBaseEntity* pLocal)
 {
 	m_mRestore.clear();

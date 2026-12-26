@@ -5,17 +5,17 @@
 #include <unordered_map>
 #include <string>
 
-// One hooked game function. Created automatically by MAKE_HOOK (see HookList.cpp) and registered in U::Hooks.
+ 
 class CHook
 {
 public:
-	void* m_pOriginal = nullptr;   // trampoline to the REAL game function (filled in by MinHook)
-	void* m_pInitFunc = nullptr;   // Hooks::<name>::Init - installs this hook when called
+	void* m_pOriginal = nullptr;    
+	void* m_pInitFunc = nullptr;    
 
 public:
 	CHook(const std::string& sName, void* pInitFunc);
 
-	// pSrc = game function to patch, pDst = our replacement
+	 
 	inline void Create(void* pSrc, void* pDst)
 	{
 		MH_CreateHook(pSrc, pDst, &m_pOriginal);
@@ -34,10 +34,10 @@ public:
 	}
 };
 
-// MAKE_HOOK(name, address, returnType, args...)
-//   Declares namespace Hooks::name with: Hook (registry entry), FN (function-pointer type), Func (our replacement),
-//   and Init (patches `address` to jump to Func). Written as the head of a function: the body follows the macro.
-// The DEBUG_HOOKS variant additionally adds a menu toggle per hook (DEBUG_RETURN uses it).
+ 
+ 
+ 
+ 
 #ifndef DEBUG_HOOKS
 	#define MAKE_HOOK(name, address, type, ...) \
 	namespace Hooks \
@@ -82,26 +82,26 @@ public:
 			return CALL_ORIGINAL(__VA_ARGS__);
 #endif
 
-// Inside a hook body: calls the original game function with the same arguments.
+ 
 #define CALL_ORIGINAL Hook.As<FN>()
 
-// Owns every registered hook: installs them all at startup and removes them on unload.
+ 
 class CHooks
 {
 private:
 	bool m_bFailed = false;
 
 public:
-	std::unordered_map<std::string, CHook*> m_mHooks = {};   // filled by CHook constructors before Initialize() runs
+	std::unordered_map<std::string, CHook*> m_mHooks = {};    
 
 public:
-	bool Initialize();   // MinHook init -> WndProc subclass -> Init() every hook -> enable all
-	bool Unload();       // restore all original bytes + window procedure
+	bool Initialize();    
+	bool Unload();        
 };
 
 ADD_FEATURE_CUSTOM(CHooks, Hooks, U);
 
-// Subclassed game window procedure: forwards input to ImGui while the menu is open (defined in HookList.cpp).
+ 
 namespace WndProc
 {
 	inline HWND hwWindow;

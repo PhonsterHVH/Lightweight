@@ -152,6 +152,9 @@ public:
 #define NOSAVE (1 << 30)
 #define NOBIND (1 << 29)
 #define DEBUGVAR (1 << 28)
+#define NOUNBIND (1 << 27)  
+#define KEYBIND (1 << 26)  
+#define KEYBIND_TOGGLE (1 << 25)  
 
 #define SLIDER_CLAMP (1 << 2)
 #define SLIDER_MIN (1 << 3)
@@ -168,8 +171,8 @@ NAMESPACE_BEGIN(Vars)
 	NAMESPACE_BEGIN(Menu)
 		CVar(CheatTitle, "Cheat title", std::string("Lightweight"), VISUAL | DROPDOWN_AUTOUPDATE);
 		CVar(CheatTag, "Cheat tag", std::string("[Lightweight]"), VISUAL);
-		CVar(PrimaryKey, "Primary key", VK_INSERT, NOBIND);
-		CVar(SecondaryKey, "Secondary key", VK_F3, NOBIND);
+		CVar(PrimaryKey, "Menu toggle", VK_INSERT, NOBIND | NOUNBIND);
+		CVar(SecondaryKey, "Menu toggle (alt)", VK_F3, NOBIND | NOUNBIND);
 
 		CVar(BindWindow, "Bind window", true);
 		CVar(BindWindowTitle, "Bind window title", true);
@@ -429,7 +432,7 @@ NAMESPACE_BEGIN(Vars)
 	NAMESPACE_END(Aimbot)
 
 	NAMESPACE_BEGIN(CritHack, Crit Hack)
-		CVar(ForceCrits, "Force crits", false);
+		CVar(ForceCrits, "Force crits", false, KEYBIND);
 		CVar(AvoidRandomCrits, "Avoid random crits", false);
 		CVar(AlwaysMeleeCrit, "Always melee crit", false);
 		CVar(CritEffects, "Crit effects", false);
@@ -474,7 +477,7 @@ NAMESPACE_BEGIN(Vars)
 	NAMESPACE_END(FakeLag)
 
 	NAMESPACE_BEGIN(AutoPeek, Auto Peek)
-		CVar(Enabled, VA_LIST("Enabled", "Auto peek"), false);
+		CVar(Enabled, VA_LIST("Enabled", "Auto peek"), false, KEYBIND);
 	NAMESPACE_END(AutoPeek)
 
 	NAMESPACE_BEGIN(Speedhack)
@@ -483,31 +486,35 @@ NAMESPACE_BEGIN(Vars)
 
 	NAMESPACE_BEGIN(AntiAim, Antiaim)
 		CVar(Enabled, VA_LIST("Enabled", "Antiaim enabled"), false);
+		CVarEnum(Threat, VA_LIST("Threat gate", "Antiaim threat gate"), 0, NONE, nullptr,
+			VA_LIST("Off", "Headshot threat", "Visible threat", "Cheater threat", "Visible cheater"),
+			Off, Any, AnyVisible, Cheaters, CheatersVisible);
 		CVarEnum(PitchReal, "Real pitch", 0, NONE, nullptr,
-			VA_LIST("None", "Up", "Down", "Zero", "Jitter", "Reverse jitter"),
-			None, Up, Down, Zero, Jitter, ReverseJitter);
+			VA_LIST("None", "Up", "Down", "Zero", "Jitter", "Reverse jitter", "Auto"),
+			None, Up, Down, Zero, Jitter, ReverseJitter, Auto);
 		CVarEnum(PitchFake, "Fake pitch", 0, NONE, nullptr,
 			VA_LIST("None", "Up", "Down", "Jitter", "Reverse jitter"),
 			None, Up, Down, Jitter, ReverseJitter);
-		Enum(Yaw, Forward, Left, Right, Backwards, Edge, Jitter, Spin);
+		Enum(Yaw, Offset, Freestand, Spin, Dynamic);
 		CVarValues(YawReal, "Real yaw", 0, NONE, nullptr,
-			"Forward", "Left", "Right", "Backwards", "Edge", "Jitter", "Spin");
+			"Offset", "Freestand", "Spin", "Dynamic");
 		CVarValues(YawFake, "Fake yaw", 0, NONE, nullptr,
-			"Forward", "Left", "Right", "Backwards", "Edge", "Jitter", "Spin");
-		Enum(YawMode, View, Target);
+			"Offset", "Freestand", "Spin", "Dynamic");
+		Enum(YawMode, View, Target, Sniper);
 		CVarValues(RealYawBase, "Real base", 0, NONE, nullptr,
-			"View", "Target");
+			"View", "Close target", "Sniper target");
 		CVarValues(FakeYawBase, "Fake base", 0, NONE, nullptr,
-			"View", "Target");
+			"View", "Close target", "Sniper target");
 		CVar(RealYawOffset, "Real offset", 0.f, SLIDER_CLAMP | SLIDER_PRECISION, -180.f, 180.f, 5.f);
 		CVar(FakeYawOffset, "Fake offset", 0.f, SLIDER_CLAMP | SLIDER_PRECISION, -180.f, 180.f, 5.f);
-		CVar(RealYawValue, "Real value", 90.f, SLIDER_CLAMP | SLIDER_PRECISION, -180.f, 180.f, 5.f);
-		CVar(FakeYawValue, "Fake value", -90.f, SLIDER_CLAMP | SLIDER_PRECISION, -180.f, 180.f, 5.f);
+		CVar(RealYawValue, "Real dynamic offset", 90.f, SLIDER_CLAMP | SLIDER_PRECISION, -180.f, 180.f, 5.f);
+		CVar(FakeYawValue, "Fake dynamic offset", -90.f, SLIDER_CLAMP | SLIDER_PRECISION, -180.f, 180.f, 5.f);
 		CVar(SpinSpeed, "Spin speed", 15.f, SLIDER_PRECISION, -30.f, 30.f);
+		CVar(DynamicRate, "Dynamic rate", 750, SLIDER_CLAMP, 50, 2000, 50, "%ims");
 		CVar(MinWalk, "Minwalk", true);
 		CVar(HidePitchOnShot, "Hide pitch on shot", false);
 
-		CVar(AntiAimLines, "Antiaim lines", false, NOSAVE);
+		CVar(AntiAimLines, "Antiaim lines", false);
 	NAMESPACE_END(AntiAim)
 
 	NAMESPACE_BEGIN(Resolver)
@@ -545,7 +552,7 @@ NAMESPACE_BEGIN(Vars)
 		NAMESPACE_END(UI)
 
 		NAMESPACE_BEGIN(Thirdperson)
-			CVar(Enabled, "Thirdperson", false, VISUAL);
+			CVar(Enabled, "Thirdperson", false, VISUAL | KEYBIND | KEYBIND_TOGGLE);
 			CVar(Crosshair, VA_LIST("Crosshair", "Thirdperson crosshair"), false, VISUAL);
 			CVar(Distance, "Thirdperson distance", 150.f, VISUAL | SLIDER_PRECISION, 0.f, 400.f, 10.f);
 			CVar(Right, "Thirdperson right", 0.f, VISUAL | SLIDER_PRECISION, -100.f, 100.f, 5.f);
@@ -646,6 +653,16 @@ NAMESPACE_BEGIN(Vars)
 				VA_LIST("On shot", "On hit", "Aim point"),
 				OnShot = 1 << 0, OnHit = 1 << 1, AimPoint = 1 << 2);
 			CVar(DrawDuration, VA_LIST("Draw duration", "Hitbox draw duration"), 5.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 10.f);
+
+			 
+			 
+			CVarEnum(LocalHitboxes, VA_LIST("Local hitboxes", "Hitbox local hitboxes"), 0b0000, VISUAL | DROPDOWN_MULTI, "Off",
+				VA_LIST("Real head", "Real body", "Fake head", "Fake body"),
+				RealHead = 1 << 0, RealBody = 1 << 1, FakeHead = 1 << 2, FakeBody = 1 << 3);
+			CVar(LocalHitboxRealHeadColor, "Real head color", Color_t(0, 255, 0, 255), VISUAL);
+			CVar(LocalHitboxRealBodyColor, "Real body color", Color_t(0, 180, 0, 255), VISUAL);
+			CVar(LocalHitboxFakeHeadColor, "Fake head color", Color_t(255, 0, 0, 255), VISUAL);
+			CVar(LocalHitboxFakeBodyColor, "Fake body color", Color_t(180, 0, 0, 255), VISUAL);
 		NAMESPACE_END(Hitbox)
 
 		NAMESPACE_BEGIN(Prediction)

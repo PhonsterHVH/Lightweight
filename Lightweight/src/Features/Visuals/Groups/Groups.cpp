@@ -208,8 +208,8 @@ static inline bool ShouldTargetProjectile(Group_t& tGroup, int iBit, CBaseEntity
 				break;
 			}
 
-			if (/*tGroup.m_iProjectiles & (ProjectileEnum::Crit | ProjectileEnum::Minicrit)
-				&&*/ !(tGroup.m_iProjectiles & ProjectileEnum::Crit && bCrit)
+			if ( 
+ !(tGroup.m_iProjectiles & ProjectileEnum::Crit && bCrit)
 				&& !(tGroup.m_iProjectiles & ProjectileEnum::Minicrit && bMinicrit))
 				return false;
 		}
@@ -240,10 +240,10 @@ static inline bool ShouldTarget(Group_t& tGroup, CBaseEntity* pEntity, CTFPlayer
 
 	switch (pEntity->GetClassID())
 	{
-	// players
+	 
 	case ETFClassID::CTFPlayer:
 		return ShouldTargetPlayer(tGroup, TargetsEnum::Players, pEntity, pLocal);
-	// buildings
+	 
 	case ETFClassID::CObjectSentrygun:
 	case ETFClassID::CObjectDispenser:
 	case ETFClassID::CObjectTeleporter:
@@ -252,7 +252,7 @@ static inline bool ShouldTarget(Group_t& tGroup, CBaseEntity* pEntity, CTFPlayer
 		if (!pOwner) pOwner = pEntity;
 		return ShouldTargetBuilding(tGroup, TargetsEnum::Buildings, pOwner, pEntity, pLocal);
 	}
-	// projectiles
+	 
 	case ETFClassID::CBaseProjectile:
 	case ETFClassID::CBaseGrenade:
 	case ETFClassID::CTFWeaponBaseGrenadeProj:
@@ -293,13 +293,13 @@ static inline bool ShouldTarget(Group_t& tGroup, CBaseEntity* pEntity, CTFPlayer
 	case ETFClassID::CTFProjectile_Flare:
 	case ETFClassID::CTFBaseProjectile:
 	case ETFClassID::CTFProjectile_EnergyRing:
-	//case ETFClassID::CTFProjectile_Syringe:
+	 
 	{
 		auto pOwner = F::ProjSim.GetEntities(pEntity).second->As<CBaseEntity>();
 		if (!pOwner) pOwner = pEntity;
 		return ShouldTargetProjectile(tGroup, TargetsEnum::Projectiles, pOwner, pEntity, pLocal);
 	}
-	// ragdolls
+	 
 	case ETFClassID::CTFRagdoll:
 	case ETFClassID::CRagdollProp:
 	case ETFClassID::CRagdollPropAttached:
@@ -311,10 +311,10 @@ static inline bool ShouldTarget(Group_t& tGroup, CBaseEntity* pEntity, CTFPlayer
 		if (!pOwner) pOwner = pEntity;
 		return ShouldTargetOwner(tGroup, TargetsEnum::Ragdolls, pOwner, pEntity, pLocal);
 	}
-	// objectives
+	 
 	case ETFClassID::CCaptureFlag:
 		return ShouldTargetTeam(tGroup, TargetsEnum::Objective, pEntity, pLocal);
-	// npcs
+	 
 	case ETFClassID::CTFBaseBoss:
 	case ETFClassID::CTFTankBoss:
 	case ETFClassID::CMerasmus:
@@ -328,7 +328,7 @@ static inline bool ShouldTarget(Group_t& tGroup, CBaseEntity* pEntity, CTFPlayer
 			return ShouldTargetTeam(tGroup, TargetsEnum::NPCs, pEntity, pLocal);
 		}
 		return tGroup.m_iTargets & TargetsEnum::NPCs;
-	// pickups
+	 
 	case ETFClassID::CBaseAnimating:
 	{
 		auto uHash = H::Entities.GetModel(pEntity->entindex());
@@ -348,7 +348,7 @@ static inline bool ShouldTarget(Group_t& tGroup, CBaseEntity* pEntity, CTFPlayer
 		return tGroup.m_iTargets & TargetsEnum::Money;
 	case ETFClassID::CHalloweenGiftPickup:
 		return tGroup.m_iTargets & TargetsEnum::Gargoyle;
-	// bombs
+	 
 	case ETFClassID::CTFGenericBomb:
 	case ETFClassID::CTFPumpkinBomb:
 		return tGroup.m_iTargets & TargetsEnum::Bombs;
@@ -356,7 +356,7 @@ static inline bool ShouldTarget(Group_t& tGroup, CBaseEntity* pEntity, CTFPlayer
 		return false;
 	}
 
-	// players
+	 
 	if (bModels)
 	{
 		auto pOwner = pEntity->m_hOwnerEntity().Get();
@@ -419,7 +419,7 @@ bool CGroups::GetGroup(CBaseEntity* pEntity, CTFPlayer* pLocal, Group_t*& pGroup
 	if (!GroupsActive())
 		return false;
 
-	for (size_t i = 0; i < m_vGroups.size(); ++i) // front groups have higher priority
+	for (size_t i = 0; i < m_vGroups.size(); ++i)  
 	{
 		auto& tGroup = m_vGroups[i];
 
@@ -441,7 +441,7 @@ bool CGroups::GetGroup(int iType, Group_t*& pGroup, CBaseEntity* pEntity)
 	if (!GroupsActive())
 		return false;
 
-	for (size_t i = 0; i < m_vGroups.size(); ++i) // front groups have higher priority
+	for (size_t i = 0; i < m_vGroups.size(); ++i)  
 	{
 		auto& tGroup = m_vGroups[i];
 
@@ -463,7 +463,7 @@ bool CGroups::GetGroup(int iType)
 	if (!GroupsActive())
 		return false;
 
-	for (size_t i = 0; i < m_vGroups.size(); ++i) // front groups have higher priority
+	for (size_t i = 0; i < m_vGroups.size(); ++i)  
 	{
 		auto& tGroup = m_vGroups[i];
 

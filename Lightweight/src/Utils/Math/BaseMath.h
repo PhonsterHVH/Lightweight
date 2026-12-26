@@ -9,7 +9,7 @@ template <class T> inline int sign(T t)
 }
 
 inline float fnmodf(float flX, float flY)
-{	// silly fix for negative values
+{	 
 	return fmodf(flX, flY) + (flX < 0 ? flY : 0);
 }
 

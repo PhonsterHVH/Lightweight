@@ -49,14 +49,14 @@ static inline void HandleMovement(CTFPlayer* pPlayer, MoveData* pLastRecord, Mov
 
 	if (pLastRecord && !pPlayer->IsDormant())
 	{
-		/*
-		if (tRecord.m_iMode != pLastRecord->m_iMode)
-		{
-			pLastRecord = nullptr;
-			vRecords.clear();
-		}
-		else */
-		{	// does this eat up fps? i can't tell currently
+		 
+
+
+
+
+
+
+		{	 
 			CGameTrace trace = {};
 			CTraceFilterWorldAndPropsOnly filter = {};
 			filter.pSkip = pPlayer;
@@ -198,15 +198,15 @@ bool CMovementSimulation::Initialize(CBaseEntity* pEntity, MoveStorage& tMoveSto
 	auto pPlayer = pEntity->As<CTFPlayer>();
 	tMoveStorage.m_pPlayer = pPlayer;
 
-	// store vars
+	 
 	m_bOldInPrediction = I::Prediction->m_bInPrediction;
 	m_bOldFirstTimePredicted = I::Prediction->m_bFirstTimePredicted;
 	m_flOldFrametime = I::GlobalVars->frametime;
 
-	// store restore data
+	 
 	Store(tMoveStorage);
 
-	// the hacks that make it work
+	 
 	I::MoveHelper->SetHost(pPlayer);
 	pPlayer->m_pCurrentCommand() = &G::DummyCmd;
 	pPlayer->m_nPlayerState() = TF_STATE_ACTIVE;
@@ -214,10 +214,10 @@ bool CMovementSimulation::Initialize(CBaseEntity* pEntity, MoveStorage& tMoveSto
 		pPlayer->m_MoveType() = MOVETYPE_WALK;
 
 	if (auto pAvgVelocity = H::Entities.GetAvgVelocity(pPlayer->entindex()))
-		pPlayer->m_vecVelocity() = *pAvgVelocity; // only use average velocity here
+		pPlayer->m_vecVelocity() = *pAvgVelocity;  
 
 	pPlayer->m_bDucked() = pPlayer->IsDucking() && !pPlayer->IsDormant();
-	pPlayer->m_fFlags() &= ~FL_DUCKING; // breaks origin's z if FL_DUCKING is not removed
+	pPlayer->m_fFlags() &= ~FL_DUCKING;  
 	pPlayer->m_flDucktime() = 0.f;
 	pPlayer->m_flDuckJumpTime() = 0.f;
 	pPlayer->m_bDucking() = false;
@@ -225,16 +225,16 @@ bool CMovementSimulation::Initialize(CBaseEntity* pEntity, MoveStorage& tMoveSto
 
 	if (pPlayer->entindex() != I::EngineClient->GetLocalPlayer())
 	{
-		pPlayer->m_vecBaseVelocity() = Vec3(); // residual basevelocity causes issues
+		pPlayer->m_vecBaseVelocity() = Vec3();  
 		if (pPlayer->IsOnGround() && !pPlayer->IsDormant())
-			pPlayer->m_vecVelocity().z = std::min(pPlayer->m_vecVelocity().z, 0.f); // step fix
+			pPlayer->m_vecVelocity().z = std::min(pPlayer->m_vecVelocity().z, 0.f);  
 		else
-			pPlayer->m_hGroundEntity() = nullptr; // fix for velocity.z being set to 0 even if in air
+			pPlayer->m_hGroundEntity() = nullptr;  
 	}
 	else if (Vars::Misc::Movement::Bunnyhop.Value && G::OriginalCmd.buttons & IN_JUMP)
 		tMoveStorage.m_bBunnyHop = true;
 
-	// setup move data
+	 
 	SetupMoveData(tMoveStorage);
 	if (CheckStuck(tMoveStorage))
 	{
@@ -242,7 +242,7 @@ bool CMovementSimulation::Initialize(CBaseEntity* pEntity, MoveStorage& tMoveSto
 		return true;
 	}
 
-	// calculate strafe if desired
+	 
 	if (!StrafePrediction(tMoveStorage, bStrafe, bHitchance))
 	{
 		tMoveStorage.m_bFailed = true;
@@ -334,11 +334,11 @@ static inline float GetFrictionScale(float flVelocityXY, float flTurn, float flV
 	float flScale = std::max(sv_airaccelerate->GetFloat(), 1.f);
 	flMin *= flScale, flMax *= flScale;
 
-	// entity friction will be 0.25f if velocity is between 0.f and 250.f
+	 
 	return Math::RemapVal(fabsf(flVelocityXY * flTurn), flMin, flMax, 1.f, 0.25f);
 }
 
-//#define VISUALIZE_RECORDS
+ 
 #ifdef VISUALIZE_RECORDS
 static inline void VisualizeRecords(MoveData& tRecord1, MoveData& tRecord2, Color_t tColor, float flStraightFuzzyValue)
 {
@@ -353,7 +353,7 @@ static inline void VisualizeRecords(MoveData& tRecord1, MoveData& tRecord2, Colo
 	const float flTime1 = tRecord1.m_flSimTime, flTime2 = tRecord2.m_flSimTime;
 	const int iTicks = std::max(TIME_TO_TICKS(flTime1 - flTime2), 1);
 	const float flYaw = Math::NormalizeAngle(flYaw1 - flYaw2);
-	const bool bStraight = fabsf(flYaw) * tRecord1.m_vVelocity.Length2D() * iTicks < flStraightFuzzyValue; // dumb way to get straight bool
+	const bool bStraight = fabsf(flYaw) * tRecord1.m_vVelocity.Length2D() * iTicks < flStraightFuzzyValue;  
 
 	G::LineStorage.emplace_back(std::pair<Vec3, Vec3>(tRecord1.m_vOrigin, tRecord2.m_vOrigin), I::GlobalVars->curtime + 5.f, tColor);
 	G::LineStorage.emplace_back(std::pair<Vec3, Vec3>(tRecord1.m_vOrigin, tRecord1.m_vOrigin + Vec3(0, 0, 5)), I::GlobalVars->curtime + 5.f, tColor);
@@ -393,7 +393,7 @@ static inline bool GetYawDifference(MoveData& tRecord1, MoveData& tRecord2, bool
 	const bool iCurrZero = bStaticZero = !*pYaw;
 
 	const bool bChanged = iCurrSign != iLastSign || iCurrZero && iLastZero;
-	const bool bStraight = fabsf(*pYaw) * tRecord1.m_vVelocity.Length2D() * iTicks < flStraightFuzzyValue; // dumb way to get straight bool
+	const bool bStraight = fabsf(*pYaw) * tRecord1.m_vVelocity.Length2D() * iTicks < flStraightFuzzyValue;  
 
 	if (bStart)
 	{
@@ -464,18 +464,18 @@ void CMovementSimulation::GetAverageYaw(MoveStorage& tMoveStorage, int iSamples)
 		float flStraightFuzzyValue = bGround ? Vars::Aimbot::Projectile::GroundStraightFuzzyValue.Value : Vars::Aimbot::Projectile::AirStraightFuzzyValue.Value;
 		VisualizeRecords(tRecord1, tRecord2, { 0, 0, 0 }, flStraightFuzzyValue);
 	}
-	/*
-	for (; i2 < vRecords.size(); i2++)
-	{
-		auto& tRecord1 = vRecords[i2 - 1];
-		auto& tRecord2 = vRecords[i2];
+	 
 
-		float flStraightFuzzyValue = bGround ? Vars::Aimbot::Projectile::GroundStraightFuzzyValue.Value : Vars::Aimbot::Projectile::AirStraightFuzzyValue.Value;
-		VisualizeRecords(tRecord1, tRecord2, { 0, 0, 0, 100 }, flStraightFuzzyValue);
-	}
-	*/
+
+
+
+
+
+
+
+
 #endif
-	if (i <= size_t(iMinimumStrafes + iSkips)) // valid strafes not high enough
+	if (i <= size_t(iMinimumStrafes + iSkips))  
 		return;
 
 	int iMinimum = flLowMinimumSamples;
@@ -505,7 +505,7 @@ bool CMovementSimulation::StrafePrediction(MoveStorage& tMoveStorage, bool bStra
 
 		GetAverageYaw(tMoveStorage, iStrafeSamples);
 
-		// really hope this doesn't work like shit
+		 
 		if (bHitchance && !tMoveStorage.m_pPlayer->m_vecVelocity().IsZero() && Vars::Aimbot::Projectile::HitChance.Value)
 		{
 			const auto& vRecords = m_mRecords[tMoveStorage.m_pPlayer->entindex()];
@@ -556,7 +556,7 @@ bool CMovementSimulation::StrafePrediction(MoveStorage& tMoveStorage, bool bStra
 				auto& tRecord = vRecords.front();
 				Vec3 vDirection = tRecord.m_vVelocity;
 				if (!vDirection.IsZero() && tRecord.m_bInputDirection)
-				{	// fix inputs for turning
+				{	 
 					int iSign = sign(tMoveStorage.m_flAverageYaw);
 					float flForward = tMoveStorage.m_MoveData.m_flForwardMove, flSide = tMoveStorage.m_MoveData.m_flSideMove;
 					tMoveStorage.m_MoveData.m_flForwardMove = -flSide * iSign, tMoveStorage.m_MoveData.m_flSideMove = flForward * iSign;
@@ -568,7 +568,7 @@ bool CMovementSimulation::StrafePrediction(MoveStorage& tMoveStorage, bool bStra
 	return true;
 }
 
-bool CMovementSimulation::SetDuck(MoveStorage& tMoveStorage, bool bDuck) // this only touches origin, bounds
+bool CMovementSimulation::SetDuck(MoveStorage& tMoveStorage, bool bDuck)  
 {
 	if (bDuck == tMoveStorage.m_pPlayer->m_bDucked())
 		return true;
@@ -609,7 +609,7 @@ void CMovementSimulation::SetBounds(CTFPlayer* pPlayer)
 	if (pPlayer->entindex() == I::EngineClient->GetLocalPlayer())
 		return;
 
-	// fixes issues with origin compression
+	 
 	if (auto pGameRules = I::TFGameRules())
 	{
 		if (auto pViewVectors = pGameRules->GetViewVectors())
@@ -644,7 +644,7 @@ void CMovementSimulation::RunTick(MoveStorage& tMoveStorage, bool bPath, RunTick
 	if (tMoveStorage.m_bFailed || !tMoveStorage.m_pPlayer || !tMoveStorage.m_pPlayer->IsPlayer())
 		return;
 
-	// make sure frametime and prediction vars are right
+	 
 	I::Prediction->m_bInPrediction = true;
 	I::Prediction->m_bFirstTimePredicted = false;
 	I::GlobalVars->frametime = I::Prediction->m_bEnginePaused ? 0.f : TICK_INTERVAL;

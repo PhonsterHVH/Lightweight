@@ -1,8 +1,8 @@
 //====== Copyright � 2013-, Valve Corporation, All rights reserved. =======
-//
-// Purpose: Interface to Steam parental settings (Family View)
-//
-//=============================================================================
+ 
+ 
+ 
+ 
 
 #ifndef ISTEAMPARENTALSETTINGS_H
 #define ISTEAMPARENTALSETTINGS_H
@@ -12,7 +12,7 @@
 
 #include "Steam_API_Common.h"
 
-// Feature types for parental settings
+ 
 enum EParentalFeature
 {
 	k_EFeatureInvalid = 0,
@@ -48,17 +48,17 @@ public:
 
 #define STEAMPARENTALSETTINGS_INTERFACE_VERSION "STEAMPARENTALSETTINGS_INTERFACE_VERSION001"
 
-// Global interface accessor
+ 
 inline ISteamParentalSettings *SteamParentalSettings();
 STEAM_DEFINE_USER_INTERFACE_ACCESSOR( ISteamParentalSettings *, SteamParentalSettings, STEAMPARENTALSETTINGS_INTERFACE_VERSION );
 
-//-----------------------------------------------------------------------------
-// Purpose: Callback for querying UGC
-//-----------------------------------------------------------------------------
+ 
+ 
+ 
 struct SteamParentalSettingsChanged_t
 {
 	enum { k_iCallback = k_ISteamParentalSettingsCallbacks + 1 };
 };
 
 
-#endif // ISTEAMPARENTALSETTINGS_H
+#endif  

@@ -54,13 +54,13 @@ FT_BEGIN_HEADER
     get_property_                                         \
   };
 
-  /* */
+   
 
 
 FT_END_HEADER
 
 
-#endif /* SVPROP_H_ */
+#endif  
 
 
-/* END */
+ 

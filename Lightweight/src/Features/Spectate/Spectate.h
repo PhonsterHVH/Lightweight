@@ -20,7 +20,7 @@ public:
 	EHANDLE m_hOriginalTarget;
 	int m_iOriginalMode = OBS_MODE_NONE;
 
-	Vec3 m_vOldView = {}; // don't let spectating change viewangles
+	Vec3 m_vOldView = {};  
 };
 
 ADD_FEATURE(CSpectate, Spectate);

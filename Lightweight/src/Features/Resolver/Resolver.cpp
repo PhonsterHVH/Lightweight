@@ -72,9 +72,9 @@ void CResolver::FrameStageNotify()
 			if (auto flPitch = GetPitchForSniperDot(pPlayer, pResource))
 				tData.m_flPitch = *flPitch;
 			else if (!tData.m_bFirstOOBPitch && tData.m_bAutoSetPitch || tData.m_bInversePitch)
-				tData.m_flPitch = -pPlayer->m_angEyeAnglesX(); // set to inverse by default
+				tData.m_flPitch = -pPlayer->m_angEyeAnglesX();  
 			else
-				tData.m_flPitch = fabsf(tData.m_flPitch) > 45.f ? sign(tData.m_flPitch) * 90 : 0; // limit to 90, 0, -90
+				tData.m_flPitch = fabsf(tData.m_flPitch) > 45.f ? sign(tData.m_flPitch) * 90 : 0;  
 			tData.m_bPitch = true, tData.m_bFirstOOBPitch = true;
 		}
 		else
@@ -263,7 +263,7 @@ void CResolver::HitscanRan(CTFPlayer* pLocal, CTFPlayer* pTarget, CTFWeaponBase*
 
 	if (pWeapon->GetWeaponSpread())
 	{
-		// check for perfect bullet
+		 
 		const float flTimeSinceLastShot = I::GlobalVars->curtime - pWeapon->m_flLastFireTime();
 		if (flTimeSinceLastShot <= (pWeapon->GetBulletsPerShot() > 1 ? 0.25f : 1.25f))
 			return;
@@ -277,7 +277,7 @@ void CResolver::HitscanRan(CTFPlayer* pLocal, CTFPlayer* pTarget, CTFWeaponBase*
 	m_flWaitingForDamage = I::GlobalVars->curtime + F::Backtrack.GetReal(MAX_FLOWS, false) * 1.5f + 0.1f;
 	if (nHitbox == HITBOX_HEAD && G::CanHeadshot)
 	{
-		// not dealing with ambassador's range check right now
+		 
 		switch (pWeapon->GetWeaponID())
 		{
 		case TF_WEAPON_SNIPERRIFLE:
