@@ -376,8 +376,15 @@ float CAntiAim::GetPitch(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, float flCurP
 
 	float flRealPitch = 0.f, flFakePitch = 0.f;
 	static bool bJitter = false;
-	if (!I::ClientState->chokedcommands)
+	static bool bHasJitterTick = false;
+	static int iLastJitterTick = 0;
+	const int iTick = I::GlobalVars->tickcount;
+	if (!I::ClientState->chokedcommands && (!bHasJitterTick || iLastJitterTick != iTick))
+	{
 		bJitter = !bJitter;
+		iLastJitterTick = iTick;
+		bHasJitterTick = true;
+	}
 	const float flJitter = bJitter ? 1.f : -1.f;
 
 	switch (Vars::AntiAim::PitchReal.Value)

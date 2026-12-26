@@ -10,7 +10,6 @@
 #include "../Features/CheatDetection/CheatDetection.h"
 #include "../Features/Commands/Commands.h"
 #include "../Features/CritHack/CritHack.h"
-#include "../Features/Debug/Debug.h"
 #include "../Features/EnginePrediction/EnginePrediction.h"
 #include "../Features/ImGui/Menu/Menu.h"
 #include "../Features/ImGui/Render.h"

@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Keep source-level Debug feature files
+!Lightweight/src/Features/Debug/
+!Lightweight/src/Features/Debug/**
