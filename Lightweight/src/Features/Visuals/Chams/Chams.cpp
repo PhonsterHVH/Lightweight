@@ -145,7 +145,7 @@ void CChams::Store(CTFPlayer* pLocal)
 			m_vEntities.emplace_back(pEntity, &pGroup->m_tChams);
 
 		if (pEntity->IsPlayer() && pEntity != pLocal && pGroup->m_iBacktrack & BacktrackEnum::Enabled && pGroup->m_tBacktrackChams(false)
-			&& (F::Backtrack.GetFakeLatency() || F::Backtrack.GetFakeInterp() > G::Lerp || F::Backtrack.GetWindow()))
+			&& (F::Backtrack.GetFakeLatency() || F::Backtrack.UseHistory()))
 		{	 
 			auto pWeapon = H::Entities.GetWeapon();
 			if (pWeapon && (pGroup->m_iBacktrack & BacktrackEnum::Always || G::PrimaryWeaponType != EWeaponType::PROJECTILE))

@@ -73,10 +73,7 @@ void CAntiCheatCompatibility::RespondCvarValue(INetMessage& msg)
 	switch (FNV1A::Hash32(pMsg->m_szCvarName))
 	{
 	case FNV1A::Hash32Const("cl_interp"):
-		if (F::Backtrack.m_flSentInterp != -1.f)
-			m_sValue = std::to_string(std::min(F::Backtrack.m_flSentInterp, 0.1f));
-		else
-			m_sValue = pConVar->GetString();
+		m_sValue = pConVar->GetString();
 		break;
 	case FNV1A::Hash32Const("cl_interp_ratio"):
 		m_sValue = "1";

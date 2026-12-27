@@ -3,155 +3,1101 @@
 #include "../Aimbot.h"
 #include "../../Ticks/Ticks.h"
 #include "../../Resolver/Resolver.h"
-#include "../../NoSpread/NoSpread.h"
+#include "../../Players/PlayerUtils.h"
 #include "../../Simulation/MovementSimulation/MovementSimulation.h"
 #include "../../Visuals/Visuals.h"
-#include "../../AntiCheatCompatibility/AntiCheatCompatibility.h"
 
-static inline std::vector<Target_t> GetTargets(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
+#define RAYTRACE_MASK 0x4200400B
+
+enum ERaytraceFlags
 {
-	std::vector<Target_t> vTargets;
+	RT_IGNORE = 1 << 0,
+	RT_BODY_AIM = 1 << 1,
+	RT_BODY_AIM_AMBY = 1 << 2
+};
 
-	Vec3 vLocalPos = F::Ticks.GetShootPos();
-	Vec3 vLocalAngles = I::EngineClient->GetViewAngles();
+class CTraceFilterRaytrace : public ITraceFilter
+{
+public:
+	int m_iTeam = 0;
 
+	bool ShouldHitEntity(IHandleEntity* pHandleEntity, int nContentsMask) override
 	{
-		auto eGroup = EntityEnum::Invalid;
-		if (Vars::Aimbot::General::Target.Value & Vars::Aimbot::General::TargetEnum::Players)
+		auto pEntity = reinterpret_cast<CBaseEntity*>(pHandleEntity);
+		if (!pEntity || pEntity->IsProjectile() || pEntity->entindex() == I::EngineClient->GetLocalPlayer())
+			return false;
+
+		switch (pEntity->GetClassID())
 		{
-			eGroup = !SDK::FriendlyFire() || Vars::Aimbot::General::Ignore.Value & Vars::Aimbot::General::IgnoreEnum::Team ? EntityEnum::PlayerEnemy : EntityEnum::PlayerAll;
-			if (Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::ExtinguishTeam &&
-				!SDK::FriendlyFire() && SDK::AttribHookValue(0, "jarate_duration", pWeapon) > 0)
-				eGroup = EntityEnum::PlayerAll;
+		case ETFClassID::CBaseAnimating:
+		case ETFClassID::CFuncAreaPortalWindow:
+		case ETFClassID::CFuncRespawnRoomVisualizer:
+		case ETFClassID::CFuncRespawnRoom:
+		case ETFClassID::CTFMedigunShield:
+		case ETFClassID::CTFAmmoPack:
+		case ETFClassID::CTFDroppedWeapon:
+		case ETFClassID::CTFRagdoll:
+		case ETFClassID::CTFReviveMarker:
+		case ETFClassID::CPasstimeBall:
+		case ETFClassID::CTFTauntProp:
+		case ETFClassID::CCaptureFlag:
+		case ETFClassID::CTFProjectile_BallOfFire:
+		case ETFClassID::CTFRobotDestruction_Robot:
+		case ETFClassID::CSniperDot:
+		case ETFClassID::CLaserDot:
+			return false;
+		case ETFClassID::CTFPlayer:
+		case ETFClassID::CObjectSentrygun:
+		case ETFClassID::CObjectDispenser:
+		case ETFClassID::CObjectTeleporter:
+			return pEntity->m_iTeamNum() != m_iTeam;
 		}
-		if (pWeapon->GetWeaponID() == TF_WEAPON_MEDIGUN)
-			eGroup = Vars::Aimbot::Healing::AutoHeal.Value ? EntityEnum::PlayerTeam : EntityEnum::Invalid;
-		bool bHeal = pWeapon->GetWeaponID() == TF_WEAPON_MEDIGUN;
-
-		for (auto pEntity : H::Entities.GetGroup(eGroup))
-		{
-			if (F::AimbotGlobal.ShouldIgnore(pEntity, pLocal, pWeapon))
-				continue;
-
-			bool bTeam = pEntity->m_iTeamNum() == pLocal->m_iTeamNum();
-			if (bTeam)
-			{
-				if (bHeal)
-				{
-					if (pEntity->As<CTFPlayer>()->InCond(TF_COND_STEALTHED)
-						|| Vars::Aimbot::Healing::HealPriority.Value == Vars::Aimbot::Healing::HealPriorityEnum::FriendsOnly
-						&& !H::Entities.IsFriend(pEntity->entindex()) && !H::Entities.InParty(pEntity->entindex()))
-						continue;
-				}
-				if (!SDK::FriendlyFire() && SDK::AttribHookValue(0, "jarate_duration", pWeapon) > 0)
-				{
-					if (!pEntity->As<CTFPlayer>()->InCond(TF_COND_BURNING))
-						continue;
-				}
-			}
-
-			float flFOVTo; Vec3 vPos, vAngleTo;
-			if (!F::AimbotGlobal.PlayerBoneInFOV(pEntity->As<CTFPlayer>(), vLocalPos, vLocalAngles, flFOVTo, vPos, vAngleTo, Vars::Aimbot::Hitscan::Hitboxes.Value))
-				continue;
-
-			float flDistTo = vLocalPos.DistToSqr(vPos);
-			int iPriority = F::AimbotGlobal.GetPriority(pEntity->entindex());
-			if (bTeam && bHeal)
-			{
-				iPriority = 0;
-				switch (Vars::Aimbot::Healing::HealPriority.Value)
-				{
-				case Vars::Aimbot::Healing::HealPriorityEnum::PrioritizeFriends:
-					if (H::Entities.IsFriend(pEntity->entindex()) || H::Entities.InParty(pEntity->entindex()))
-						iPriority = std::numeric_limits<int>::max();
-					break;
-				case Vars::Aimbot::Healing::HealPriorityEnum::PrioritizeTeam:
-					iPriority = std::numeric_limits<int>::max();
-				}
-			}
-			vTargets.emplace_back(pEntity, TargetEnum::Player, vPos, vAngleTo, flFOVTo, flDistTo, iPriority);
-		}
-
-		if (pWeapon->GetWeaponID() == TF_WEAPON_MEDIGUN)
-			return vTargets;
+		return true;
 	}
+	TraceType_t GetTraceType() const override { return TRACE_EVERYTHING; }
+};
 
-	if (Vars::Aimbot::General::Target.Value & Vars::Aimbot::General::TargetEnum::Building)
-	{
-		for (auto pEntity : H::Entities.GetGroup(EntityEnum::BuildingEnemy))
-		{
-			if (F::AimbotGlobal.ShouldIgnore(pEntity, pLocal, pWeapon))
-				continue;
-
-			float flFOVTo; Vec3 vPos, vAngleTo;
-			if (!F::AimbotGlobal.EntityCenterInFOV(pEntity, vLocalPos, vLocalAngles, flFOVTo, vPos, vAngleTo))
-				continue;
-
-			float flDistTo = vLocalPos.DistToSqr(vPos);
-			vTargets.emplace_back(pEntity, pEntity->IsSentrygun() ? TargetEnum::Sentry : pEntity->IsDispenser() ? TargetEnum::Dispenser : TargetEnum::Teleporter, vPos, vAngleTo, flFOVTo, flDistTo);
-		}
-	}
-
-	if (Vars::Aimbot::General::Target.Value & Vars::Aimbot::General::TargetEnum::Stickies)
-	{
-		for (auto pEntity : H::Entities.GetGroup(EntityEnum::WorldProjectile))
-		{
-			if (F::AimbotGlobal.ShouldIgnore(pEntity, pLocal, pWeapon))
-				continue;
-
-			float flFOVTo; Vec3 vPos, vAngleTo;
-			if (!F::AimbotGlobal.EntityCenterInFOV(pEntity, vLocalPos, vLocalAngles, flFOVTo, vPos, vAngleTo))
-				continue;
-
-			float flDistTo = vLocalPos.DistToSqr(vPos);
-			vTargets.emplace_back(pEntity, TargetEnum::Sticky, vPos, vAngleTo, flFOVTo, flDistTo);
-		}
-	}
-
-	if (Vars::Aimbot::General::Target.Value & Vars::Aimbot::General::TargetEnum::NPCs)
-	{
-		for (auto pEntity : H::Entities.GetGroup(EntityEnum::WorldNPC))
-		{
-			if (F::AimbotGlobal.ShouldIgnore(pEntity, pLocal, pWeapon))
-				continue;
-
-			float flFOVTo; Vec3 vPos, vAngleTo;
-			if (!F::AimbotGlobal.EntityCenterInFOV(pEntity, vLocalPos, vLocalAngles, flFOVTo, vPos, vAngleTo))
-				continue;
-
-			float flDistTo = vLocalPos.DistToSqr(vPos);
-			vTargets.emplace_back(pEntity, TargetEnum::NPC, vPos, vAngleTo, flFOVTo, flDistTo);
-		}
-	}
-
-	if (Vars::Aimbot::General::Target.Value & Vars::Aimbot::General::TargetEnum::Bombs)
-	{
-		for (auto pEntity : H::Entities.GetGroup(EntityEnum::WorldBomb))
-		{
-			if (F::AimbotGlobal.ShouldIgnore(pEntity, pLocal, pWeapon))
-				continue;
-
-			float flFOVTo; Vec3 vPos, vAngleTo;
-			if (!F::AimbotGlobal.EntityCenterInFOV(pEntity, vLocalPos, vLocalAngles, flFOVTo, vPos, vAngleTo))
-				continue;
-
-			float flDistTo = vLocalPos.DistToSqr(vPos);
-			vTargets.emplace_back(pEntity, TargetEnum::Bomb, vPos, vAngleTo, flFOVTo, flDistTo);
-		}
-	}
-
-	return vTargets;
+static inline trace_t TraceBullet(CTFPlayer* pLocal, const Vec3& vStart, const Vec3& vEnd)
+{
+	CTraceFilterRaytrace tFilter; tFilter.m_iTeam = pLocal->m_iTeamNum();
+	Ray_t tRay; tRay.Init(vStart, vEnd);
+	trace_t tTrace = {};
+	I::EngineTrace->TraceRay(tRay, RAYTRACE_MASK, &tFilter, &tTrace);
+	return tTrace;
 }
 
-
-
-std::vector<HitscanHitbox_t> CAimbotHitscan::GetHitboxes(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBaseEntity* pTarget)
+static inline bool IsVisible(const trace_t& tTrace, const CBaseEntity* pEntity)
 {
-	std::vector<HitscanHitbox_t> vHitboxes = {};
+	return tTrace.fraction >= 1.f || tTrace.m_pEnt == pEntity;
+}
 
-	if (pWeapon->GetWeaponID() == TF_WEAPON_LASER_POINTER)
+static inline bool IsSniperRifle(CTFWeaponBase* pWeapon)
+{
+	switch (pWeapon->GetWeaponID())
 	{
-		CObjectSentrygun* pSentry = nullptr;
+	case TF_WEAPON_SNIPERRIFLE:
+	case TF_WEAPON_SNIPERRIFLE_DECAP:
+	case TF_WEAPON_SNIPERRIFLE_CLASSIC: return true;
+	}
+	return false;
+}
+
+static inline bool IsAmbassador(CTFWeaponBase* pWeapon)
+{
+	return pWeapon->GetWeaponID() == TF_WEAPON_REVOLVER && SDK::AttribHookValue(0, "set_weapon_mode", pWeapon) == 1;
+}
+
+static inline bool HasModifier(int iModifier)
+{
+	return Vars::Aimbot::Hitscan::Modifiers.Value & iModifier;
+}
+
+static inline float TickBaseTime(CTFPlayer* pLocal)
+{
+	return TICKS_TO_TIME(pLocal->m_nTickBase());
+}
+
+static inline bool IsSilent()
+{
+	return Vars::Aimbot::General::AimType.Value == Vars::Aimbot::General::AimTypeEnum::Silent
+		|| Vars::Aimbot::General::AimType.Value == Vars::Aimbot::General::AimTypeEnum::Locking;
+}
+
+static inline bool IsShiftTick()
+{
+	return F::Ticks.m_bShifting;
+}
+
+static inline bool IsDoubletapActive(CTFWeaponBase* pWeapon)
+{
+	return IsShiftTick() || F::Ticks.GetTicks(pWeapon);
+}
+
+static inline float GetAngleFov(const Vec3& vFrom, const Vec3& vPos)
+{
+	return Math::CalcFov(I::EngineClient->GetViewAngles(), Math::CalcAngle(vFrom, vPos));
+}
+
+static inline bool OutsideFov(const Vec3& vPos)
+{
+	const float flMax = Vars::Aimbot::General::AimFOV.Value;
+	auto pLocal = H::Entities.GetLocal();
+	return flMax < 180.f && pLocal && GetAngleFov(pLocal->GetShootPos(), vPos) > flMax;
+}
+
+static inline const mstudiobbox_t* GetBBox(CBaseEntity* pEntity, int nHitbox)
+{
+	auto pSet = pEntity->As<CBaseAnimating>()->GetHitboxSet();
+	if (!pSet || nHitbox < 0 || nHitbox >= pSet->numhitboxes)
+		return nullptr;
+	return pSet->pHitbox(nHitbox);
+}
+
+static inline bool CanZoomHeadshot(CTFPlayer* pLocal)
+{
+	return pLocal->InCond(TF_COND_ZOOMED) && fabsf(TickBaseTime(pLocal) - pLocal->m_flFOVTime()) >= 0.2f;
+}
+
+static const matrix3x4* GetBuildingBones(CBaseEntity* pTarget)
+{
+	static std::unordered_map<int, std::pair<float, std::array<matrix3x4, MAXSTUDIOBONES>>> mBones = {};
+	auto& [flSimTime, aBones] = mBones[pTarget->entindex()];
+	if (flSimTime != pTarget->m_flSimulationTime())
+	{
+		if (!pTarget->SetupBones(aBones.data(), MAXSTUDIOBONES, BONE_USED_BY_ANYTHING, pTarget->m_flSimulationTime()))
+			return nullptr;
+		flSimTime = pTarget->m_flSimulationTime();
+	}
+	return aBones.data();
+}
+
+static inline int GetHealth(CBaseEntity* pEntity)
+{
+	if (pEntity->IsPlayer())
+		return pEntity->As<CTFPlayer>()->m_iHealth();
+	return pEntity->IsBuilding() ? pEntity->As<CBaseObject>()->m_iHealth() : 0;
+}
+
+static float GetChargeDamage(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBaseEntity* pTarget, bool bHeadshot)
+{
+	const bool bCrit = pLocal->IsCritBoosted();
+	if (!pLocal->InCond(TF_COND_ZOOMED) || !CanZoomHeadshot(pLocal))
+		return 50.f * (bCrit ? 3.f : 1.f);
+
+	const float flCharge = pWeapon->As<CTFSniperRifle>()->m_flChargedDamage();
+	const float flMod = bHeadshot || bCrit ? 3.f : 1.f;
+	float flDamage = std::clamp(flCharge * flMod, 50.f * flMod, 450.f);
+	if (flCharge >= 150.f)
+		flDamage = SDK::AttribHookValue(flDamage, "sniper_full_charge_damage_bonus", pWeapon);
+
+	if (!pTarget || !pTarget->IsPlayer())
+		return flDamage;
+	auto pPlayer = pTarget->As<CTFPlayer>();
+
+	flDamage = SDK::AttribHookValue(flDamage, bHeadshot ? "headshot_damage_modify" : "bodyshot_damage_modify", pWeapon);
+	flDamage = SDK::AttribHookValue(flDamage, "mult_dmgtaken", pPlayer);
+	flDamage = SDK::AttribHookValue(flDamage, "mult_dmgtaken_from_bullets", pPlayer);
+	if (!bHeadshot)
+	{
+		if (pLocal->InCond(TF_COND_OFFENSEBUFF) || pPlayer->InCond(TF_COND_URINE) || pPlayer->InCond(TF_COND_MARKEDFORDEATH) || pPlayer->InCond(TF_COND_ENERGY_BUFF))
+			flDamage *= 1.35f;
+	}
+	else
+		flDamage = SDK::AttribHookValue(flDamage, "mult_dmgtaken_from_crit", pPlayer);
+
+	if (pPlayer->InCond(TF_COND_STEALTHED))
+		flDamage *= 0.8f;
+	if (pPlayer->InCond(TF_COND_MEDIGUN_SMALL_BULLET_RESIST))
+		flDamage *= 0.9f;
+	else if (pPlayer->InCond(TF_COND_MEDIGUN_UBER_BULLET_RESIST))
+		flDamage *= 0.25f;
+
+	if (auto pTargetWeapon = pPlayer->m_hActiveWeapon()->As<CTFWeaponBase>())
+	{
+		const int iIndex = pTargetWeapon->m_iItemDefinitionIndex();
+		if (iIndex == 331)    
+			flDamage *= 0.6f;
+		if ((iIndex == 312 || iIndex == 41)    
+			&& pPlayer->m_iHealth() * 2 < pPlayer->GetMaxHealth() && pPlayer->InCond(TF_COND_AIMING))
+			flDamage *= 0.8f;
+		if (!bHeadshot && pPlayer->InCond(TF_COND_DEFENSEBUFF))
+			flDamage *= 0.65f;
+	}
+
+	return flDamage;
+}
+
+static float GetDamageAt(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, const Vec3& vFrom, const Vec3& vTo)
+{
+	auto pInfo = pWeapon->m_pWeaponInfo();
+	if (!pInfo)
+		return 0.f;
+
+	float flDamage = SDK::AttribHookValue(float(pInfo->m_WeaponData[0].m_nDamage), "mult_dmg", pWeapon);
+	if (pLocal->InCond(TF_COND_DISGUISED))
+		flDamage = SDK::AttribHookValue(flDamage, "mult_dmg_disguised", pWeapon);
+
+	const float flRandom = flDamage * 0.5f;
+	const float flCenter = std::clamp(1.f - std::max(1.f, vFrom.DistTo(vTo)) / 512.f / 2.f, 0.f, 1.f);
+	const float flRange = std::max(0.f, flCenter - 0.1f) + 0.1f;
+	const float flSpline = flRange * flRange * (3.f - 2.f * flRange);
+	return roundf(flDamage - flRandom + 2.f * flRandom * flSpline);
+}
+
+bool CAimbotHitscan::ShouldTarget(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBaseEntity* pEntity)
+{
+	if (F::AimbotGlobal.ShouldIgnore(pEntity, pLocal, pWeapon))
+		return false;
+
+	if (pEntity->IsPlayer())
+	{
+		auto pPlayer = pEntity->As<CTFPlayer>();
+		if (!SDK::FriendlyFire() && pPlayer->m_iTeamNum() == pLocal->m_iTeamNum())
+			return false;
+		if (pPlayer->IsInvulnerable() || pPlayer->InCond(TF_COND_PHASE))
+			return false;
+		if (HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::CheatersOnly) && !F::PlayerUtils.HasTag(pPlayer->entindex(), F::PlayerUtils.TagToIndex(CHEATER_TAG)))
+			return false;
+		if (HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::IgnoreHealedBots) && pPlayer->m_nNumHealers() > 0)
+		{
+			auto pGameRules = I::TFGameRules();
+			player_info_t tInfo = {};
+			if (pGameRules && pGameRules->m_bPlayingMannVsMachine() && I::EngineClient->GetPlayerInfo(pPlayer->entindex(), &tInfo) && tInfo.fakeplayer)
+				return false;
+		}
+		return true;
+	}
+
+	if (pEntity->m_iTeamNum() == pLocal->m_iTeamNum())
+		return false;
+	if (pEntity->IsBuilding())
+		return pEntity->As<CBaseObject>()->m_iHealth() > 0;
+	if (pEntity->GetClassID() == ETFClassID::CTFGrenadePipebombProjectile)
+		return pEntity->As<CTFGrenadePipebombProjectile>()->m_bTouched() && !IsSniperRifle(pWeapon);
+	return true;
+}
+
+int CAimbotHitscan::GetTargetFlags(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBaseEntity* pEntity)
+{
+	const bool bRifle = IsSniperRifle(pWeapon);
+	int iFlags = 0;
+
+	if (pEntity->IsPlayer())
+	{
+		auto pPlayer = pEntity->As<CTFPlayer>();
+		const bool bBulletCharge = pPlayer->InCond(TF_COND_MEDIGUN_UBER_BULLET_RESIST);
+		if (HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::IgnoreVaccinator) && bRifle && bBulletCharge)
+			iFlags |= RT_IGNORE;
+
+		if (auto pTargetWeapon = pPlayer->m_hActiveWeapon()->As<CTFWeaponBase>();
+			pTargetWeapon && pTargetWeapon->GetWeaponID() == TF_WEAPON_MEDIGUN && SDK::AttribHookValue(0, "set_charge_type", pTargetWeapon) == 3)
+		{
+			auto pHealed = pTargetWeapon->As<CWeaponMedigun>()->m_hHealingTarget().Get();
+			if (pHealed && pHealed->IsPlayer() && pHealed->As<CTFPlayer>()->m_iClass() != TF_CLASS_MEDIC
+				&& pPlayer->m_iHealth() > 20 && pWeapon->GetWeaponID() == TF_WEAPON_MINIGUN && bBulletCharge)
+				iFlags |= RT_IGNORE;
+		}
+
+		if (Vars::Aimbot::Hitscan::ForceBodyAim.Value)
+			iFlags |= RT_BODY_AIM;
+
+		if (HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::BodyaimIfCritImmune) && bRifle
+			&& (pPlayer->InCond(TF_COND_DEFENSEBUFF_HIGH) || pPlayer->InCond(TF_COND_DEFENSEBUFF) || bBulletCharge))
+			iFlags |= RT_BODY_AIM;
+
+		if (bRifle && !pLocal->InCond(TF_COND_ZOOMED))
+		{
+			const float flCharge = pWeapon->As<CTFSniperRifle>()->m_flChargedDamage();
+			if (flCharge <= 0.f && !(pWeapon->GetWeaponID() == TF_WEAPON_SNIPERRIFLE_CLASSIC && flCharge >= 150.f))
+				iFlags |= RT_BODY_AIM;
+		}
+
+		if ((HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::AmbyBodyaimIfLethal) || Vars::Aimbot::Hitscan::PriorityHitbox.Value == Vars::Aimbot::Hitscan::PriorityHitboxEnum::Best) && IsAmbassador(pWeapon)
+			&& (pLocal->IsCritBoosted() || int(GetDamageAt(pLocal, pWeapon, pLocal->GetShootPos(), pPlayer->GetCenter())) >= pPlayer->m_iHealth()))
+			iFlags |= RT_BODY_AIM | RT_BODY_AIM_AMBY;
+	}
+
+	const bool bBest = Vars::Aimbot::Hitscan::PriorityHitbox.Value == Vars::Aimbot::Hitscan::PriorityHitboxEnum::Best;
+	if (bRifle && (!pEntity->IsPlayer() || bBest || HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::BodyaimIfLethal))
+		&& GetChargeDamage(pLocal, pWeapon, pEntity, false) >= GetHealth(pEntity))
+		iFlags |= RT_BODY_AIM;
+
+	return iFlags;
+}
+
+int CAimbotHitscan::GetPriorityHitbox(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
+{
+	int nHitbox = Vars::Aimbot::Hitscan::PriorityHitbox.Value;         
+
+	if (Vars::Aimbot::Hitscan::DoubletapHitbox.Value && IsDoubletapActive(pWeapon))
+		nHitbox = Vars::Aimbot::Hitscan::DoubletapHitbox.Value;    
+
+	if (nHitbox == Vars::Aimbot::Hitscan::PriorityHitboxEnum::Best)
+		return IsSniperRifle(pWeapon) || IsAmbassador(pWeapon) ? HITBOX_HEAD : HITBOX_PELVIS;
+
+	if (nHitbox == HITBOX_HEAD && !IsSniperRifle(pWeapon) && !IsAmbassador(pWeapon))
+		return HITBOX_PELVIS;
+
+	return nHitbox;
+}
+
+bool CAimbotHitscan::GetOtherPoints(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, int nHitbox, CTFPlayer* pTarget, TickRecord* pRecord, Vec3& vPoint)
+{
+	float flScale = Vars::Aimbot::Hitscan::PointScale.Value;
+	if (flScale <= 0.f || nHitbox != GetPriorityHitbox(pLocal, pWeapon) || IsDoubletapActive(pWeapon))
+		return false;
+
+	auto pBox = GetBBox(pTarget, nHitbox);
+	if (!pBox)
+		return false;
+
+	flScale = std::clamp(std::clamp(flScale, 1.f, 100.f) / 100.f - 0.05f, 0.01f, 1.f);
+	const Vec3 vMins = pBox->bbmin * pTarget->m_flModelScale(), vMaxs = pBox->bbmax * pTarget->m_flModelScale();
+	const Vec3 aCorners[8] = {
+		{ vMins.x, vMins.y, vMins.z }, { vMins.x, vMaxs.y, vMins.z }, { vMaxs.x, vMaxs.y, vMins.z }, { vMaxs.x, vMins.y, vMins.z },
+		{ vMaxs.x, vMaxs.y, vMaxs.z }, { vMins.x, vMaxs.y, vMaxs.z }, { vMins.x, vMins.y, vMaxs.z }, { vMaxs.x, vMins.y, vMaxs.z }
+	};
+
+	const Vec3 vShootPos = pLocal->GetShootPos();
+	for (const auto& vCorner : aCorners)
+	{
+		Vec3 vWorld; Math::VectorTransform(vCorner * flScale, pRecord->m_aBones[pBox->bone], vWorld);
+		if (!IsVisible(TraceBullet(pLocal, vShootPos, vWorld), pTarget))
+			continue;
+
+		vPoint = vWorld;
+		return true;
+	}
+	return false;
+}
+
+bool CAimbotHitscan::GetBuildingPoint(CTFPlayer* pLocal, CBaseEntity* pTarget, Vec3& vPoint)
+{
+	const matrix3x4* aBones = GetBuildingBones(pTarget);
+	if (!aBones)
+		return false;
+
+	auto pSet = pTarget->As<CBaseAnimating>()->GetHitboxSet();
+	if (!pSet)
+		return false;
+
+	const bool bSentry = pTarget->IsSentrygun();
+	const bool bDoubletap = IsDoubletapActive(H::Entities.GetWeapon());
+	const Vec3 vShootPos = pLocal->GetShootPos();
+	for (int i = bSentry ? 1 : 0; i < pSet->numhitboxes; i++)
+	{
+		auto pBox = pSet->pHitbox(i);
+		if (!pBox)
+			continue;
+
+		Math::VectorTransform((pBox->bbmin + pBox->bbmax) * 0.5f, aBones[pBox->bone], vPoint);
+		if (OutsideFov(vPoint))
+			continue;
+
+		if (IsVisible(TraceBullet(pLocal, vShootPos, vPoint), pTarget))
+			return true;
+
+		if (bDoubletap && (bSentry ? i == 1 : i == 0))
+			return false;
+	}
+	return false;
+}
+
+bool CAimbotHitscan::GetHitboxPoint(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, int nHitbox, CBaseEntity* pTarget, TickRecord* pRecord, Vec3& vPoint)
+{
+	if (pTarget->IsPlayer())
+	{
+		auto pBox = GetBBox(pTarget, nHitbox);
+		if (!pRecord || !pBox)
+			return false;
+		const float flModelScale = pTarget->As<CTFPlayer>()->m_flModelScale();
+		Math::VectorTransform((pBox->bbmin + pBox->bbmax) * (0.5f * flModelScale), pRecord->m_aBones[pBox->bone], vPoint);
+	}
+	else if (pTarget->IsBuilding())
+		return GetBuildingPoint(pLocal, pTarget, vPoint);
+	else
+		vPoint = pTarget->GetCenter();
+
+	if (OutsideFov(vPoint))
+		return false;
+
+	const Vec3 vShootPos = pLocal->GetShootPos();
+	trace_t tTrace = TraceBullet(pLocal, vShootPos, vPoint);
+	if (!IsVisible(tTrace, pTarget))
+		return pTarget->IsPlayer() && GetOtherPoints(pLocal, pWeapon, nHitbox, pTarget->As<CTFPlayer>(), pRecord, vPoint);
+
+	if (nHitbox == HITBOX_HEAD && pTarget->IsPlayer() && tTrace.hitbox != HITBOX_HEAD && tTrace.hitgroup != 0)
+	{
+		const Vec3 vOriginal = vPoint;
+		for (int i = 0; i < 64 && tTrace.hitbox != HITBOX_HEAD && tTrace.m_pEnt == pTarget; i++)
+		{
+			vPoint.z += 1.f;
+			tTrace = TraceBullet(pLocal, vShootPos, vPoint);
+			if (tTrace.hitgroup <= 0 || !IsVisible(tTrace, pTarget))
+			{
+				vPoint = vOriginal;
+				break;
+			}
+		}
+	}
+
+	return true;
+}
+
+bool CAimbotHitscan::GetAimPoint(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBaseEntity* pTarget, TickRecord* pRecord, Vec3& vPoint, int& nHitbox)
+{
+	int nPriority = GetPriorityHitbox(pLocal, pWeapon);
+	const int iFlags = GetTargetFlags(pLocal, pWeapon, pTarget);
+	if (iFlags & RT_IGNORE)
+		return false;
+
+	const bool bRifle = IsSniperRifle(pWeapon);
+	bool bIgnoreChargeTest = false;
+	if (iFlags & RT_BODY_AIM)
+		nPriority = HITBOX_PELVIS, bIgnoreChargeTest = true;
+
+	if (!pTarget->IsPlayer())
+	{
+		if (!GetHitboxPoint(pLocal, pWeapon, -1, pTarget, nullptr, vPoint))
+			return false;
+		nHitbox = -1;
+		return true;
+	}
+
+	if (nPriority == HITBOX_HEAD && HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::AmbyWaitForSpread) && !(iFlags & RT_BODY_AIM_AMBY)
+		&& IsAmbassador(pWeapon) && pWeapon->GetWeaponSpread() > 0.f)
+		return false;
+
+	const bool bDoubletap = IsDoubletapActive(pWeapon);
+	for (int i = -1; i < 4; i++)
+	{
+		if (i == nPriority || i >= 0 && !(Vars::Aimbot::Hitscan::Hitboxes.Value & (1 << i)))
+			continue;
+
+		const int nTarget = i == -1 ? nPriority : i;
+		if (nTarget != nPriority && bDoubletap)
+			return false;
+
+		if (bRifle && (!bIgnoreChargeTest || nTarget != nPriority) && pWeapon->As<CTFSniperRifle>()->m_flChargedDamage() < 150.f)
+		{
+			const float flDamage = GetChargeDamage(pLocal, pWeapon, pTarget, nTarget == HITBOX_HEAD);
+			const int iHealth = GetHealth(pTarget);
+			if (HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::WaitForCharge) && flDamage < iHealth)
+				continue;
+
+			if (HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::WaitForHeadshot) && flDamage < iHealth
+				&& !(nTarget == HITBOX_HEAD && CanZoomHeadshot(pLocal)))
+				continue;
+		}
+
+		if (GetHitboxPoint(pLocal, pWeapon, nTarget, pTarget, pRecord, vPoint))
+		{
+			nHitbox = nTarget;
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool CAimbotHitscan::HandlePriority(Filter_t& tFilter, CBaseEntity* pEntity)
+{
+	auto pBest = tFilter.m_pEntity;
+	if (!pBest || pBest == pEntity || !pBest->IsPlayer() || !pEntity->IsPlayer())
+		return true;
+
+	auto GetRank = [](CBaseEntity* p)
+	{
+		return F::PlayerUtils.IsPrioritized(p->entindex()) ? F::PlayerUtils.GetPriority(p->entindex()) : 0;
+	};
+	const int iBest = GetRank(pBest), iCurrent = GetRank(pEntity);
+
+	if (tFilter.m_bPriorityOnly && !iCurrent)
+		return false;
+	if (!iBest && !iCurrent)
+		return true;
+	if (iBest > iCurrent)
+		return false;
+
+	tFilter.m_pEntity = nullptr;
+	tFilter.m_bPriorityOnly = true;
+	return true;
+}
+
+bool CAimbotHitscan::Store(Filter_t& tFilter, CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBaseEntity* pEntity, TickRecord* pRecord)
+{
+	Vec3 vPoint; int nHitbox = -1;
+	if (!GetAimPoint(pLocal, pWeapon, pEntity, pRecord, vPoint, nHitbox) || !HandlePriority(tFilter, pEntity))
+		return false;
+
+	if (Vars::Aimbot::General::TargetSelection.Value == Vars::Aimbot::General::TargetSelectionEnum::Distance)
+		tFilter.m_flBest = tFilter.m_flCurrent;
+	else
+	{
+		const float flFov = GetAngleFov(pLocal->GetShootPos(), vPoint);
+		if (tFilter.m_pEntity && flFov > tFilter.m_flBest)
+			return false;
+		tFilter.m_flBest = flFov;
+	}
+
+	tFilter.m_pEntity = pEntity;
+	tFilter.m_pRecord = pRecord;
+	tFilter.m_vPoint = vPoint;
+	tFilter.m_nHitbox = nHitbox;
+	return true;
+}
+
+std::vector<CBaseEntity*> CAimbotHitscan::GetCandidates(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
+{
+	struct Candidate_t { CBaseEntity* m_pEntity; int m_iPriority; float m_flSort; };
+	std::vector<Candidate_t> vCandidates = {};
+
+	const Vec3 vShootPos = pLocal->GetShootPos();
+	const bool bDistance = Vars::Aimbot::General::TargetSelection.Value != Vars::Aimbot::General::TargetSelectionEnum::FOV;
+	const int iTarget = Vars::Aimbot::General::Target.Value;
+
+	auto AddGroup = [&](auto eGroup)
+	{
+		for (auto pEntity : H::Entities.GetGroup(eGroup))
+		{
+			if (!ShouldTarget(pLocal, pWeapon, pEntity))
+				continue;
+
+			vCandidates.push_back({ pEntity, pEntity->IsPlayer() ? F::AimbotGlobal.GetPriority(pEntity->entindex()) : 0,
+				bDistance ? vShootPos.DistTo(pEntity->m_vecOrigin()) : GetAngleFov(vShootPos, pEntity->GetCenter()) });
+		}
+	};
+
+	if (iTarget & Vars::Aimbot::General::TargetEnum::Players)
+		AddGroup(SDK::FriendlyFire() ? EntityEnum::PlayerAll : EntityEnum::PlayerEnemy);
+	if (iTarget & Vars::Aimbot::General::TargetEnum::Building)
+		AddGroup(EntityEnum::BuildingEnemy);
+	if (iTarget & Vars::Aimbot::General::TargetEnum::Stickies)
+		AddGroup(EntityEnum::WorldProjectile);
+	if (iTarget & Vars::Aimbot::General::TargetEnum::NPCs)
+		AddGroup(EntityEnum::WorldNPC);
+	if (iTarget & Vars::Aimbot::General::TargetEnum::Bombs)
+		AddGroup(EntityEnum::WorldBomb);
+
+	std::stable_sort(vCandidates.begin(), vCandidates.end(), [](const Candidate_t& a, const Candidate_t& b)
+	{
+		return a.m_iPriority != b.m_iPriority ? a.m_iPriority > b.m_iPriority : a.m_flSort < b.m_flSort;
+	});
+	const int iMaxTargets = F::AimbotGlobal.GetMaxTargets(Vars::Aimbot::General::MaxTargets.Value);
+	if (int(vCandidates.size()) > iMaxTargets)
+		vCandidates.resize(iMaxTargets);
+
+	std::vector<CBaseEntity*> vReturn = {};
+	for (auto& tCandidate : vCandidates)
+		vReturn.push_back(tCandidate.m_pEntity);
+	return vReturn;
+}
+
+bool CAimbotHitscan::GetTarget(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, Aim_t& tOut)
+{
+	Filter_t tFilter = {};
+	const Vec3 vShootPos = pLocal->GetShootPos();
+	const bool bRifle = IsSniperRifle(pWeapon);
+	const bool bHistory = F::Backtrack.UseHistory();
+	const bool bByDistance = Vars::Aimbot::General::TargetSelection.Value == Vars::Aimbot::General::TargetSelectionEnum::Distance;
+	auto pInfo = pWeapon->m_pWeaponInfo();
+	const float flMaxRange = pInfo ? pInfo->m_WeaponData[0].m_flRange : 0.f;
+
+	auto Handle = [&](const Vec3& vOrigin)
+	{
+		tFilter.m_flCurrent = pLocal->m_vecOrigin().DistTo(vOrigin);
+		if (bByDistance && tFilter.m_pEntity && tFilter.m_flCurrent >= tFilter.m_flBest)
+			return false;
+		return flMaxRange <= 0.f || tFilter.m_flCurrent <= flMaxRange;
+	};
+
+	for (auto pEntity : GetCandidates(pLocal, pWeapon))
+	{
+		if (m_pLockTarget && m_pLockTarget != pEntity)
+			continue;
+
+		if (!pEntity->IsPlayer())
+		{
+			if (Handle(pEntity->m_vecOrigin()))
+				Store(tFilter, pLocal, pWeapon, pEntity, nullptr);
+			continue;
+		}
+
+		auto pPlayer = pEntity->As<CTFPlayer>();
+		std::vector<TickRecord*> vRecords = {};
+		if (!F::Backtrack.GetRecords(pEntity, vRecords))
+			continue;
+
+		TickRecord* pPredicted = PredictRecord(pPlayer, vRecords);
+		if (pPredicted)
+			vRecords = { pPredicted };
+
+		const bool bResolved = bRifle && (F::Resolver.GetAngles(pPlayer) || fabsf(pPlayer->m_angEyeAnglesX()) >= 90.f);
+		const bool bLookingAtUs = bResolved
+			&& Math::CalcFov(pPlayer->GetEyeAngles(), Math::CalcAngle(pPlayer->GetShootPos(), vShootPos)) < 10.f;
+		const float flViewFov = bRifle
+			? Math::CalcFov(pPlayer->GetEyeAngles(), Math::CalcAngle(pPlayer->GetShootPos(), vShootPos)) : 0.f;
+
+		float flClosest = -1.f;
+		bool bLast = false;
+		for (int i = 0; i < int(vRecords.size()) && !bLast; i++)
+		{
+			auto pRecord = vRecords[i];
+			if (pRecord != pPredicted && !F::Backtrack.IsValidRecord(*pRecord))
+				continue;
+			bLast = !bHistory;         
+
+			if (!Handle(pRecord->m_vOrigin))
+				continue;
+
+			if (!bRifle)
+			{
+				const float flDist = vShootPos.DistTo(pRecord->m_vOrigin + (pRecord->m_vMins + pRecord->m_vMaxs) * 0.5f);
+				if (flClosest > 0.f && flDist >= flClosest)
+					continue;
+				if (Store(tFilter, pLocal, pWeapon, pEntity, pRecord))
+					flClosest = flDist;
+				continue;
+			}
+
+			if (bResolved)
+			{
+				if (!bLookingAtUs && (i > 0 || !bHistory))
+					break;
+			}
+			else if (flClosest > 0.f && flViewFov >= flClosest)
+				break;              
+
+			if (Store(tFilter, pLocal, pWeapon, pEntity, pRecord))
+				flClosest = flViewFov;
+		}
+	}
+
+	tOut = tFilter;
+	return tOut.m_pEntity;
+}
+
+bool CAimbotHitscan::CanFire(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
+{
+	if (F::Ticks.m_bRecharge)
+		return false;
+	if (IsShiftTick())
+		return true;
+	if (pWeapon->GetWeaponID() == TF_WEAPON_MINIGUN && pWeapon->As<CTFMinigun>()->m_iWeaponState() <= AC_STATE_STARTFIRING)
+		return false;
+	if (SDK::AttribHookValue(0, "sniper_only_fire_zoomed", pWeapon) && !pLocal->InCond(TF_COND_ZOOMED))
+		return false;
+	if (!pWeapon->HasPrimaryAmmoForShot())
+		return false;
+	if (pWeapon->IsInReload())
+		return true;
+	return pWeapon->m_flNextPrimaryAttack() <= TickBaseTime(pLocal);
+}
+
+bool CAimbotHitscan::WaitLagFix(CTFPlayer* pTarget)
+{
+	if (!(Vars::Backtrack::PositionAdjust.Value & Vars::Backtrack::PositionAdjustEnum::AccurateUnlag) || IsShiftTick())
+		return false;
+
+	std::vector<TickRecord*> vRecords = {};
+	auto pNetChan = I::EngineClient->GetNetChannelInfo();
+	if (!pNetChan || !F::Backtrack.GetRecords(pTarget, vRecords) || vRecords.size() < 2)
+		return false;
+
+	const int iLatencyTicks = TIME_TO_TICKS(pNetChan->GetLatency(FLOW_OUTGOING));
+	if (iLatencyTicks >= TIME_TO_TICKS(0.2f) && !vRecords[1]->m_bInvalid)
+		return false;
+
+	const float flSpeed = pTarget->m_vecVelocity().Length2D();
+	if (flSpeed < 0.1f)
+		return false;
+
+	const int iTicksToBreak = std::clamp(int(64.f / TICK_INTERVAL / flSpeed + 0.5f), 0, TIME_TO_TICKS(1.f));
+	const int iUpdateDelta = std::clamp(I::ClientState->m_ClockDriftMgr.m_nServerTick - vRecords[0]->m_iServerTick, 0, TIME_TO_TICKS(1.f)) + iLatencyTicks;
+	return iUpdateDelta > iTicksToBreak;
+}
+
+#define SEEDS 256
+#define MAX_PELLETS 64
+
+static const std::array<std::pair<float, float>, SEEDS + MAX_PELLETS>& GetSpreadTable()
+{
+	static const auto aTable = []()
+	{
+		std::array<std::pair<float, float>, SEEDS + MAX_PELLETS> aReturn = {};
+		for (int i = 0; i < int(aReturn.size()); i++)
+		{
+			SDK::RandomSeed(i);
+			const float x = SDK::RandomFloat(-0.5f, 0.5f) + SDK::RandomFloat(-0.5f, 0.5f);
+			const float y = SDK::RandomFloat(-0.5f, 0.5f) + SDK::RandomFloat(-0.5f, 0.5f);
+			aReturn[i] = { x, y };
+		}
+		return aReturn;
+	}();
+	return aTable;
+}
+
+static const std::pair<float, float> s_aFixedSpread[] = {
+	{ 0.f, 0.f }, { 1.f, 0.f }, { -1.f, 0.f }, { 0.f, -1.f }, { 0.f, 1.f },
+	{ 0.85f, -0.85f }, { 0.85f, 0.85f }, { -0.85f, -0.85f }, { -0.85f, 0.85f }, { 0.f, 0.f }
+};
+
+struct HitBox_t
+{
+	const matrix3x4* m_pBone;
+	Vec3 m_vMins, m_vMaxs;
+	int m_iIndex;
+};
+
+static inline float RayBox(const Vec3& vStart, const Vec3& vDir, const HitBox_t& tBox)
+{
+	const matrix3x4& m = *tBox.m_pBone;
+	const Vec3 vRelative = { vStart.x - m[0][3], vStart.y - m[1][3], vStart.z - m[2][3] };
+	float flEnter = 0.f, flExit = std::numeric_limits<float>::max();
+	for (int i = 0; i < 3; i++)
+	{
+		const float flOrigin = m[0][i] * vRelative.x + m[1][i] * vRelative.y + m[2][i] * vRelative.z;
+		const float flDir = m[0][i] * vDir.x + m[1][i] * vDir.y + m[2][i] * vDir.z;
+		const float flMin = i == 0 ? tBox.m_vMins.x : i == 1 ? tBox.m_vMins.y : tBox.m_vMins.z;
+		const float flMax = i == 0 ? tBox.m_vMaxs.x : i == 1 ? tBox.m_vMaxs.y : tBox.m_vMaxs.z;
+		if (fabsf(flDir) < 1e-8f)
+		{
+			if (flOrigin < flMin || flOrigin > flMax)
+				return -1.f;
+			continue;
+		}
+
+		float flNear = (flMin - flOrigin) / flDir, flFar = (flMax - flOrigin) / flDir;
+		if (flNear > flFar)
+			std::swap(flNear, flFar);
+		flEnter = std::max(flEnter, flNear), flExit = std::min(flExit, flFar);
+		if (flEnter > flExit)
+			return -1.f;
+	}
+	return flEnter;
+}
+
+float CAimbotHitscan::GetHitChance(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBaseEntity* pTarget, const matrix3x4* pBones, const Vec3& vAngle, float flRequired, bool bHeadOnly)
+{
+	auto pInfo = pWeapon->m_pWeaponInfo();
+	auto pSet = pTarget->As<CBaseAnimating>()->GetHitboxSet();
+	const float flSpread = pWeapon->GetWeaponSpread();
+	if (!pInfo || !pSet || flSpread <= 0.f)
+		return 1.f;
+
+	const int iBase = pInfo->m_WeaponData[0].m_nBulletsPerShot;
+	const int iBullets = std::clamp(int(SDK::AttribHookValue(float(iBase), "mult_bullets_per_shot", pWeapon)), 1, MAX_PELLETS);
+
+	static auto tf_use_fixed_weaponspreads = H::ConVars.FindVar("tf_use_fixed_weaponspreads");
+	const bool bFixed = iBase > 1 && pWeapon->GetWeaponID() != TF_WEAPON_MINIGUN
+		&& ((tf_use_fixed_weaponspreads && tf_use_fixed_weaponspreads->GetInt()) || SDK::AttribHookValue(0, "fixed_shot_pattern", pWeapon));
+
+	const float flSinceShot = TickBaseTime(pLocal) - pWeapon->m_flLastFireTime();
+	float flFirstScale = 1.f;
+	if (iBullets > 1 ? flSinceShot > 0.25f : flSinceShot > 1.25f)
+		flFirstScale = SDK::AttribHookValue(0.f, "mult_spread_scale_first_shot", pWeapon) / 0.5f;
+
+	const float flScale = pTarget->IsPlayer() ? pTarget->As<CTFPlayer>()->m_flModelScale() : 1.f;
+	std::array<HitBox_t, 32> aBoxes; int iBoxes = 0;
+	std::array<Vec3, 32> aCenters; Vec3 vCenter = {};
+	for (int i = 0; i < pSet->numhitboxes && iBoxes < int(aBoxes.size()); i++)
+	{
+		auto pBox = pSet->pHitbox(i);
+		if (!pBox)
+			continue;
+
+		aBoxes[iBoxes] = { &pBones[pBox->bone], pBox->bbmin * flScale, pBox->bbmax * flScale, i };
+		Math::VectorTransform((pBox->bbmin + pBox->bbmax) * (0.5f * flScale), pBones[pBox->bone], aCenters[iBoxes]);
+		vCenter += aCenters[iBoxes];
+		iBoxes++;
+	}
+	if (!iBoxes)
+		return 1.f;
+
+	vCenter = vCenter / float(iBoxes);
+	float flRadius = 0.f;
+	for (int i = 0; i < iBoxes; i++)
+		flRadius = std::max(flRadius, vCenter.DistTo(aCenters[i]) + aBoxes[i].m_vMins.DistTo(aBoxes[i].m_vMaxs) * 0.5f);
+
+	const Vec3 vStart = pLocal->GetShootPos();
+	const float flRange = pInfo->m_WeaponData[0].m_flRange;
+	const Vec3 vToCenter = vCenter - vStart;
+	Vec3 vForward, vRight, vUp; Math::AngleVectors(vAngle, &vForward, &vRight, &vUp);
+
+	auto Lands = [&](float x, float y)
+	{
+		Vec3 vDir = vForward + vRight * (x * flSpread) + vUp * (y * flSpread);
+		vDir = vDir / vDir.Length();
+
+		const float flAlong = vToCenter.Dot(vDir);
+		if (flAlong < 0.f || vToCenter.Dot(vToCenter) - flAlong * flAlong > flRadius * flRadius)
+			return false;
+
+		int iHit = -1; float flNearest = flRange;
+		for (int i = 0; i < iBoxes; i++)
+		{
+			const float flDistance = RayBox(vStart, vDir, aBoxes[i]);
+			if (flDistance < 0.f || flDistance > flNearest)
+				continue;
+
+			if (!bHeadOnly)
+				return true;
+			flNearest = flDistance, iHit = aBoxes[i].m_iIndex;
+		}
+		return iHit == HITBOX_HEAD;
+	};
+
+	const int iSeeds = bFixed ? 1 : SEEDS;          
+	const int iTotal = iSeeds * iBullets;
+	const int iNeeded = flRequired < 0.f ? iTotal + 1 : int(ceilf(flRequired * iTotal));
+	const auto& aTable = GetSpreadTable();
+
+	int iHits = 0, iDone = 0;
+	for (int iSeed = 0; iSeed < iSeeds; iSeed++)
+	{
+		for (int i = 0; i < iBullets; i++, iDone++)
+		{
+			float x, y;
+			if (bFixed)
+				x = s_aFixedSpread[i % std::size(s_aFixedSpread)].first * 0.5f, y = s_aFixedSpread[i % std::size(s_aFixedSpread)].second * 0.5f;
+			else
+			{
+				const float flMult = i == 0 ? flFirstScale : 1.f;
+				x = aTable[iSeed + i].first * flMult, y = aTable[iSeed + i].second * flMult;
+			}
+			iHits += Lands(x, y);
+		}
+
+		if (flRequired >= 0.f && (iHits >= iNeeded || iHits + (iTotal - iDone) < iNeeded))
+			break;
+	}
+
+	return float(iHits) / float(iTotal);
+}
+
+void CAimbotHitscan::PickBestHitbox(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, Aim_t& tTarget)
+{
+	if (Vars::Aimbot::Hitscan::PriorityHitbox.Value != Vars::Aimbot::Hitscan::PriorityHitboxEnum::Best || Vars::Aimbot::General::NoSpread.Value
+		|| !tTarget.m_pRecord || !tTarget.m_pEntity->IsPlayer() || IsSniperRifle(pWeapon) || IsAmbassador(pWeapon) || IsDoubletapActive(pWeapon))
+		return;
+
+	const Vec3 vShootPos = pLocal->GetShootPos();
+	auto Chance = [&](const Vec3& vPoint)
+	{
+		return GetHitChance(pLocal, pWeapon, tTarget.m_pEntity, tTarget.m_pRecord->m_aBones, Math::CalcAngle(vShootPos, vPoint), -1.f, false);
+	};
+
+	float flBest = Chance(tTarget.m_vPoint);
+	for (int nHitbox : { HITBOX_PELVIS, HITBOX_SPINE0, HITBOX_SPINE1 })
+	{
+		if (flBest >= 0.999f)
+			return;
+
+		Vec3 vPoint;
+		const int iBit = 1 << nHitbox;       
+		if (nHitbox == tTarget.m_nHitbox || !(Vars::Aimbot::Hitscan::Hitboxes.Value & iBit)
+			|| !GetHitboxPoint(pLocal, pWeapon, nHitbox, tTarget.m_pEntity, tTarget.m_pRecord, vPoint))
+			continue;
+
+		if (const float flChance = Chance(vPoint); flChance > flBest + 0.01f)
+			flBest = flChance, tTarget.m_vPoint = vPoint, tTarget.m_nHitbox = nHitbox;
+	}
+}
+
+TickRecord* CAimbotHitscan::PredictRecord(CTFPlayer* pTarget, const std::vector<TickRecord*>& vRecords)
+{
+	if (!(Vars::Backtrack::PositionAdjust.Value & Vars::Backtrack::PositionAdjustEnum::LagPrediction) || !F::Backtrack.CanBacktrack()
+		|| IsShiftTick() || vRecords.size() < 3 || (vRecords[0]->m_vOrigin - vRecords[1]->m_vOrigin).Length2DSqr() <= 4096.f)
+		return nullptr;
+
+	auto& [iTick, tPredicted] = m_mPredicted[pTarget->entindex()];
+	if (iTick == I::GlobalVars->tickcount)
+		return &tPredicted;
+
+	int aGaps[4] = {}; const int iGaps = std::min(int(vRecords.size()) - 1, 4);
+	for (int i = 0; i < iGaps; i++)
+		aGaps[i] = TIME_TO_TICKS(vRecords[i]->m_flSimTime - vRecords[i + 1]->m_flSimTime);
+	std::sort(aGaps, aGaps + iGaps);
+	const int iCadence = aGaps[iGaps / 2];
+	if (iCadence < 1 || aGaps[0] < iCadence - 1 || aGaps[iGaps - 1] > iCadence + 1)
+		return nullptr;
+
+	auto pNetChan = I::EngineClient->GetNetChannelInfo();
+	if (!pNetChan)
+		return nullptr;
+
+	const int iArrival = I::ClientState->m_ClockDriftMgr.m_nServerTick + 1 + TIME_TO_TICKS(pNetChan->GetLatency(FLOW_OUTGOING));
+	const int iTicks = std::max(iArrival - vRecords[0]->m_iServerTick, 0) / iCadence * iCadence;
+	if (iTicks > TIME_TO_TICKS(1.f))
+		return nullptr;
+
+	Vec3 vOrigin = vRecords[0]->m_vOrigin;
+	if (iTicks)
+	{
+		MoveStorage tStorage;
+		F::MoveSim.Initialize(pTarget, tStorage);
+		const bool bFailed = tStorage.m_bFailed;
+		for (int i = 0; !bFailed && i < iTicks; i++)
+		{
+			F::MoveSim.RunTick(tStorage);
+			vOrigin = tStorage.m_vPredictedOrigin;
+		}
+		F::MoveSim.Restore(tStorage);
+		if (bFailed)
+			return nullptr;
+	}
+
+	tPredicted = *vRecords[0];
+	const Vec3 vDelta = vOrigin - tPredicted.m_vOrigin;
+	for (auto& aBone : tPredicted.m_aBones)
+		aBone[0][3] += vDelta.x, aBone[1][3] += vDelta.y, aBone[2][3] += vDelta.z;
+	tPredicted.m_vOrigin = vOrigin;
+	tPredicted.m_flSimTime += TICKS_TO_TIME(iTicks);
+	tPredicted.m_bInvalid = false;
+	iTick = I::GlobalVars->tickcount;
+	return &tPredicted;
+}
+
+static void DrawVisuals(CTFPlayer* pLocal, CBaseEntity* pTarget, TickRecord* pRecord, const Vec3& vPoint, const Vec3& vAngle, int nHitbox)
+{
+	const bool bLine = Vars::Visuals::Line::TracersEnabled.Value;
+	const bool bBoxes = Vars::Visuals::Hitbox::BonesEnabled.Value & Vars::Visuals::Hitbox::BonesEnabledEnum::OnShot && pRecord;
+	if (!bLine && !bBoxes)
+		return;
+
+	G::LineStorage.clear();
+	G::BoxStorage.clear();
+	G::PathStorage.clear();
+
+	if (bLine)
+	{
+		const Vec3 vEyePos = pLocal->GetShootPos();
+		Vec3 vForward; Math::AngleVectors(vAngle, &vForward);
+		const Vec3 vEnd = vEyePos + vForward * vEyePos.DistTo(vPoint);
+		if (Vars::Colors::LineIgnoreZ.Value.a)
+			G::LineStorage.emplace_back(std::pair<Vec3, Vec3>(vEyePos, vEnd), I::GlobalVars->curtime + Vars::Visuals::Line::DrawDuration.Value, Vars::Colors::LineIgnoreZ.Value);
+		if (Vars::Colors::Line.Value.a)
+			G::LineStorage.emplace_back(std::pair<Vec3, Vec3>(vEyePos, vEnd), I::GlobalVars->curtime + Vars::Visuals::Line::DrawDuration.Value, Vars::Colors::Line.Value, true);
+	}
+	if (bBoxes)
+	{
+		auto vBoxes = F::Visuals.GetHitboxes(pRecord->m_aBones, pTarget->As<CBaseAnimating>(), {}, nHitbox);
+		G::BoxStorage.insert(G::BoxStorage.end(), vBoxes.begin(), vBoxes.end());
+	}
+}
+
+void CAimbotHitscan::RunRaytrace(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd)
+{
+	const bool bSilent = IsSilent();
+	const bool bMinigun = pWeapon->GetWeaponID() == TF_WEAPON_MINIGUN;
+	const bool bRifle = IsSniperRifle(pWeapon);
+	const bool bClassic = pWeapon->GetWeaponID() == TF_WEAPON_SNIPERRIFLE_CLASSIC;
+
+	if (bSilent && !bMinigun && !CanFire(pLocal, pWeapon))
+		return;
+
+	if (bRifle && !pLocal->InCond(TF_COND_ZOOMED))
+	{
+		if (HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::AutoScope) && !bClassic)
+		{
+			pCmd->buttons |= IN_ATTACK2;
+			return;
+		}
+		if (HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::ScopedOnly))
+			return;
+	}
+
+	if (bMinigun && HasModifier(Vars::Aimbot::Hitscan::ModifiersEnum::AutoRev))
+		pCmd->buttons |= IN_ATTACK2;
+
+	if (bClassic && pWeapon->As<CTFSniperRifle>()->m_flChargedDamage() > 0.f)
+		pCmd->buttons |= IN_ATTACK;
+
+	if (!IsShiftTick())
+		m_pLockTarget = nullptr;
+
+	Aim_t tTarget = {};
+	if (!GetTarget(pLocal, pWeapon, tTarget))
+	{
+		m_pLockTarget = nullptr;
+		return;
+	}
+
+	PickBestHitbox(pLocal, pWeapon, tTarget);
+
+	auto pTarget = tTarget.m_pEntity;
+	G::AimTarget = { pTarget->entindex(), I::GlobalVars->tickcount, 0 };
+	G::AimPoint = { tTarget.m_vPoint, I::GlobalVars->tickcount, 0 };
+
+	const auto itPredicted = m_mPredicted.find(pTarget->entindex());
+	const bool bPredicted = itPredicted != m_mPredicted.end() && tTarget.m_pRecord == &itPredicted->second.second;
+	if (!bPredicted && pTarget->IsPlayer() && WaitLagFix(pTarget->As<CTFPlayer>()))
+		return;
+
+	const Vec3 vShootPos = pLocal->GetShootPos();
+	Vec3 vAngle = Math::CalcAngle(vShootPos, tTarget.m_vPoint);
+
+	const bool bSmooth = Vars::Aimbot::General::AimType.Value == Vars::Aimbot::General::AimTypeEnum::Smooth
+		|| Vars::Aimbot::General::AimType.Value == Vars::Aimbot::General::AimTypeEnum::Assistive;
+
+	if (Vars::Aimbot::General::AutoShoot.Value)
+		pCmd->buttons |= IN_ATTACK;
+	else if ((!bSmooth || bSilent) && !(pCmd->buttons & IN_ATTACK))
+		return;
+
+	if (bClassic)
+	{
+		const float flCharge = pWeapon->As<CTFSniperRifle>()->m_flChargedDamage();
+		if (flCharge >= 150.f || flCharge * 0.9f >= GetHealth(pTarget) || flCharge > 0.f && G::OriginalCmd.buttons & IN_ATTACK)
+			pCmd->buttons &= ~IN_ATTACK;
+		else
+		{
+			pCmd->buttons &= ~IN_ATTACK2;
+			return;
+		}
+	}
+
+	const float flRequired = Vars::Aimbot::Hitscan::MinHitChance.Value / 100.f;
+	if (flRequired > 0.f && !Vars::Aimbot::General::NoSpread.Value && !IsShiftTick() && pCmd->buttons & IN_ATTACK)
+	{
+		const matrix3x4* pBones = tTarget.m_pRecord ? tTarget.m_pRecord->m_aBones : pTarget->IsBuilding() ? GetBuildingBones(pTarget) : nullptr;
+		const bool bHeadOnly = tTarget.m_nHitbox == HITBOX_HEAD && (IsSniperRifle(pWeapon) || IsAmbassador(pWeapon));
+		if (pBones && GetHitChance(pLocal, pWeapon, pTarget, pBones, vAngle, flRequired, bHeadOnly) < flRequired)
+		{
+			pCmd->buttons &= ~IN_ATTACK;
+			if (bMinigun)
+				pCmd->buttons |= IN_ATTACK2;   
+			return;
+		}
+	}
+
+	if (bSmooth)
+		vAngle = I::EngineClient->GetViewAngles().LerpAngle(vAngle, std::clamp(Vars::Aimbot::General::AssistStrength.Value / 100.f, 0.f, 1.f));
+
+	const bool bWillFire = CanFire(pLocal, pWeapon) && pCmd->buttons & IN_ATTACK;
+	if (!bMinigun || bWillFire)
+	{
+		Vec3 vCmdAngle = vAngle - pLocal->m_vecPunchAngle();
+		if (Vec3* pHoldAngle = F::Ticks.GetShootAngle())
+			vCmdAngle = *pHoldAngle;
+		Math::ClampAngles(vCmdAngle);
+
+		if (bSilent)
+		{
+			SDK::FixMovement(pCmd, vCmdAngle);
+			G::SilentAngles = true;
+		}
+		pCmd->viewangles = vCmdAngle;
+	}
+	if (!bSilent)
+		I::EngineClient->SetViewAngles(vAngle);
+
+	if (pTarget->IsPlayer())
+		F::Backtrack.SetTickCount(pTarget, tTarget.m_pRecord ? tTarget.m_pRecord->m_flSimTime : pTarget->m_flSimulationTime(), tTarget.m_pRecord);
+
+	if (IsShiftTick())
+		m_pLockTarget = pTarget;
+
+	G::Attacking = SDK::IsAttacking(pLocal, pWeapon, pCmd, true);
+	if (G::Attacking == 1)
+	{
+		G::AimTarget = { pTarget->entindex(), I::GlobalVars->tickcount };
+		G::AimPoint = { tTarget.m_vPoint, I::GlobalVars->tickcount };
+		if (pTarget->IsPlayer())
+			F::Resolver.HitscanRan(pLocal, pTarget->As<CTFPlayer>(), pWeapon, tTarget.m_nHitbox);
+		DrawVisuals(pLocal, pTarget, tTarget.m_pRecord, tTarget.m_vPoint, vAngle, tTarget.m_nHitbox);
+	}
+}
+
+void CAimbotHitscan::RunSupport(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd)
+{
+	const bool bMedigun = pWeapon->GetWeaponID() == TF_WEAPON_MEDIGUN;
+	if (bMedigun && !Vars::Aimbot::Healing::AutoHeal.Value)
+		return;
+
+	CObjectSentrygun* pSentry = nullptr;
+	if (!bMedigun)
+	{
 		for (auto pEntity : H::Entities.GetGroup(EntityEnum::BuildingTeam))
 		{
 			if (pEntity->IsSentrygun() && pEntity->As<CBaseObject>()->m_hBuilder().GetEntryIndex() == I::EngineClient->GetLocalPlayer())
@@ -161,668 +1107,122 @@ std::vector<HitscanHitbox_t> CAimbotHitscan::GetHitboxes(CTFPlayer* pLocal, CTFW
 			}
 		}
 		if (!pSentry)
-			return vHitboxes;
+			return;
+	}
 
-		Vec3 vOrigin = pTarget->m_vecOrigin();
+	const Vec3 vShootPos = pLocal->GetShootPos();
+	const Vec3 vViewAngles = I::EngineClient->GetViewAngles();
+	const bool bHealFriendsOnly = Vars::Aimbot::Healing::HealPriority.Value == Vars::Aimbot::Healing::HealPriorityEnum::FriendsOnly;
+
+	struct Support_t { CBaseEntity* m_pEntity; int m_iPriority; float m_flSort; };
+	std::vector<Support_t> vTargets = {};
+	std::vector<CBaseEntity*> vEntities = {};
+	for (auto pEntity : H::Entities.GetGroup(bMedigun ? EntityEnum::PlayerTeam : EntityEnum::PlayerEnemy))
+		vEntities.push_back(pEntity);
+	if (!bMedigun && Vars::Aimbot::General::Target.Value & Vars::Aimbot::General::TargetEnum::Building)
+		for (auto pEntity : H::Entities.GetGroup(EntityEnum::BuildingEnemy))
+			vEntities.push_back(pEntity);
+
+	for (auto pEntity : vEntities)
+	{
+		if (F::AimbotGlobal.ShouldIgnore(pEntity, pLocal, pWeapon))
+			continue;
+
+		const int iIndex = pEntity->entindex();
+		const bool bFriend = H::Entities.IsFriend(iIndex) || H::Entities.InParty(iIndex);
+		if (bMedigun && (pEntity == pLocal || pEntity->As<CTFPlayer>()->InCond(TF_COND_STEALTHED) || bHealFriendsOnly && !bFriend))
+			continue;
+
+		int iPriority = F::AimbotGlobal.GetPriority(iIndex);
+		if (bMedigun)
+			iPriority = bFriend && Vars::Aimbot::Healing::HealPriority.Value == Vars::Aimbot::Healing::HealPriorityEnum::PrioritizeFriends;
+
+		const float flFov = Math::CalcFov(vViewAngles, Math::CalcAngle(vShootPos, pEntity->GetCenter()));
+		if (flFov > F::AimbotGlobal.GetAimFOV())
+			continue;
+		vTargets.push_back({ pEntity, iPriority, Vars::Aimbot::General::TargetSelection.Value == Vars::Aimbot::General::TargetSelectionEnum::FOV
+			? flFov : vShootPos.DistTo(pEntity->m_vecOrigin()) });
+	}
+	std::stable_sort(vTargets.begin(), vTargets.end(), [](const Support_t& a, const Support_t& b)
+	{
+		return a.m_iPriority != b.m_iPriority ? a.m_iPriority > b.m_iPriority : a.m_flSort < b.m_flSort;
+	});
+
+	for (auto& tTarget : vTargets)
+	{
+		auto pEntity = tTarget.m_pEntity;
+		Vec3 vPos = pEntity->GetCenter();
+
+		if (bMedigun)
 		{
-			MoveStorage tMoveStorage;  
-			F::MoveSim.Initialize(pTarget, tMoveStorage);
-			if (!tMoveStorage.m_bFailed)
+			if (pWeapon->As<CWeaponMedigun>()->m_hHealingTarget().Get() == pEntity)
 			{
-				for (int i = 1 - TIME_TO_TICKS(F::Backtrack.GetReal()); i <= 0; i++)
-				{
-					F::MoveSim.RunTick(tMoveStorage);
-					vOrigin = tMoveStorage.m_vPredictedOrigin;
-				}
+				if (G::LastUserCmd->buttons & IN_ATTACK)
+					pCmd->buttons |= IN_ATTACK;
+				return;
 			}
-			F::MoveSim.Restore(tMoveStorage);
-		}
-		if (!SDK::VisPosWorld(nullptr, pTarget, pSentry->m_vecOrigin() + pSentry->GetOffset() / 2 * pSentry->m_flModelScale(), vOrigin + pTarget->GetOffset() / 2))
-			return vHitboxes;
-
-		vHitboxes.emplace_back(nullptr, vOrigin);
-		return vHitboxes;
-	}
-
-	if (!pTarget->IsPlayer())
-	{
-		vHitboxes.emplace_back();
-		return vHitboxes;
-	}
-
-	if (auto pSet = pTarget->As<CBaseAnimating>()->GetHitboxSet())
-	{
-		std::vector<std::tuple<const mstudiobbox_t*, int, int>> vBones;
-		for (int nHitbox = 0; nHitbox < pSet->numhitboxes; nHitbox++)
-		{
-			int iPriority = GetHitboxPriority(nHitbox, pLocal, pWeapon, pTarget);
-			if (iPriority == -1)
+			if (vShootPos.DistTo(vPos) > pWeapon->GetRange() || !SDK::VisPos(pLocal, pEntity, vShootPos, vPos))
 				continue;
-
-			auto pBox = pSet->pHitbox(nHitbox);
-			if (!pBox)
-				continue;
-
-			vBones.emplace_back(pBox, nHitbox, iPriority);
 		}
-		std::sort(vBones.begin(), vBones.end(), [&](const auto& a, const auto& b) -> bool
+		else
 		{
-			return std::get<2>(a) < std::get<2>(b);
-		});
-		vHitboxes.reserve(vBones.size());
-		for (auto& [pBox, nHitbox, _] : vBones)
-			vHitboxes.emplace_back(pBox, std::nullopt, nHitbox);
-	}
-
-	return vHitboxes;
-}
-
-int CAimbotHitscan::GetHitboxPriority(int nHitbox, CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBaseEntity* pTarget)
-{
-	if (!F::AimbotGlobal.IsHitboxValid(pTarget, nHitbox, Vars::Aimbot::Hitscan::Hitboxes.Value))
-		return -1;
-
-	bool bHeadshot = false;
-	switch (pWeapon->GetWeaponID())
-	{
-	case TF_WEAPON_SNIPERRIFLE:
-	case TF_WEAPON_SNIPERRIFLE_DECAP:
-	case TF_WEAPON_SNIPERRIFLE_CLASSIC:
-	{
-		auto pSniperRifle = pWeapon->As<CTFSniperRifle>();
-
-		if (G::CanHeadshot
-			|| pLocal->InCond(TF_COND_AIMING) && (pSniperRifle->GetRifleType() == RIFLE_JARATE && SDK::AttribHookValue(0, "jarate_duration", pWeapon) > 0 || Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::WaitForHeadshot))
-			bHeadshot = true;
-		break;
-	}
-	case TF_WEAPON_REVOLVER:
-	{
-		if (SDK::AttribHookValue(0, "set_weapon_mode", pWeapon) == 1 && (pWeapon->AmbassadorCanHeadshot() || Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::WaitForHeadshot))
-			bHeadshot = true;
-	}
-	}
-
-	if (Vars::Aimbot::Hitscan::Hitboxes.Value & Vars::Aimbot::Hitscan::HitboxesEnum::BodyaimIfLethal && bHeadshot)
-	{
-		auto pPlayer = pTarget->As<CTFPlayer>();
-
-		switch (pWeapon->GetWeaponID())
-		{
-		case TF_WEAPON_SNIPERRIFLE:
-		case TF_WEAPON_SNIPERRIFLE_DECAP:
-		case TF_WEAPON_SNIPERRIFLE_CLASSIC:
-		{
-			auto pSniperRifle = pWeapon->As<CTFSniperRifle>();
-
-			int iDamage = ceilf(std::max(pSniperRifle->m_flChargedDamage(), 50.f) * pSniperRifle->GetBodyshotMult(pPlayer));
-			if (pPlayer->m_iHealth() <= iDamage)
-				bHeadshot = false;
-			break;
-		}
-		case TF_WEAPON_REVOLVER:
-		{
-			if (SDK::AttribHookValue(0, "set_weapon_mode", pWeapon) == 1)
+			Vec3 vOrigin = pEntity->m_vecOrigin();
+			if (pEntity->IsPlayer())
 			{
-				float flDistTo = pTarget->m_vecOrigin().DistTo(pLocal->m_vecOrigin());
-
-				float flMult = SDK::AttribHookValue(1, "mult_dmg", pWeapon);
-				int iDamage = ceilf(Math::RemapVal(flDistTo, 90.f, 900.f, 60.f, 21.f) * flMult);
-				if (pPlayer->m_iHealth() <= iDamage)
-					bHeadshot = false;
-			}
-		}
-		}
-	}
-	
-	bool bHeadOnly = bHeadshot && Vars::Aimbot::Hitscan::Hitboxes.Value & Vars::Aimbot::Hitscan::HitboxesEnum::HeadshotOnly;
-
-	int iHeadPriority = bHeadshot ? 0 : 1;
-	int iBodyPriority = bHeadOnly ? -1 : bHeadshot ? 1 : 0;
-	int iMiscPriority = bHeadOnly ? -1 : 2;
-	int iLimbPriority = bHeadOnly ? -1 : 3;
-
-	switch (pTarget->GetHitboxToBase(nHitbox))
-	{
-	case HITBOX_HEAD: return iHeadPriority;
-	case HITBOX_SPINE0:
-	case HITBOX_SPINE1:
-	case HITBOX_SPINE2:
-	case HITBOX_SPINE3: return iBodyPriority;
-	case HITBOX_PELVIS: return iMiscPriority;
-	}
-
-	return iLimbPriority;
-};
-
-void CAimbotHitscan::GetHitboxInfo(HitscanHitbox_t& tHitbox, CBaseEntity* pTarget, matrix3x4* aBones, const matrix3x4** pTransform, Vec3* pMins, Vec3* pMaxs)
-{
-	if (pMins && pMaxs)
-	{
-		if (tHitbox.m_pBox)
-		{
-			*pMins = tHitbox.m_pBox->bbmin;
-			*pMaxs = tHitbox.m_pBox->bbmax;
-		}
-		else if (pTarget)
-		{
-			*pMins = pTarget->m_vecMins();
-			*pMaxs = pTarget->m_vecMaxs();
-		}
-	}
-
-	if (pTransform)
-	{
-		if (aBones && tHitbox.m_pBox)
-			*pTransform = &aBones[tHitbox.m_pBox->bone];
-		else if (tHitbox.m_vPos)
-			*pTransform = &m_mMatrix, Math::MatrixInitialize(m_mMatrix, *tHitbox.m_vPos, false);
-		else if (pTarget)
-			*pTransform = &pTarget->m_Collision()->CollisionToWorldTransform();
-	}
-}
-
-void CAimbotHitscan::GetHullInfo(CBaseEntity* pTarget, TickRecord* pRecord, const matrix3x4** pTransform, Vec3* pMins, Vec3* pMaxs, float* pModelScale)
-{
-	if (!pTarget->IsPlayer())
-		return;  
-
-	if (pModelScale)
-		*pModelScale = pTarget->As<CBaseAnimating>()->m_flModelScale();
-
-	if (pMins && pMaxs)
-	{
-		float flModelScale = pModelScale ? *pModelScale : 1.f;
-		auto pGameRules = I::TFGameRules();
-		auto pViewVectors = pGameRules ? pGameRules->GetViewVectors() : nullptr;
-		*pMins = (pViewVectors ? pViewVectors->m_vHullMin : Vec3(-24, -24, 0)) * flModelScale;
-		*pMaxs = (pViewVectors ? pViewVectors->m_vHullMax : Vec3(24, 24, 82)) * flModelScale;
-	}
-
-	if (pTransform && pRecord)
-		*pTransform = &m_mHullMatrix, Math::MatrixInitialize(m_mHullMatrix, pRecord->m_vOrigin, false);
-}
-
-std::vector<Vec3> CAimbotHitscan::GetHitboxPoints(CBaseEntity* pTarget, CTFWeaponBase* pWeapon, const Vec3& vMins, const Vec3& vMaxs, int nHitbox)
-{
-	std::vector<Vec3> vPoints = { Vec3() };
-
-	bool bPlayer = pTarget->IsPlayer();
-	if (bPlayer && !F::AimbotGlobal.ShouldMultipoint(pTarget, nHitbox, Vars::Aimbot::Hitscan::MultipointHitboxes.Value)
-		|| pWeapon->GetWeaponID() == TF_WEAPON_LASER_POINTER)
-		return vPoints;
-
-	switch (Vars::Aimbot::General::AimType.Value)
-	{
-	case Vars::Aimbot::General::AimTypeEnum::Smooth:
-	case Vars::Aimbot::General::AimTypeEnum::Assistive:
-		if (!Vars::Aimbot::General::AssistStrength.Value)
-			return vPoints;  
-	}
-
-	float flScale = !bPlayer ? 0.5f : Vars::Aimbot::Hitscan::MultipointScale.Value / 100;
-	Vec3 vMinsS = (vMins - vMaxs) / 2 * flScale;
-	Vec3 vMaxsS = (vMaxs - vMins) / 2 * flScale;
-
-	vPoints = {
-		Vec3(),
-		Vec3(vMinsS.x, vMinsS.y, vMaxsS.z),
-		Vec3(vMaxsS.x, vMinsS.y, vMaxsS.z),
-		Vec3(vMinsS.x, vMaxsS.y, vMaxsS.z),
-		Vec3(vMaxsS.x, vMaxsS.y, vMaxsS.z),
-		Vec3(vMinsS.x, vMinsS.y, vMinsS.z),
-		Vec3(vMaxsS.x, vMinsS.y, vMinsS.z),
-		Vec3(vMinsS.x, vMaxsS.y, vMinsS.z),
-		Vec3(vMaxsS.x, vMaxsS.y, vMinsS.z)
-	};
-
-	return vPoints;
-}
-
-int CAimbotHitscan::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
-{
-	if (Vars::Aimbot::General::Ignore.Value & Vars::Aimbot::General::IgnoreEnum::Unsimulated && H::Entities.GetChoke(tTarget.m_pEntity->entindex()) > Vars::Aimbot::General::TickTolerance.Value)
-		return false;
-
-	m_vEyePos = pLocal->GetShootPos();
-	float flMaxRangeSqr = powf(pWeapon->GetRange(), 2.f);
-	bool bPlayer = tTarget.m_pEntity->IsPlayer();
-	bool bWrangler = pWeapon->GetWeaponID() == TF_WEAPON_LASER_POINTER;
-
-	std::vector<TickRecord*> vRecords = {};
-	if (F::Backtrack.GetRecords(tTarget.m_pEntity, vRecords) && !bWrangler)
-	{
-		vRecords = F::Backtrack.GetValidRecords(vRecords, pLocal);
-		if (vRecords.empty())
-			return false;
-	}
-	else
-	{
-		F::Backtrack.m_tRecord = { tTarget.m_pEntity->m_flSimulationTime(), tTarget.m_pEntity->m_vecOrigin(), Vec3(), Vec3() };
-		if (!tTarget.m_pEntity->SetupBones(F::Backtrack.m_tRecord.m_aBones, MAXSTUDIOBONES, BONE_USED_BY_ANYTHING, tTarget.m_pEntity->m_flSimulationTime()))
-			return false;
-
-		vRecords = { &F::Backtrack.m_tRecord };
-	}
-
-	auto vHitboxes = GetHitboxes(pLocal, pWeapon, tTarget.m_pEntity);
-	if (vHitboxes.empty())
-		return false;
-
-	int iReturn = false;
-
-	std::optional<Vec3> vPeekPos = std::nullopt;
-	if (Vars::Aimbot::Hitscan::PeekAmount.Value && pWeapon->GetWeaponSpread())
-	{
-		switch (Vars::Aimbot::Hitscan::PeekCheck.Value)
-		{
-		case Vars::Aimbot::Hitscan::PeekCheckEnum::DoubletapOnly:
-			if (!F::Ticks.GetTicks(pWeapon))
-				break;
-			[[fallthrough]];
-		case Vars::Aimbot::Hitscan::PeekCheckEnum::Always:
-			vPeekPos = m_vEyePos - pLocal->m_vecVelocity() * TICKS_TO_TIME(Vars::Aimbot::Hitscan::PeekAmount.Value);
-		}
-	}
-
-	 
-	static int iTargetBone = 0;
-	Vec3* pHoldAngle = F::Ticks.GetShootAngle(); if (pHoldAngle && bPlayer && vRecords.size() > 1)
-	{
-		Vec3 vHoldAngle = *pHoldAngle - F::NoSpread.GetOffset();
-		std::sort(vRecords.begin(), vRecords.end(), [&](const TickRecord* a, const TickRecord* b) -> bool
-		{
-			Vec3 vPosA = { a->m_aBones[iTargetBone][0][3], a->m_aBones[iTargetBone][1][3], a->m_aBones[iTargetBone][2][3] };
-			Vec3 vPosB = { b->m_aBones[iTargetBone][0][3], b->m_aBones[iTargetBone][1][3], b->m_aBones[iTargetBone][2][3] };
-			Vec3 vAnglesA = Math::CalcAngle(m_vEyePos, vPosA);
-			Vec3 vAnglesB = Math::CalcAngle(m_vEyePos, vPosB);
-			return vHoldAngle.DeltaAngle(vAnglesA).Length2DSqr() < vHoldAngle.DeltaAngle(vAnglesB).Length2DSqr();
-		});
-	}
-
-	float flBoneScale = std::max(Vars::Aimbot::Hitscan::BoneSizeMinimumScale.Value, Vars::Aimbot::Hitscan::MultipointScale.Value / 100.f);
-	float flBoneSubtract = Vars::Aimbot::Hitscan::BoneSizeSubtract.Value;
-	float flModelScale = 1.f;
-	Vec3 vMins, vMaxs, vHullMins, vHullMaxs;
-	const matrix3x4* pTransform = &m_mMatrix, *pHullTransform = nullptr;
-
-	GetHullInfo(tTarget.m_pEntity, nullptr, nullptr, &vHullMins, &vHullMaxs, &flModelScale);
-	for (auto pRecord : vRecords)
-	{
-		bool bRunPeekCheck = vPeekPos.has_value();
-		auto aBones = pRecord->m_aBones;
-
-		GetHullInfo(tTarget.m_pEntity, bPlayer && !bWrangler ? pRecord : nullptr, &pHullTransform);
-		for (auto& tHitbox : vHitboxes)
-		{
-			GetHitboxInfo(tHitbox, tTarget.m_pEntity, aBones, &pTransform, &vMins, &vMaxs);
-			Vec3 vCheckMins = (vMins + flBoneSubtract / flModelScale) * flBoneScale;
-			Vec3 vCheckMaxs = (vMaxs - flBoneSubtract / flModelScale) * flBoneScale;
-			Vec3 vOrigin; Math::VectorTransform({}, *pTransform, vOrigin);
-			Vec3 vCenter; Math::VectorTransform((vMins + vMaxs) / 2, *pTransform, vCenter);
-			Vec3 vOffset = vCenter - vOrigin;
-
-			std::vector<Vec3> vPoints = GetHitboxPoints(tTarget.m_pEntity, pWeapon, vMins, vMaxs, tHitbox.m_iHitbox);
-			for (auto& vPoint : vPoints)
-			{
-				Math::VectorTransform(vPoint, *pTransform, vOrigin); vOrigin += vOffset;
-				if (m_vEyePos.DistToSqr(vOrigin) > flMaxRangeSqr)
-					continue;
-
-				if (bRunPeekCheck)
+				MoveStorage tMoveStorage;
+				F::MoveSim.Initialize(pEntity, tMoveStorage);
+				if (!tMoveStorage.m_bFailed)
 				{
-					bRunPeekCheck = false;
-					if (!SDK::VisPos(pLocal, tTarget.m_pEntity, *vPeekPos, vOrigin))
-						goto skip;  
-				}
-
-				Vec3 vAngles; bool bChanged = Aim(G::CurrentUserCmd->viewangles, Math::CalcAngle(m_vEyePos, vOrigin), vAngles);
-				if (pHoldAngle) vAngles -= F::NoSpread.GetOffset();  
-				if (!F::AimbotGlobal.ShouldAimAtAngle(vAngles) || !bChanged && !SDK::VisPos(pLocal, tTarget.m_pEntity, m_vEyePos, vOrigin))
-					continue;
-
-				 
-				Vec3 vForward; Math::AngleVectors(vAngles, &vForward);
-				if ((!bChanged || Math::RayToOBB(m_vEyePos, vForward, vCheckMins, vCheckMaxs, *pTransform, flModelScale) && SDK::VisPos(pLocal, tTarget.m_pEntity, m_vEyePos, m_vEyePos + vForward * m_vEyePos.DistTo(vOrigin)))
-					&& (!pHullTransform || Math::RayToOBB(m_vEyePos, vForward, vHullMins, vHullMaxs, *pHullTransform)))
-				{
-					tTarget.m_vAngleTo = vAngles;
-					tTarget.m_pRecord = pRecord;
-					tTarget.m_vPos = vOrigin;
-					if (tHitbox.m_pBox)
+					for (int i = 1 - TIME_TO_TICKS(F::Backtrack.GetReal()); i <= 0; i++)
 					{
-						tTarget.m_bBacktrack = true;
-						tTarget.m_nAimedHitbox = tHitbox.m_iHitbox;
-						iTargetBone = tHitbox.m_pBox->bone;
+						F::MoveSim.RunTick(tMoveStorage);
+						vOrigin = tMoveStorage.m_vPredictedOrigin;
 					}
-					return true;
 				}
-				else if (bChanged && SDK::VisPos(pLocal, tTarget.m_pEntity, m_vEyePos, vOrigin))
-				{
-					if (iReturn != 2 || vAngles.DeltaAngle(G::CurrentUserCmd->viewangles).Length2DSqr() < tTarget.m_vAngleTo.DeltaAngle(G::CurrentUserCmd->viewangles).Length2DSqr())
-						tTarget.m_vAngleTo = vAngles;
-					iReturn = 2;
-				}
+				F::MoveSim.Restore(tMoveStorage);
 			}
+
+			vPos = vOrigin + pEntity->GetOffset() / 2;
+			if (!SDK::VisPosWorld(nullptr, pEntity, pSentry->m_vecOrigin() + pSentry->GetOffset() / 2 * pSentry->m_flModelScale(), vPos))
+				continue;
 		}
 
-		skip: continue;
-	}
-
-	return iReturn;
-}
-
-
-
-bool CAimbotHitscan::ShouldFire(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, const Target_t& tTarget)
-{
-	if (!Vars::Aimbot::General::AutoShoot.Value)
-		return false;
-
-	if (Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::WaitForHeadshot
-		&& tTarget.m_pEntity->IsPlayer())
-	{
-		switch (pWeapon->GetWeaponID())
+		Vec3 vAngle = Math::CalcAngle(vShootPos, vPos);
+		Math::ClampAngles(vAngle);
+		if (Vars::Aimbot::General::AutoShoot.Value)
 		{
-		case TF_WEAPON_SNIPERRIFLE:
-		case TF_WEAPON_SNIPERRIFLE_DECAP:
-			if (!G::CanHeadshot && pLocal->InCond(TF_COND_AIMING) && pWeapon->As<CTFSniperRifle>()->GetRifleType() != RIFLE_JARATE)
-				return false;
-			break;
-		case TF_WEAPON_SNIPERRIFLE_CLASSIC:
-			if (!G::CanHeadshot)
-				return false;
-			break;
-		case TF_WEAPON_REVOLVER:
-			if (SDK::AttribHookValue(0, "set_weapon_mode", pWeapon) == 1 && !pWeapon->AmbassadorCanHeadshot())
-				return false;
+			if (!bMedigun)
+				pCmd->buttons |= IN_ATTACK | IN_ATTACK2;
+			else if (!(G::LastUserCmd->buttons & IN_ATTACK))
+				pCmd->buttons |= IN_ATTACK;
 		}
-	}
 
-	if (Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::WaitForCharge)
-	{
-		switch (pWeapon->GetWeaponID())
+		G::AimTarget = { pEntity->entindex(), I::GlobalVars->tickcount, 0 };
+		G::AimPoint = { vPos, I::GlobalVars->tickcount, 0 };
+		if (IsSilent())
 		{
-		case TF_WEAPON_SNIPERRIFLE:
-		case TF_WEAPON_SNIPERRIFLE_DECAP:
-		case TF_WEAPON_SNIPERRIFLE_CLASSIC:
+			SDK::FixMovement(pCmd, vAngle);
+			pCmd->viewangles = vAngle;
+			(bMedigun ? G::PSilentAngles : G::SilentAngles) = true;
+		}
+		else
 		{
-			auto pSniperRifle = pWeapon->As<CTFSniperRifle>();
-			if (!pLocal->InCond(TF_COND_AIMING) || pSniperRifle->m_flChargedDamage() == 150.f)
-				break;
-
-			if (tTarget.m_pEntity->IsPlayer())
-			{
-				auto pPlayer = tTarget.m_pEntity->As<CTFPlayer>();
-				if (tTarget.m_nAimedHitbox == HITBOX_HEAD && (pWeapon->GetWeaponID() != TF_WEAPON_SNIPERRIFLE_CLASSIC || pSniperRifle->m_flChargedDamage() == 150.f))
-				{
-					int iDamage = ceilf(std::max(pSniperRifle->m_flChargedDamage(), 50.f) * pSniperRifle->GetHeadshotMult(pPlayer));
-					if (pPlayer->m_iHealth() <= iDamage && (G::CanHeadshot || pLocal->IsCritBoosted()))
-						break;
-				}
-				else
-				{
-					int iDamage = ceilf(std::max(pSniperRifle->m_flChargedDamage(), 50.f) * pSniperRifle->GetBodyshotMult(pPlayer));
-					if (pPlayer->m_iHealth() <= iDamage)
-						break;
-				}
-			}
-			else if (tTarget.m_pEntity->IsBuilding())
-			{
-				auto pBuilding = tTarget.m_pEntity->As<CBaseObject>();
-				int iDamage = ceilf(std::max(pSniperRifle->m_flChargedDamage(), 50.f));
-				if (pBuilding->m_iHealth() <= iDamage)
-					break;
-			}
-			else
-				break;
-			
-			return false;
+			pCmd->viewangles = vAngle;
+			I::EngineClient->SetViewAngles(vAngle);
 		}
-		}
-	}
-
-	return true;
-}
-
-bool CAimbotHitscan::Aim(const Vec3& vCurAngle, Vec3 vToAngle, Vec3& vOut, int iMethod)
-{
-	if (Vec3* pHoldAngle = F::Ticks.GetShootAngle())
-	{
-		vOut = *pHoldAngle;
-		return true;
-	}
-
-	bool bReturn = false;
-	if (auto pLocal = H::Entities.GetLocal())
-		vToAngle -= pLocal->m_vecPunchAngle();
-	switch (iMethod)
-	{
-	case Vars::Aimbot::General::AimTypeEnum::Plain:
-	case Vars::Aimbot::General::AimTypeEnum::Silent:
-	case Vars::Aimbot::General::AimTypeEnum::Locking:
-		vOut = vToAngle;
-		break;
-	case Vars::Aimbot::General::AimTypeEnum::Smooth:
-		vOut = vCurAngle.LerpAngle(vToAngle, Vars::Aimbot::General::AssistStrength.Value / 100.f);
-		bReturn = true;
-		break;
-	case Vars::Aimbot::General::AimTypeEnum::Assistive:
-		Vec3 vMouseDelta = G::CurrentUserCmd->viewangles.DeltaAngle(G::LastUserCmd->viewangles);
-		Vec3 vTargetDelta = vToAngle.DeltaAngle(G::LastUserCmd->viewangles);
-		float flMouseDelta = vMouseDelta.Length2DSqr(), flTargetDelta = vTargetDelta.Length2DSqr();
-		vTargetDelta = vTargetDelta.Normalized() * sqrtf(std::min(flMouseDelta, flTargetDelta));
-		vOut = vCurAngle - vMouseDelta + vMouseDelta.LerpAngle(vTargetDelta, Vars::Aimbot::General::AssistStrength.Value / 100.f);
-		bReturn = true;
-		break;
-	}
-
-	 
-		Math::ClampAngles(vOut);
-	return bReturn;
-}
-
- 
-void CAimbotHitscan::Aim(CUserCmd* pCmd, Vec3& vAngles, int iMethod)
-{
-	bool bUnsure = F::Ticks.IsTimingUnsure();
-	switch (iMethod)
-	{
-	case Vars::Aimbot::General::AimTypeEnum::Plain:
-		if (G::Attacking != 1 && !bUnsure)
-			break;
-		[[fallthrough]];
-	case Vars::Aimbot::General::AimTypeEnum::Smooth:
-	case Vars::Aimbot::General::AimTypeEnum::Assistive:
-		pCmd->viewangles = vAngles;
-		I::EngineClient->SetViewAngles(vAngles);
-		break;
-	case Vars::Aimbot::General::AimTypeEnum::Silent:
-		if (G::Attacking == 1 || bUnsure)
-		{
-			SDK::FixMovement(pCmd, vAngles);
-			pCmd->viewangles = vAngles;
-			G::SilentAngles = true;
-		}
-		break;
-	case Vars::Aimbot::General::AimTypeEnum::Locking:
-		SDK::FixMovement(pCmd, vAngles);
-		pCmd->viewangles = vAngles;
-		G::SilentAngles = true;
-	}
-}
-
-static inline void DrawVisuals(CTFPlayer* pLocal, Target_t& tTarget, int nWeaponID)
-{
-	if (G::Attacking == 1)
-	{
-		G::AimTarget = { tTarget.m_pEntity->entindex(), I::GlobalVars->tickcount };
-		G::AimPoint = { tTarget.m_vPos, I::GlobalVars->tickcount };
-	}
-	else
-	{
-		G::AimTarget = { tTarget.m_pEntity->entindex(), I::GlobalVars->tickcount, 0 };
-		G::AimPoint = { tTarget.m_vPos, I::GlobalVars->tickcount, 0 };
-	}
-
-	if (G::Attacking == 1 && nWeaponID != TF_WEAPON_LASER_POINTER)
-	{
-		bool bLine = Vars::Visuals::Line::TracersEnabled.Value;
-		bool bBoxes = Vars::Visuals::Hitbox::BonesEnabled.Value & Vars::Visuals::Hitbox::BonesEnabledEnum::OnShot;
-		if (bLine || bBoxes)
-		{
-			G::LineStorage.clear();
-			G::BoxStorage.clear();
-			G::PathStorage.clear();
-
-			if (bLine)
-			{
-				Vec3 vEyePos = pLocal->GetShootPos();
-				float flDist = vEyePos.DistTo(tTarget.m_vPos);
-				Vec3 vForward; Math::AngleVectors(tTarget.m_vAngleTo + pLocal->m_vecPunchAngle(), &vForward);
-
-				if (Vars::Colors::LineIgnoreZ.Value.a)
-					G::LineStorage.emplace_back(std::pair<Vec3, Vec3>(vEyePos, vEyePos + vForward * flDist), I::GlobalVars->curtime + Vars::Visuals::Line::DrawDuration.Value, Vars::Colors::LineIgnoreZ.Value);
-				if (Vars::Colors::Line.Value.a)
-					G::LineStorage.emplace_back(std::pair<Vec3, Vec3>(vEyePos, vEyePos + vForward * flDist), I::GlobalVars->curtime + Vars::Visuals::Line::DrawDuration.Value, Vars::Colors::Line.Value, true);
-			}
-			if (bBoxes)
-			{
-				auto vBoxes = F::Visuals.GetHitboxes(tTarget.m_pRecord->m_aBones, tTarget.m_pEntity->As<CBaseAnimating>(), {}, tTarget.m_nAimedHitbox);
-				G::BoxStorage.insert(G::BoxStorage.end(), vBoxes.begin(), vBoxes.end());
-			}
-		}
+		return;
 	}
 }
 
 void CAimbotHitscan::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd)
 {
-	const int nWeaponID = pWeapon->GetWeaponID();
-
-	static int iStaticAimType = Vars::Aimbot::General::AimType.Value;
-	const int iLastAimType = iStaticAimType;
-	const int iRealAimType = Vars::Aimbot::General::AimType.Value;
-
-	switch (nWeaponID)
-	{
-	case TF_WEAPON_SNIPERRIFLE_CLASSIC:
-		if (G::Attacking && !iRealAimType && iLastAimType)
-			Vars::Aimbot::General::AimType.Value = iLastAimType;
-	}
-	iStaticAimType = Vars::Aimbot::General::AimType.Value;
-
 	if (F::AimbotGlobal.ShouldHoldAttack(pWeapon))
 		pCmd->buttons |= IN_ATTACK;
-	if (!Vars::Aimbot::General::AimType.Value
-		|| !F::AimbotGlobal.ShouldAim() && (nWeaponID != TF_WEAPON_MINIGUN || pWeapon->As<CTFMinigun>()->m_iWeaponState() == AC_STATE_FIRING || pWeapon->As<CTFMinigun>()->m_iWeaponState() == AC_STATE_SPINNING))
+	if (!Vars::Aimbot::General::AimType.Value)
 		return;
 
-	switch (nWeaponID)
-	{
-	case TF_WEAPON_MINIGUN:
-		if (Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::AutoRev)
-			pCmd->buttons |= IN_ATTACK2;
-		if (pWeapon->As<CTFMinigun>()->m_iWeaponState() != AC_STATE_FIRING && pWeapon->As<CTFMinigun>()->m_iWeaponState() != AC_STATE_SPINNING)
-			return;
-		break;
-	}
+	if (pWeapon->GetWeaponID() == TF_WEAPON_MEDIGUN || pWeapon->GetWeaponID() == TF_WEAPON_LASER_POINTER)
+		return RunSupport(pLocal, pWeapon, pCmd);
 
-	auto vTargets = F::AimbotGlobal.ManageTargets(GetTargets, pLocal, pWeapon);
-	if (vTargets.empty())
-		return;
-
-	switch (nWeaponID)
-	{
-	case TF_WEAPON_SNIPERRIFLE:
-	case TF_WEAPON_SNIPERRIFLE_DECAP:
-	{
-		bool bScoped = pLocal->InCond(TF_COND_ZOOMED);
-		if (Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::AutoScope && !bScoped)
-		{
-			pCmd->buttons |= IN_ATTACK2;
-			return;
-		}
-		else if (Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::ScopedOnly && !bScoped)
-			return;
-		else if (!bScoped && SDK::AttribHookValue(0, "sniper_only_fire_zoomed", pWeapon))
-			return;
-		break;
-	}
-	case TF_WEAPON_SNIPERRIFLE_CLASSIC:
-		if (iRealAimType)
-			pCmd->buttons |= IN_ATTACK;
-	}
-
-	if (!G::AimTarget.m_iEntIndex)
-		G::AimTarget = { vTargets.front().m_pEntity->entindex(), I::GlobalVars->tickcount, 0 };
-
-	for (auto& tTarget : vTargets)
-	{
-		if (nWeaponID == TF_WEAPON_MEDIGUN && pWeapon->As<CWeaponMedigun>()->m_hHealingTarget().Get() == tTarget.m_pEntity)
-		{
-			if (G::LastUserCmd->buttons & IN_ATTACK)
-				pCmd->buttons |= IN_ATTACK;
-			return;
-		}
-
-		const auto iResult = CanHit(tTarget, pLocal, pWeapon);
-		if (!iResult) continue;
-		if (iResult == 2)
-		{
-			G::AimTarget = { tTarget.m_pEntity->entindex(), I::GlobalVars->tickcount, 0 };
-			Aim(pCmd, tTarget.m_vAngleTo);
-			break;
-		}
-
-		if (ShouldFire(pLocal, pWeapon, pCmd, tTarget))
-		{
-			switch (nWeaponID)
-			{
-			case TF_WEAPON_MEDIGUN:
-				if (!(G::LastUserCmd->buttons & IN_ATTACK))
-					pCmd->buttons |= IN_ATTACK;
-				break;
-			case TF_WEAPON_SNIPERRIFLE_CLASSIC:
-				if (pWeapon->As<CTFSniperRifle>()->m_flChargedDamage() && pLocal->m_hGroundEntity())
-					pCmd->buttons &= ~IN_ATTACK;
-				break;
-			case TF_WEAPON_LASER_POINTER:
-				pCmd->buttons |= IN_ATTACK | IN_ATTACK2;
-				break;
-			default:
-				pCmd->buttons |= IN_ATTACK;
-			}
-
-			if (Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::Tapfire && pWeapon->GetWeaponSpread() != 0.f && !pLocal->InCond(TF_COND_RUNE_PRECISION)
-				&& m_vEyePos.DistToSqr(tTarget.m_vPos) > powf(Vars::Aimbot::Hitscan::TapfireDistance.Value, 2))
-			{
-				const float flTimeSinceLastShot = (pLocal->m_nTickBase() * TICK_INTERVAL) - pWeapon->m_flLastFireTime();
-				if (flTimeSinceLastShot <= (pWeapon->GetBulletsPerShot() > 1 ? 0.25f : 1.25f))
-					pCmd->buttons &= ~IN_ATTACK;
-			}
-		}
-
-		G::Attacking = SDK::IsAttacking(pLocal, pWeapon, pCmd, true);
-		if (G::Attacking == 1 && nWeaponID != TF_WEAPON_LASER_POINTER)
-		{
-			if (tTarget.m_pEntity->IsPlayer())
-				F::Resolver.HitscanRan(pLocal, tTarget.m_pEntity->As<CTFPlayer>(), pWeapon, tTarget.m_nAimedHitbox);
-
-			if (tTarget.m_bBacktrack)
-				pCmd->tick_count = TIME_TO_TICKS(tTarget.m_pRecord->m_flSimTime) + TIME_TO_TICKS(F::Backtrack.GetFakeInterp());
-		}
-		DrawVisuals(pLocal, tTarget, nWeaponID);
-
-		Aim(pCmd, tTarget.m_vAngleTo);
-		if (G::SilentAngles)
-		{
-			switch (nWeaponID)
-			{
-			case TF_WEAPON_MEDIGUN:
-			 
-				G::SilentAngles = false, G::PSilentAngles = true;
-			}
-		}
-		break;
-	}
+	RunRaytrace(pLocal, pWeapon, pCmd);
 }

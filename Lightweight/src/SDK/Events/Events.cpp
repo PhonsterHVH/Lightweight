@@ -60,14 +60,6 @@ void CEventListener::FireGameEvent(IGameEvent* pEvent)
 		F::CheatDetection.ReportDamage(pEvent);
 		return;
 	}
-	case FNV1A::Hash32Const("player_spawn"):
-	{
-		if (I::EngineClient->GetPlayerForUserID(pEvent->GetInt("userid")) != I::EngineClient->GetLocalPlayer())
-			return;
-
-		F::Backtrack.SetLerp();
-		return;
-	}
 	case FNV1A::Hash32Const("revive_player_notify"):
 	{
 		if (!Vars::Misc::MannVsMachine::InstantRevive.Value || pEvent->GetInt("entindex") != I::EngineClient->GetLocalPlayer())

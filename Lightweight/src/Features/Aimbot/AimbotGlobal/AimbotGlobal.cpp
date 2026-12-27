@@ -10,7 +10,7 @@ std::vector<Target_t> CAimbotGlobal::ManageTargets(std::vector<Target_t>(*GetTar
 {
 	auto vTargets = GetTargets(pLocal, pWeapon);
 	SortTargetsPre(vTargets, iMethod);
-	vTargets.resize(std::min(size_t(iMaxTargets), vTargets.size()));
+	vTargets.resize(std::min(size_t(GetMaxTargets(iMaxTargets)), vTargets.size()));
 	SortTargetsPost(vTargets, iMethod);
 	return vTargets;
 }
@@ -78,7 +78,7 @@ bool CAimbotGlobal::PlayerBoneInFOV(CTFPlayer* pTarget, const Vec3& vLocalPos, c
 		std::vector<TickRecord*> vRecords = {};
 		if (F::Backtrack.GetRecords(pTarget, vRecords) && !vRecords.empty())
 		{
-			float flLerp = Vars::Visuals::Removals::Lerp.Value ? 0.f : G::Lerp;
+			float flLerp = F::Backtrack.GetLerp();
 			for (auto pRecord : vRecords)
 			{
 				if (F::EnginePrediction.m_flOldCurrentTime - pRecord->m_flSimTime > flLerp)
@@ -119,23 +119,11 @@ bool CAimbotGlobal::IsHitboxValid(CBaseEntity* pEntity, int nHitbox, int iHitbox
 	{
 	case -1: return true;
 	case HITBOX_HEAD: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Head;
-	case HITBOX_SPINE0:
+	case HITBOX_PELVIS: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Pelvis;
+	case HITBOX_SPINE0: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Stomach;
 	case HITBOX_SPINE1:
 	case HITBOX_SPINE2:
-	case HITBOX_SPINE3: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Body;
-	case HITBOX_PELVIS: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Pelvis;
-	case HITBOX_LEFT_UPPERARM:
-	case HITBOX_LEFT_FOREARM:
-	case HITBOX_LEFT_HAND:
-	case HITBOX_RIGHT_UPPERARM:
-	case HITBOX_RIGHT_FOREARM:
-	case HITBOX_RIGHT_HAND: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Arms;
-	case HITBOX_LEFT_THIGH:
-	case HITBOX_LEFT_CALF:
-	case HITBOX_LEFT_FOOT:
-	case HITBOX_RIGHT_THIGH:
-	case HITBOX_RIGHT_CALF:
-	case HITBOX_RIGHT_FOOT: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Legs;
+	case HITBOX_SPINE3: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Chest;
 	}
 
 	return false;
@@ -148,39 +136,6 @@ bool CAimbotGlobal::IsHitboxValid(int nHitbox, int iHitboxes)
 	case BOUNDS_HEAD: return iHitboxes & Vars::Aimbot::Projectile::HitboxesEnum::Head;
 	case BOUNDS_BODY: return iHitboxes & Vars::Aimbot::Projectile::HitboxesEnum::Body;
 	case BOUNDS_FEET: return iHitboxes & Vars::Aimbot::Projectile::HitboxesEnum::Feet;
-	}
-
-	return false;
-}
-
-bool CAimbotGlobal::ShouldMultipoint(CBaseEntity* pEntity, int nHitbox, int iHitboxes)
-{
-	if (Vars::Aimbot::Hitscan::MultipointScale.Value <= 0.f)
-		return false;
-
-	if (!iHitboxes)
-		return true;
-
-	switch (pEntity->GetHitboxToBase(nHitbox))
-	{
-	case HITBOX_HEAD: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Head;
-	case HITBOX_SPINE0:
-	case HITBOX_SPINE1:
-	case HITBOX_SPINE2:
-	case HITBOX_SPINE3:
-	case HITBOX_PELVIS: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Body;
-	case HITBOX_LEFT_UPPERARM:
-	case HITBOX_LEFT_FOREARM:
-	case HITBOX_LEFT_HAND:
-	case HITBOX_RIGHT_UPPERARM:
-	case HITBOX_RIGHT_FOREARM:
-	case HITBOX_RIGHT_HAND: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Arms;
-	case HITBOX_LEFT_THIGH:
-	case HITBOX_LEFT_CALF:
-	case HITBOX_LEFT_FOOT:
-	case HITBOX_RIGHT_THIGH:
-	case HITBOX_RIGHT_CALF:
-	case HITBOX_RIGHT_FOOT: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Legs;
 	}
 
 	return false;

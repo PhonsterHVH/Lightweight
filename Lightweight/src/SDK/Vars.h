@@ -267,7 +267,7 @@ NAMESPACE_BEGIN(Vars)
 				VA_LIST("Friends", "Party", "Unprioritized", "Invulnerable", "Invisible", "Unsimulated", "Dead ringer", "Vaccinator", "Disguised", "Taunting", "Team"),
 				Friends = 1 << 0, Party = 1 << 1, Unprioritized = 1 << 2, Invulnerable = 1 << 3, Invisible = 1 << 4, Unsimulated = 1 << 5, DeadRinger = 1 << 6, Vaccinator = 1 << 7, Disguised = 1 << 8, Taunting = 1 << 9, Team = 1 << 10);
 			CVar(AimFOV, "Aim FOV", 180.f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 180.f);
-			CVar(MaxTargets, "Max targets", 2, SLIDER_MIN, 1, 6);
+			CVar(MaxTargets, "Max targets", 2, SLIDER_MIN, 0, 6, 1, "%i|auto"); // "format|text shown at 0"
 			CVar(IgnoreInvisible, "Ignore invisible", 50.f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 100.f, 10.f, "%g%%");
 			CVar(AssistStrength, "Assist strength", 25.f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 100.f, 1.f, "%g%%");
 			CVar(TickTolerance, "Tick tolerance", 4, SLIDER_CLAMP, 0, 21);
@@ -290,23 +290,21 @@ NAMESPACE_BEGIN(Vars)
 		NAMESPACE_END(Global)
 
 		NAMESPACE_BEGIN(Hitscan)
-			CVarEnum(Hitboxes, VA_LIST("Hitboxes", "Hitscan hitboxes"), 0b000111, DROPDOWN_MULTI, nullptr,
-				VA_LIST("Head", "Body", "Pelvis", "Arms", "Legs", "##Divider", "Bodyaim if lethal", "Headshot only"),
-				Head = 1 << 0, Body = 1 << 1, Pelvis = 1 << 2, Arms = 1 << 3, Legs = 1 << 4, BodyaimIfLethal = 1 << 5, HeadshotOnly = 1 << 6);
-			CVarValues(MultipointHitboxes, "Multipoint hitboxes", 0b00000, DROPDOWN_MULTI, "All",
-				VA_LIST("Head", "Body", "Pelvis", "Arms", "Legs"));
-			CVarEnum(Modifiers, VA_LIST("Modifiers", "Hitscan modifiers"), 0b0100000, DROPDOWN_MULTI, nullptr,
-				VA_LIST("Tapfire", "Wait for headshot", "Wait for charge", "Scoped only", "Auto scope", "Auto rev minigun", "Extinguish team"),
-				Tapfire = 1 << 0, WaitForHeadshot = 1 << 1, WaitForCharge = 1 << 2, ScopedOnly = 1 << 3, AutoScope = 1 << 4, AutoRev = 1 << 5, ExtinguishTeam = 1 << 6);
-			CVar(MultipointScale, "Multipoint scale", 0.f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 100.f, 5.f, "%g%%");
-			CVar(TapfireDistance, "Tapfire distance", 1000.f, SLIDER_MIN | SLIDER_PRECISION, 250.f, 1000.f, 50.f);
-
-			CVarEnum(PeekCheck, "Peek check", 1, NOSAVE | DEBUGVAR, nullptr,
-				VA_LIST("Off", "Doubletap only", "Always"),
-				Off, DoubletapOnly, Always);
-			CVar(PeekAmount, "Peek amount", 1, NOSAVE | DEBUGVAR, 0, 5);
-			CVar(BoneSizeSubtract, "Bone size subtract", 1.f, NOSAVE | DEBUGVAR | SLIDER_MIN, 0.f, 4.f, 0.25f);
-			CVar(BoneSizeMinimumScale, "Bone size minimum scale", 1.f, NOSAVE | DEBUGVAR | SLIDER_CLAMP, 0.f, 1.f, 0.1f);
+			CVarEnum(PriorityHitbox, "Priority hitbox", 5, NONE, nullptr,
+				VA_LIST("Head", "Pelvis", "Stomach", "Chest", "Upper chest", "Best"),
+				Head, Pelvis, Stomach, Chest, UpperChest, Best);
+			CVarEnum(Hitboxes, VA_LIST("Hitboxes", "Hitscan hitboxes"), 0b1111, DROPDOWN_MULTI, nullptr,
+				VA_LIST("Head", "Pelvis", "Stomach", "Chest"),
+				Head = 1 << 0, Pelvis = 1 << 1, Stomach = 1 << 2, Chest = 1 << 3);
+			CVarEnum(Modifiers, VA_LIST("Modifiers", "Hitscan modifiers"), 0b111100001, DROPDOWN_MULTI, nullptr,
+				VA_LIST("Wait for headshot", "Wait for kill", "Scoped only", "Auto scope", "Auto rev minigun", "Bodyaim if lethal", "Bodyaim if crit immune", "Amby bodyaim if lethal", "Amby wait for spread", "Ignore vaccinator", "Ignore healed MvM bots", "Cheaters only"),
+				WaitForHeadshot = 1 << 0, WaitForCharge = 1 << 1, ScopedOnly = 1 << 2, AutoScope = 1 << 3, AutoRev = 1 << 4, BodyaimIfLethal = 1 << 5, BodyaimIfCritImmune = 1 << 6, AmbyBodyaimIfLethal = 1 << 7, AmbyWaitForSpread = 1 << 8, IgnoreVaccinator = 1 << 9, IgnoreHealedBots = 1 << 10, CheatersOnly = 1 << 11);
+			CVar(MinHitChance, "Minimum hit chance", 8.f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 100.f, 1.f, "%g%%");
+			CVar(PointScale, "Point scale", 0.f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 100.f, 5.f, "%g%%");
+			CVarEnum(DoubletapHitbox, "Doubletap hitbox", 0, NONE, nullptr,
+				VA_LIST("Off", "Pelvis", "Stomach"),
+				Off, Pelvis, Stomach);
+			CVar(ForceBodyAim, "Force body aim", false, KEYBIND);
 		NAMESPACE_END(HITSCAN)
 
 		NAMESPACE_BEGIN(Projectile)
@@ -440,11 +438,10 @@ NAMESPACE_BEGIN(Vars)
 
 	NAMESPACE_BEGIN(Backtrack)
 		CVar(Latency, "Fake latency", 0, SLIDER_CLAMP, 0, 1000, 5);
-		CVar(Interp, "Fake interp", 0, SLIDER_CLAMP | SLIDER_PRECISION, 0, 1000, 5);
-		CVar(Window, VA_LIST("Window", "Backtrack window"), 185, SLIDER_CLAMP | SLIDER_PRECISION, 0, 200, 5);
-		CVar(PreferOnShot, "Prefer on shot", false);
-
-		CVar(Offset, "Offset", 0, NOSAVE | DEBUGVAR, -1, 1);
+		CVar(Extended, "Extended backtrack", false);
+		CVarEnum(PositionAdjust, "Lagcompensation", 0b111, DROPDOWN_MULTI, nullptr,
+			VA_LIST("History", "Accurate unlag", "Broken LC Extrap"),
+			History = 1 << 0, AccurateUnlag = 1 << 1, LagPrediction = 1 << 2);
 	NAMESPACE_END(Backtrack)
 
 	NAMESPACE_BEGIN(Doubletap)
@@ -564,7 +561,6 @@ NAMESPACE_BEGIN(Vars)
 
 		NAMESPACE_BEGIN(Removals)
 			CVar(Interpolation, VA_LIST("Interpolation", "Remove interpolation"), false);
-			CVar(Lerp, VA_LIST("Lerp", "Remove lerp"), true);
 			CVar(Disguises, VA_LIST("Disguises", "Remove disguises"), false, VISUAL);
 			CVar(Taunts, VA_LIST("Taunts", "Remove taunts"), false, VISUAL);
 			CVar(Scope, VA_LIST("Scope", "Remove scope"), false, VISUAL);

@@ -57,13 +57,9 @@ MAKE_HOOK(CL_Move, S::CL_Move(), void,
 		return CALL_ORIGINAL(accumulated_extra_samples, bFinalTick);
 
 	F::NetworkFix.FixInputDelay(bFinalTick);
-	F::Backtrack.m_iTickCount = I::GlobalVars->tickcount + 1;
-	if (!Vars::Misc::Game::NetworkFix.Value && !SDK::IsLoopback())
-		F::Backtrack.m_iTickCount--;
 
 	F::Binds.Run();
 	H::ConVars.Modify(Vars::Misc::Exploits::UnlockCVars.Value);
-	F::Backtrack.SendLerp();
 	F::Misc.PingReducer();
 
 	F::Ticks.Move(accumulated_extra_samples, bFinalTick);
@@ -110,7 +106,7 @@ MAKE_HOOK(CHLClient_CreateMove, U::Memory.GetVirtual(I::Client, 21), void,
 	UpdateInfo(pLocal, pWeapon, pCmd);
 	F::PacketManager.Begin(pSendPacket);
 		F::Spectate.CreateMove(pCmd);
-		F::Backtrack.CreateMove(pCmd);
+		F::Backtrack.PreCreateMove();
 		F::Misc.RunPre(pLocal, pCmd);
 	F::Ticks.Start(pLocal, pCmd);
 		F::Aimbot.Run(pLocal, pWeapon, pCmd);
@@ -127,6 +123,7 @@ MAKE_HOOK(CHLClient_CreateMove, U::Memory.GetVirtual(I::Client, 21), void,
 	F::EnginePrediction.End(pLocal, pCmd);
 		F::Resolver.CreateMove();
 		F::NoSpreadHitscan.AskForPlayerPerf();
+		F::Backtrack.PostCreateMove(pCmd);
 	F::PacketManager.End();
 	G::Choking = !*pSendPacket, G::LastUserCmd = pCmd;
 }
@@ -699,7 +696,7 @@ MAKE_HOOK(CWeaponMedigun_PrimaryAttack, S::CWeaponMedigun_PrimaryAttack(), void,
 	std::unordered_map<CBaseEntity*, Restore_t> mRestore = {};
 
 	auto pCmd = pOwner->m_pCurrentCommand();
-	float flTargetTime = TICKS_TO_TIME(pCmd->tick_count - TIME_TO_TICKS(F::Backtrack.GetFakeInterp()));
+	float flTargetTime = TICKS_TO_TIME(pCmd->tick_count - TIME_TO_TICKS(F::Backtrack.GetLerp()));
 	for (auto pEntity : H::Entities.GetGroup(EntityEnum::PlayerTeam))
 	{
 		auto pPlayer = pEntity->As<CTFPlayer>();
@@ -996,9 +993,7 @@ MAKE_HOOK(FX_FireBullets, S::FX_FireBullets(), void,
 	const auto dwRetAddr = uintptr_t(_ReturnAddress());
 	const auto dwDesired = S::CTFWeaponBaseGun_FireBullet_FireBullets_Call();
 
-	if (iPlayer != I::EngineClient->GetLocalPlayer())
-		F::Backtrack.ReportShot(iPlayer);
-	else if (Vars::Aimbot::General::NoSpread.Value && dwRetAddr == dwDesired)
+	if (iPlayer == I::EngineClient->GetLocalPlayer() && Vars::Aimbot::General::NoSpread.Value && dwRetAddr == dwDesired)
 		iSeed = F::NoSpreadHitscan.m_iSeed;
 
 	return CALL_ORIGINAL(pWpn, iPlayer, vecOrigin, vecAngles, iWeapon, iMode, iSeed, flSpread, flDamage, bCritical);
@@ -1194,8 +1189,6 @@ MAKE_HOOK(CNetChannel_SendNetMsg, S::CNetChannel_SendNetMsg(), bool,
 			switch (FNV1A::Hash32(localCvar->Name))
 			{
 			case FNV1A::Hash32Const("cl_interp"):
-				if (F::Backtrack.m_flSentInterp != -1.f)
-					strncpy_s(localCvar->Value, std::to_string(F::Backtrack.m_flSentInterp).c_str(), MAX_OSPATH);
 				if (F::AntiCheatCompatibility.Active())
 				{ try {
 					float flValue = std::stof(localCvar->Value);
@@ -1377,8 +1370,7 @@ MAKE_HOOK(CClientState_GetClientInterpAmount, S::CClientState_GetClientInterpAmo
 {
 	DEBUG_RETURN(CClientState_GetClientInterpAmount, rcx);
 
-	G::Lerp = CALL_ORIGINAL(rcx);
-	return 0.f;
+	return G::Lerp = CALL_ORIGINAL(rcx);
 }
 
 MAKE_HOOK(GetClientInterpAmount, S::GetClientInterpAmount(), float,
@@ -1386,7 +1378,7 @@ MAKE_HOOK(GetClientInterpAmount, S::GetClientInterpAmount(), float,
 {
 	DEBUG_RETURN(GetClientInterpAmount);
 
-	if (!Vars::Visuals::Removals::Lerp.Value && !Vars::Visuals::Removals::Interpolation.Value)
+	if (!Vars::Visuals::Removals::Interpolation.Value)
 		return CALL_ORIGINAL();
 
 	const auto dwRetAddr = uintptr_t(_ReturnAddress());
@@ -1591,13 +1583,7 @@ MAKE_HOOK(CBaseEntity_EstimateAbsVelocity, S::CBaseEntity_EstimateAbsVelocity(),
 		return;
 	}
 
-	if (!Vars::Visuals::Removals::Interpolation.Value)
-	{
-		CALL_ORIGINAL(rcx, vel);
-		vel.z = pPlayer->m_vecVelocity().z;
-	}
-	else
-		vel = pPlayer->m_vecVelocity();
+	vel = pPlayer->m_vecVelocity();       
 
 	if (pPlayer->IsOnGround() && vel.Length2DSqr() < 2.f)
 	{
@@ -1623,7 +1609,7 @@ MAKE_HOOK(CBaseAnimating_Interpolate, S::CBaseAnimating_Interpolate(), bool,
 {
 	DEBUG_RETURN(CBaseAnimating_Interpolate, rcx, currentTime);
 
-	if (rcx == H::Entities.GetLocal() ? F::Ticks.m_bRecharge : Vars::Visuals::Removals::Interpolation.Value)
+	if (F::Backtrack.WantsNoInterp(reinterpret_cast<CBaseEntity*>(rcx)))
 		return true;
 
 	return CALL_ORIGINAL(rcx, currentTime);

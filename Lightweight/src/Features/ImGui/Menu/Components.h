@@ -1229,6 +1229,14 @@ namespace ImGui
 		return false;
 	}
 
+	inline std::string FormatSlider(const char* sFormat, float flValue)
+	{
+		const char* sZero = strchr(sFormat, '|');
+		if (!sZero)
+			return FormatText(sFormat, flValue);
+		return flValue == 0.f ? std::string(sZero + 1) : std::string(FormatText(std::string(sFormat, sZero).c_str(), flValue));
+	}
+
 	inline bool FSlider(const char* sLabel, float* pVar1, float* pVar2, float flMin, float flMax, float flStep = 1.f, const char* fmt = "%g", int iFlags = FSliderEnum::None, bool* pHovered = nullptr)
 	{
 		auto uHash = FNV1A::Hash32Const(sLabel);
@@ -1292,7 +1300,7 @@ namespace ImGui
 
 			static std::string sText, sInput;
 			if (!ActiveMap[uHash2])
-				sText = pVar2 ? FormatText(fmt, flSVar1, flSVar2) : FormatText(fmt, flSVar1);
+				sText = pVar2 ? FormatText(fmt, flSVar1, flSVar2) : FormatSlider(fmt, flSVar1);
 			else
 			{
 				SetCursorPos({ -1000, flTextY });  

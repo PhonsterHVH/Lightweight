@@ -642,9 +642,11 @@ void CMenu::MenuAimbot(int iTab)
 				}
 				if (Section("Backtrack", 8))
 				{
+					FDropdown(Vars::Backtrack::PositionAdjust, FDropdownEnum::None, 0, &Hovered); FTooltip("History: Backtrack(I'm a rocket man) \nAccurate unlag: stops shooting if he broke LC \n Broken LC Extrap: predicts where his freshest like tick is since everything else won't reg \n Both can work at the same time, will predict and not shoot at non-LC things, idk why.", Hovered);
 					FSlider(Vars::Backtrack::Latency);
-					FSlider(Vars::Backtrack::Interp);
-					FSlider(Vars::Backtrack::Window);
+					FToggle(Vars::Backtrack::Extended);
+					FTooltip("Uses fakelatency magic, see masterlooser's video \n Itas like not that far?");
+					//PAP PAP PAP PAP TAPPING LEFT AND RIGHT
 				} EndSection();
 				if (Section("Crit Hack", 8))
 				{
@@ -653,19 +655,6 @@ void CMenu::MenuAimbot(int iTab)
 					FToggle(Vars::CritHack::AlwaysMeleeCrit, FToggleEnum::Left);
 					FToggle(Vars::CritHack::CritEffects, FToggleEnum::Right);
 				} EndSection();
-				if (Vars::Debug::Options.Value)
-				{
-					if (Section("##Debug Backtrack"))
-					{
-						FText("Debug", { 5, 5 });
-						if (FPopupButton("Debug", { 0, -5 }))
-						{
-							FSlider(Vars::Backtrack::Offset);
-
-							EndPopup();
-						}
-					} EndSection();
-				}
 				if (Section("Healing"))
 				{
 					FDropdown(Vars::Aimbot::Healing::HealPriority, FDropdownEnum::Left);
@@ -698,32 +687,14 @@ void CMenu::MenuAimbot(int iTab)
 			{
 				if (Section("Hitscan"))
 				{
-					FDropdown(Vars::Aimbot::Hitscan::Hitboxes, FDropdownEnum::Left);
-					FDropdown(Vars::Aimbot::Hitscan::MultipointHitboxes, FDropdownEnum::Right);
-					FDropdown(Vars::Aimbot::Hitscan::Modifiers);
-					FSlider(Vars::Aimbot::Hitscan::MultipointScale);
-					PushTransparent(!(Vars::Aimbot::Hitscan::Modifiers.Value & Vars::Aimbot::Hitscan::ModifiersEnum::Tapfire));
-					{
-						FSlider(Vars::Aimbot::Hitscan::TapfireDistance);
-					}
-					PopTransparent();
+					FDropdown(Vars::Aimbot::Hitscan::PriorityHitbox, FDropdownEnum::Left);
+					FDropdown(Vars::Aimbot::Hitscan::Hitboxes, FDropdownEnum::Right);
+					FDropdown(Vars::Aimbot::Hitscan::Modifiers, FDropdownEnum::Left);
+					FDropdown(Vars::Aimbot::Hitscan::DoubletapHitbox, FDropdownEnum::Right);
+					FSlider(Vars::Aimbot::Hitscan::PointScale, FSliderEnum::Left);
+					FSlider(Vars::Aimbot::Hitscan::MinHitChance, FSliderEnum::Right);
+					FKeybind(Vars::Aimbot::Hitscan::ForceBodyAim, FKeybindEnum::Left);
 				} EndSection();
-				if (Vars::Debug::Options.Value)
-				{
-					if (Section("##Debug Hitscan"))
-					{
-						FText("Debug", { 5, 5 });
-						if (FPopupButton("Debug", { 0, -5 }, -8))
-						{
-							FDropdown(Vars::Aimbot::Hitscan::PeekCheck, FDropdownEnum::None, 0, &Hovered); FTooltip("This should stay as doubletap only or off if you want to be able to target hitboxes other than the highest priority one", Hovered);
-							FSlider(Vars::Aimbot::Hitscan::PeekAmount);
-							FSlider(Vars::Aimbot::Hitscan::BoneSizeSubtract);
-							FSlider(Vars::Aimbot::Hitscan::BoneSizeMinimumScale);
-
-							EndPopup();
-						}
-					} EndSection();
-				}
 				if (Section("Projectile"))
 				{
 					FDropdown(Vars::Aimbot::Projectile::StrafePrediction, FDropdownEnum::Left);
@@ -1465,7 +1436,6 @@ void CMenu::MenuVisuals(int iTab)
 					FToggle(Vars::Visuals::Removals::Interpolation, FToggleEnum::Left);
 					PushTransparent(Vars::Visuals::Removals::Interpolation.Value);
 					{
-						FToggle(Vars::Visuals::Removals::Lerp, FToggleEnum::Right);
 					}
 					PopTransparent();
 					FToggle(Vars::Visuals::Removals::Disguises, FToggleEnum::Left);
@@ -4116,8 +4086,11 @@ static std::string BindValue(const Bind_t& tBind)
 	BaseVar* pBase = tBind.m_vVars.front();
 	auto fNumber = [](const char* sFormat, auto tValue)
 	{
+		const char* sZero = strchr(sFormat, '|'); // "format|text shown at 0"
+		if (sZero && !tValue)
+			return std::string(sZero + 1);
 		char sBuffer[64] = {};
-		snprintf(sBuffer, sizeof(sBuffer), sFormat, tValue);
+		snprintf(sBuffer, sizeof(sBuffer), sZero ? std::string(sFormat, sZero).c_str() : sFormat, tValue);
 		return std::string(sBuffer);
 	};
 
