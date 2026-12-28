@@ -54,17 +54,48 @@ void CAimbotGlobal::SortTargetsPost(std::vector<Target_t>& vTargets, int iMethod
 }
 
 float CAimbotGlobal::GetAimFOV()
-{	 
+{
 	return Vars::Aimbot::General::LeadAndRestrict.Value ? 180.f : Vars::Aimbot::General::AimFOV.Value;
+}
+
+float CAimbotGlobal::GetPixelFOV(const Vec3& vPosition)
+{
+	constexpr float flMaxFOV = 180.f;
+	const int iScreenW = H::Draw.m_nScreenW;
+	const int iScreenH = H::Draw.m_nScreenH;
+	const float flGameFOV = G::FOV;
+	if (flGameFOV <= 0.f || iScreenW <= 0 || iScreenH <= 0)
+		return 10000.f;
+
+	const int iCenterX = iScreenW / 2;
+	const int iCenterY = iScreenH / 2;
+	Vec3 vScreen;
+	if (!SDK::W2S(vPosition, vScreen))
+		return sqrtf(float(iCenterX * iCenterX + iCenterY * iCenterY));
+
+	const float flDeltaX = vScreen.x - float(iCenterX);
+	const float flDeltaY = vScreen.y - float(iCenterY);
+	const float flMaxRadius = (float(iScreenW) * 0.5f) * (flMaxFOV / flGameFOV);
+	if (flMaxRadius <= 0.f)
+		return 10000.f;
+
+	const float flPixelDistance = sqrtf(flDeltaX * flDeltaX + flDeltaY * flDeltaY);
+	const float flNormalizedDistance = flPixelDistance / flMaxRadius;
+	if (flNormalizedDistance != flNormalizedDistance)
+		return sqrtf(float(iCenterX * iCenterX + iCenterY * iCenterY));
+
+	return flNormalizedDistance * flMaxFOV;
 }
 
 bool CAimbotGlobal::EntityCenterInFOV(CBaseEntity* pTarget, const Vec3& vLocalPos, const Vec3& vLocalAngles, float& flFOVTo, Vec3& vPos, Vec3& vAngleTo)
 {
+	(void)vLocalAngles;
 	vPos = pTarget->GetCenter();
 	vAngleTo = Math::CalcAngle(vLocalPos, vPos);
-	flFOVTo = Math::CalcFov(vLocalAngles, vAngleTo);
+	flFOVTo = GetPixelFOV(vPos);
 
-	return flFOVTo < GetAimFOV();
+	const float flMaxFOV = GetAimFOV();
+	return flMaxFOV >= 180.f || flFOVTo < flMaxFOV;
 }
 
 bool CAimbotGlobal::PlayerBoneInFOV(CTFPlayer* pTarget, const Vec3& vLocalPos, const Vec3& vLocalAngles, float& flFOVTo, Vec3& vPos, Vec3& vAngleTo, int iHitboxes)
@@ -92,25 +123,30 @@ bool CAimbotGlobal::PlayerBoneInFOV(CTFPlayer* pTarget, const Vec3& vLocalPos, c
 	if (!aBones)
 		return false;
 
-	float flMinFOV = 180.f;
+	(void)vLocalAngles;
+	float flMinFOV = std::numeric_limits<float>::max();
+	bool bFoundHitbox = false;
 	for (int nHitbox = 0; nHitbox < pTarget->GetNumOfHitboxes(); nHitbox++)
 	{
 		if (!IsHitboxValid(pTarget, nHitbox, iHitboxes))
 			continue;
 
-		Vec3 vCurPos = pTarget->GetHitboxCenter(aBones, nHitbox);
-		Vec3 vCurAngleTo = Math::CalcAngle(vLocalPos, vCurPos);
-		float flCurFOVTo = Math::CalcFov(vLocalAngles, vCurAngleTo);
+		const Vec3 vCurPos = pTarget->GetHitboxCenter(aBones, nHitbox);
+		const float flCurFOVTo = GetPixelFOV(vCurPos);
+		if (flCurFOVTo >= flMinFOV)
+			continue;
 
-		if (flCurFOVTo < flMinFOV)
-		{
-			vPos = vCurPos;
-			vAngleTo = vCurAngleTo;
-			flFOVTo = flMinFOV = flCurFOVTo;
-		}
+		flMinFOV = flFOVTo = flCurFOVTo;
+		vPos = vCurPos;
+		bFoundHitbox = true;
 	}
 
-	return flMinFOV < GetAimFOV();
+	if (!bFoundHitbox)
+		return false;
+
+	vAngleTo = Math::CalcAngle(vLocalPos, vPos);
+	const float flMaxFOV = GetAimFOV();
+	return flMaxFOV >= 180.f || flMinFOV < flMaxFOV;
 }
 
 bool CAimbotGlobal::IsHitboxValid(CBaseEntity* pEntity, int nHitbox, int iHitboxes)
@@ -124,6 +160,18 @@ bool CAimbotGlobal::IsHitboxValid(CBaseEntity* pEntity, int nHitbox, int iHitbox
 	case HITBOX_SPINE1:
 	case HITBOX_SPINE2:
 	case HITBOX_SPINE3: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Chest;
+	case HITBOX_LEFT_UPPERARM:
+	case HITBOX_LEFT_FOREARM:
+	case HITBOX_LEFT_HAND:
+	case HITBOX_RIGHT_UPPERARM:
+	case HITBOX_RIGHT_FOREARM:
+	case HITBOX_RIGHT_HAND:
+	case HITBOX_LEFT_THIGH:
+	case HITBOX_LEFT_CALF:
+	case HITBOX_LEFT_FOOT:
+	case HITBOX_RIGHT_THIGH:
+	case HITBOX_RIGHT_CALF:
+	case HITBOX_RIGHT_FOOT: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Limbs;
 	}
 
 	return false;
@@ -141,12 +189,13 @@ bool CAimbotGlobal::IsHitboxValid(int nHitbox, int iHitboxes)
 	return false;
 }
 
-bool CAimbotGlobal::ShouldAimAtAngle(Vec3 vAngles)
+bool CAimbotGlobal::ShouldAimAtPosition(const Vec3& vPosition)
 {
 	if (!Vars::Aimbot::General::LeadAndRestrict.Value)
 		return true;
 
-	return Math::CalcFov(I::EngineClient->GetViewAngles(), vAngles) < Vars::Aimbot::General::AimFOV.Value;
+	const float flMaxFOV = Vars::Aimbot::General::AimFOV.Value;
+	return flMaxFOV >= 180.f || GetPixelFOV(vPosition) < flMaxFOV;
 }
 
 bool CAimbotGlobal::ShouldIgnore(CBaseEntity* pEntity, CTFPlayer* pLocal, CTFWeaponBase* pWeapon, int iFunctionFlags, int iTargetFlags, int iIgnoreFlags)

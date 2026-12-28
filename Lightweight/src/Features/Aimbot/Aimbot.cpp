@@ -85,10 +85,11 @@ void CAimbot::Draw(CTFPlayer* pLocal)
 	if (pWeapon && !SDK::AttribHookValue(1, "mult_dmg", pWeapon))
 		return;
 
-	if (Vars::Aimbot::General::AimFOV.Value >= 90.f)
+	const float flAimFOV = Vars::Aimbot::General::AimFOV.Value;
+	if (flAimFOV >= 180.f || G::FOV <= 0.f || H::Draw.m_nScreenW <= 0 || H::Draw.m_nScreenH <= 0)
 		return;
 
-	float flRadius = tanf(Math::Deg2Rad(Vars::Aimbot::General::AimFOV.Value)) / tanf(Math::Deg2Rad(G::FOV) / 2) * float(H::Draw.m_nScreenW) * (4.f / 6.f) / (16.f / 9.f);
+	const float flRadius = (flAimFOV / G::FOV) * (float(H::Draw.m_nScreenW) * 0.5f);
 
 	H::Draw.LineCircle(H::Draw.m_nScreenW / 2, H::Draw.m_nScreenH / 2, flRadius, 68, Vars::Colors::FOVCircle.Value);
 }

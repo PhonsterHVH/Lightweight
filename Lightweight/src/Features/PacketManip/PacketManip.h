@@ -22,6 +22,7 @@ public:
 
 	bool SetChoke(bool bChoke);  
 	void Lock(bool bLocked) { m_bLocked = bLocked; }
+	bool Locked() const { return m_bLocked; }
 	void ForceSend(bool bNextTick);
 	bool ForcedSend() const { return m_bForceNow; }
 	bool Choking() const { return m_pSendPacket && !m_bForceNow && !*m_pSendPacket; }

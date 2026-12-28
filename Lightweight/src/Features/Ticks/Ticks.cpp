@@ -1,6 +1,7 @@
 #include "Ticks.h"
 
 #include "../PacketManip/AntiAim/AntiAim.h"
+#include "../PacketManip/PacketManip.h"
 #include "../EnginePrediction/EnginePrediction.h"
 #include "../Aimbot/AutoRocketJump/AutoRocketJump.h"
 #include "../Backtrack/Backtrack.h"
@@ -9,7 +10,14 @@
 void CTicks::Reset()
 {
 	m_bSpeedhack = m_bDoubletap = m_bRecharge = m_bWarp = false;
+	m_bShiftPending = m_bDtScheduled = m_bShifting = m_bShifted = false;
 	m_iShiftedTicks = m_iShiftedGoal = 0;
+	m_iDtShiftEnd = -1;
+}
+
+bool CTicks::IsShiftTick() const
+{
+	return m_bShifting || (m_iDtShiftEnd >= 0 && m_iDtShiftEnd >= G::OriginalCmd.command_number);
 }
 
 void CTicks::Recharge(CTFPlayer* pLocal)
@@ -57,7 +65,7 @@ void CTicks::Warp()
 
 void CTicks::Doubletap(CTFPlayer* pLocal, CUserCmd* pCmd)
 {
-	if (!m_bGoalReached)
+	if (!m_bGoalReached || m_bDtScheduled || IsShiftTick())
 		return;
 
 	if (!Vars::Doubletap::Doubletap.Value
@@ -73,8 +81,18 @@ void CTicks::Doubletap(CTFPlayer* pLocal, CUserCmd* pCmd)
 	if (!G::CanPrimaryAttack && !G::Reloading || !bAttacking && !m_bDoubletap || F::AutoRocketJump.IsRunning())
 		return;
 
-	m_bDoubletap = true;
-	m_iShiftedGoal = std::max(m_iShiftedTicks - Vars::Doubletap::TickLimit.Value + 1, 0);
+	const int iShiftGoal = std::max(m_iShiftedTicks - Vars::Doubletap::TickLimit.Value + 1, 0);
+	if (m_iShiftedTicks <= iShiftGoal)
+		return;
+
+	m_bDoubletap = m_bDtScheduled = true;
+	m_iShiftStart = m_iShiftedTicks;
+	m_iShiftedGoal = iShiftGoal;
+	m_bShiftPending = true;
+	pCmd->buttons &= ~IN_ATTACK;
+	if (pWeapon && (pWeapon->GetWeaponID() == TF_WEAPON_FLAMETHROWER || pWeapon->GetWeaponID() == TF_WEAPON_MECHANICAL_ARM))
+		pCmd->buttons &= ~IN_ATTACK2;
+	F::PacketManager.ForceSend(false);
 	if (Vars::Doubletap::AntiWarp.Value)
 		m_bAntiWarp = pLocal->m_hGroundEntity();
 }
@@ -170,10 +188,54 @@ void CTicks::MoveFunc(float accumulated_extra_samples, bool bFinalTick)
 
 void CTicks::Move(float accumulated_extra_samples, bool bFinalTick)
 {
+	if (m_bShiftPending)
+	{
+		auto pLocal = H::Entities.GetLocal();
+		int iShiftTicks = m_iShiftStart - m_iShiftedGoal;
+		if (!pLocal || !pLocal->IsAlive() || iShiftTicks <= 0)
+		{
+			m_bShiftPending = m_bDtScheduled = m_bDoubletap = false;
+			m_bAntiWarp = m_bShifting = false;
+			m_iShiftedGoal = m_iShiftedTicks;
+			static auto CL_Move = U::Hooks.m_mHooks["CL_Move"];
+			CL_Move->Call<void>(accumulated_extra_samples, bFinalTick);
+			return;
+		}
+		else if (I::ClientState->chokedcommands)
+		{
+			static auto CL_Move = U::Hooks.m_mHooks["CL_Move"];
+			CL_Move->Call<void>(accumulated_extra_samples, bFinalTick);
+			return;
+		}
+		else
+		{
+			m_bShiftPending = false;
+			m_bShifted = true;
+			m_bShifting = true;
+			m_iDtShiftEnd = G::OriginalCmd.command_number + iShiftTicks + 2;
+			F::PacketManager.Lock(true);
+			pLocal->m_nTickBase() -= iShiftTicks;
+			for (int i = 0; i < iShiftTicks; i++)
+				MoveFunc(accumulated_extra_samples, i == iShiftTicks - 1);
+			pLocal->m_nTickBase() -= iShiftTicks;
+			F::PacketManager.Lock(false);
+			m_bShifting = m_bAntiWarp = m_bTimingUnsure = false;
+			m_bDoubletap = m_bDtScheduled = false;
+			return;
+		}
+	}
+
 	MoveManage();
 
 	while (m_iShiftedTicks > m_iMaxShift)
+	{
 		MoveFunc(accumulated_extra_samples, false);
+		if (m_bShiftPending)
+		{
+			m_bShifting = false;
+			return;
+		}
+	}
 	m_iShiftedTicks = std::max(m_iShiftedTicks, 0) + 1;
 
 	if (m_bSpeedhack)
@@ -192,6 +254,11 @@ void CTicks::Move(float accumulated_extra_samples, bool bFinalTick)
 		{
 			m_bShifting = m_bShifted |= m_iShiftedTicks - 1 != m_iShiftedGoal;
 			MoveFunc(accumulated_extra_samples, m_iShiftedTicks - 1 == m_iShiftedGoal);
+			if (m_bShiftPending)
+			{
+				m_bShifting = false;
+				return;
+			}
 		}
 
 		m_bShifting = m_bAntiWarp = m_bTimingUnsure = false;
@@ -246,9 +313,21 @@ void CTicks::MoveManage()
 	m_iMaxShift = std::max(m_iMaxShift, 1);
 }
 
+void CTicks::ScheduleDoubletap(CTFPlayer* pLocal, CUserCmd* pCmd)
+{
+	if (!m_bShiftPending)
+		Doubletap(pLocal, pCmd);
+}
+
 void CTicks::CreateMove(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, bool* pSendPacket)
 {
-	Doubletap(pLocal, pCmd);
+	if (m_bShiftPending)
+	{
+		pCmd->buttons &= ~IN_ATTACK;
+		if (pWeapon && (pWeapon->GetWeaponID() == TF_WEAPON_FLAMETHROWER || pWeapon->GetWeaponID() == TF_WEAPON_MECHANICAL_ARM))
+			pCmd->buttons &= ~IN_ATTACK2;
+	}
+
 	AntiWarp(pLocal, pCmd);
 	ManagePacket(pCmd, pSendPacket);
 
@@ -261,6 +340,13 @@ void CTicks::CreateMove(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCm
 
 void CTicks::ManagePacket(CUserCmd* pCmd, bool* pSendPacket)
 {
+	if (m_bShiftPending)
+	{
+		*pSendPacket = true;
+		F::PacketManager.ForceSend(false);
+		return;
+	}
+
 	if (!m_bDoubletap && !m_bWarp && !m_bSpeedhack)
 	{
 		static bool bWasSet = false;

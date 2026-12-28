@@ -37,6 +37,8 @@ struct MoveData
 	Vec3 m_vVelocity = {};
 	Vec3 m_vOrigin = {};
 	bool m_bInputDirection = false;
+	mutable float m_flDirectionYaw = 0.f;
+	mutable bool m_bDirectionYawCached = false;
 };
 
 class CMovementSimulation
@@ -64,7 +66,7 @@ public:
 	void Store();
 	void StorePlayer(CTFPlayer* pPlayer, CMoveData& tMoveData, float flTime);
 
-	bool Initialize(CBaseEntity* pEntity, MoveStorage& tMoveStorage, bool bHitchance = true, bool bStrafe = true, bool bPredict = true);
+	bool Initialize(CBaseEntity* pEntity, MoveStorage& tMoveStorage, bool bHitchance = true, bool bStrafe = true, bool bPredict = true, bool bStorePath = true);
 	bool SetDuck(MoveStorage& tMoveStorage, bool bDuck);
 	void RunTick(MoveStorage& tMoveStorage, bool bPath = true, RunTickCallback* pCallback = nullptr);
 	void RunTick(MoveStorage& tMoveStorage, bool bPath, RunTickCallback fCallback);

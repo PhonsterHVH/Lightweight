@@ -139,10 +139,11 @@ void CAimbotMelee::UpdateInfo(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCm
 	}
 
 	std::unordered_map<int, MoveStorage> mMoveStorage;
+	const bool bStorePath = Vars::Visuals::Prediction::SwingLines.Value && Vars::Visuals::Prediction::PlayerPath.Value;
 
-	F::MoveSim.Initialize(pLocal, mMoveStorage[pLocal->entindex()], false, !m_iDoubletapTicks, false);
+	F::MoveSim.Initialize(pLocal, mMoveStorage[pLocal->entindex()], false, !m_iDoubletapTicks, false, bStorePath);
 	for (auto& tTarget : vTargets)
-		F::MoveSim.Initialize(tTarget.m_pEntity, mMoveStorage[tTarget.m_pEntity->entindex()], false, true, false);
+		F::MoveSim.Initialize(tTarget.m_pEntity, mMoveStorage[tTarget.m_pEntity->entindex()], false, true, false, bStorePath);
 
 	int iMax = std::max(m_iSimulatedTicks, m_iDoubletapTicks), iTicks = iMax; bool bSwung = false;
 	Vec3 vLocalOrigin = mMoveStorage[pLocal->entindex()].m_MoveData.m_vecAbsOrigin;
@@ -166,7 +167,7 @@ void CAimbotMelee::UpdateInfo(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCm
 			if (m_iDoubletapTicks && Vars::Doubletap::AntiWarp.Value && pLocal->m_hGroundEntity())
 				F::Ticks.AntiWarp(pLocal, pCmd->viewangles.y, tMoveStorage.m_MoveData.m_flForwardMove, tMoveStorage.m_MoveData.m_flSideMove, iMax - i - 1);
 
-			F::MoveSim.RunTick(tMoveStorage);
+			F::MoveSim.RunTick(tMoveStorage, bStorePath);
 
 			vLocalOrigin = tMoveStorage.m_MoveData.m_vecAbsOrigin;
 			m_bSimulatedLocal = true;
@@ -180,7 +181,7 @@ void CAimbotMelee::UpdateInfo(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCm
 				if (tMoveStorage.m_bFailed)
 					continue;
 
-				F::MoveSim.RunTick(tMoveStorage);
+				F::MoveSim.RunTick(tMoveStorage, bStorePath);
 				if (Vars::Aimbot::Melee::SwingPredictLag.Value && !tMoveStorage.m_bPredictNetworked)
 					continue;
 
@@ -366,6 +367,7 @@ int CAimbotMelee::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBase* pW
 	CGameTrace trace = {};
 	CTraceFilterHitscan filter = {};
 	filter.pSkip = pLocal;
+	filter.bIgnoreFriendlyCombatItems = true;
 
 	for (auto pRecord : vRecords)
 	{
@@ -374,7 +376,7 @@ int CAimbotMelee::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBase* pW
 		if (Vars::Aimbot::Melee::AutoBackstab.Value && pWeapon->GetWeaponID() == TF_WEAPON_KNIFE)
 			tTarget.m_vPos.x = pRecord->m_vOrigin.x, tTarget.m_vPos.y = pRecord->m_vOrigin.y;
 		Aim(G::CurrentUserCmd->viewangles, Math::CalcAngle(m_vEyePos, tTarget.m_vPos), tTarget.m_vAngleTo);
-		if (!F::AimbotGlobal.ShouldAimAtAngle(tTarget.m_vAngleTo))
+		if (!F::AimbotGlobal.ShouldAimAtPosition(tTarget.m_vPos))
 			continue;
 
 		Vec3 vRestoreOrigin = tTarget.m_pEntity->GetAbsOrigin();
@@ -670,7 +672,6 @@ bool CAimbotMelee::RunSapper(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd
 		return false;
 
 	const Vec3 vLocalPos = F::Ticks.GetShootPos();
-	const Vec3 vLocalAngles = I::EngineClient->GetViewAngles();
 
 	std::vector<Target_t> vTargets;
 	for (auto pEntity : H::Entities.GetGroup(EntityEnum::BuildingEnemy))
@@ -687,9 +688,10 @@ bool CAimbotMelee::RunSapper(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd
 			continue;
 
 		Vec3 vAngleTo = Math::CalcAngle(vLocalPos, vPoint);
-		const float flFOVTo = Math::CalcFov(vLocalAngles, vAngleTo);
+		const float flFOVTo = F::AimbotGlobal.GetPixelFOV(vPoint);
 		const float flDistTo = vLocalPos.DistToSqr(vPoint);
-		if (flFOVTo > Vars::Aimbot::General::AimFOV.Value)
+		const float flMaxFOV = Vars::Aimbot::General::AimFOV.Value;
+		if (flMaxFOV < 180.f && flFOVTo > flMaxFOV)
 			continue;
 
 		vTargets.emplace_back(pBuilding, TargetEnum::Unknown, vPoint, vAngleTo, flFOVTo, flDistTo);

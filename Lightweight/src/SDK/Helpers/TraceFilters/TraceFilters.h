@@ -19,7 +19,9 @@ enum
 {
 	PLAYER_DEFAULT,
 	PLAYER_NONE,
-	PLAYER_ALL
+	PLAYER_ALL,
+	PLAYER_ENEMIES,
+	PLAYER_TEAMMATES
 };
 enum
 {
@@ -40,6 +42,7 @@ public:
 	int iType = FORCE_HIT;
 	int iWeapon = WEAPON_EXCLUDE;
 	bool bWeapon = false;
+	bool bIgnoreFriendlyCombatItems = false;
 };
 
 class CTraceFilterCollideable : public ITraceFilter

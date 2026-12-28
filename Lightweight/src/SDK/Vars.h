@@ -294,8 +294,8 @@ NAMESPACE_BEGIN(Vars)
 				VA_LIST("Head", "Pelvis", "Stomach", "Chest", "Upper chest", "Best"),
 				Head, Pelvis, Stomach, Chest, UpperChest, Best);
 			CVarEnum(Hitboxes, VA_LIST("Hitboxes", "Hitscan hitboxes"), 0b1111, DROPDOWN_MULTI, nullptr,
-				VA_LIST("Head", "Pelvis", "Stomach", "Chest"),
-				Head = 1 << 0, Pelvis = 1 << 1, Stomach = 1 << 2, Chest = 1 << 3);
+				VA_LIST("Head", "Pelvis", "Stomach", "Chest", "Limbs"),
+				Head = 1 << 0, Pelvis = 1 << 1, Stomach = 1 << 2, Chest = 1 << 3, Limbs = 1 << 4);
 			CVarEnum(Modifiers, VA_LIST("Modifiers", "Hitscan modifiers"), 0b111100001, DROPDOWN_MULTI, nullptr,
 				VA_LIST("Wait for headshot", "Wait for kill", "Scoped only", "Auto scope", "Auto rev minigun", "Bodyaim if lethal", "Bodyaim if crit immune", "Amby bodyaim if lethal", "Amby wait for spread", "Ignore vaccinator", "Ignore healed MvM bots", "Cheaters only"),
 				WaitForHeadshot = 1 << 0, WaitForCharge = 1 << 1, ScopedOnly = 1 << 2, AutoScope = 1 << 3, AutoRev = 1 << 4, BodyaimIfLethal = 1 << 5, BodyaimIfCritImmune = 1 << 6, AmbyBodyaimIfLethal = 1 << 7, AmbyWaitForSpread = 1 << 8, IgnoreVaccinator = 1 << 9, IgnoreHealedBots = 1 << 10, CheatersOnly = 1 << 11);

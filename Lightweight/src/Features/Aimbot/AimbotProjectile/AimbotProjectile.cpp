@@ -21,6 +21,49 @@ static std::map<std::string, int> s_mTraceCount = {};
  
 #endif
 
+static inline int GetTeammateCollisionTick(CTFWeaponBase* pWeapon)
+{
+	if (!pWeapon)
+		return TIME_TO_TICKS(0.25f);
+
+	switch (pWeapon->GetWeaponID())
+	{
+	case TF_WEAPON_GRAPPLINGHOOK:
+	case TF_WEAPON_FLAMETHROWER:
+		return -1;
+	case TF_WEAPON_CROSSBOW:
+	case TF_WEAPON_SYRINGEGUN_MEDIC:
+		return 0;
+	default:
+		return TIME_TO_TICKS(0.25f);
+	}
+}
+
+static inline int GetTeammateCollisionTick(CBaseEntity* pProjectile)
+{
+	if (!pProjectile)
+		return TIME_TO_TICKS(0.25f);
+
+	switch (pProjectile->GetClassID())
+	{
+	case ETFClassID::CTFProjectile_GrapplingHook:
+		return -1;
+	case ETFClassID::CTFProjectile_HealingBolt:
+	case ETFClassID::CTFBaseProjectile:
+		return 0;
+	default:
+		return TIME_TO_TICKS(0.25f);
+	}
+}
+
+static inline void SetProjectilePlayerFilter(CTraceFilterCollideable& filter, uint8_t iType, int iTick, int iTeammateCollisionTick)
+{
+	const bool bCollideWithTeammates = iTeammateCollisionTick >= 0 && iTick >= iTeammateCollisionTick;
+	filter.iPlayer = iType == PointTypeEnum::Direct
+		? (bCollideWithTeammates ? PLAYER_ALL : PLAYER_ENEMIES)
+		: (bCollideWithTeammates ? PLAYER_TEAMMATES : PLAYER_NONE);
+}
+
 static inline std::vector<Target_t> GetTargets(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 {
 	std::vector<Target_t> vTargets;
@@ -1178,23 +1221,12 @@ bool CAimbotProjectile::TestAngle(const Vec3& vPoint, const Vec3& vAngles, int i
 	CGameTrace trace = {};
 	CTraceFilterCollideable filter = {};
 	filter.pSkip = iType == PointTypeEnum::Direct ? pLocal : tTarget.m_pEntity;
-	filter.iPlayer = iType == PointTypeEnum::Direct ? PLAYER_DEFAULT : PLAYER_NONE;
+	filter.iTeam = pLocal->m_iTeamNum();
 	filter.bMisc = iType == PointTypeEnum::Direct;
 	int nMask = MASK_SOLID;
-	if (iType == PointTypeEnum::Direct && SDK::FriendlyFire())
-	{
-		switch (pWeapon->GetWeaponID())
-		{	 
-		case TF_WEAPON_ROCKETLAUNCHER:
-		case TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT:
-		case TF_WEAPON_PARTICLE_CANNON:
-		case TF_WEAPON_DRG_POMSON:
-		case TF_WEAPON_FLAREGUN:
-		case TF_WEAPON_SYRINGEGUN_MEDIC:
-			filter.iPlayer = PLAYER_ALL;
-		}
-	}
 	F::ProjSim.SetupTrace(filter, nMask, pWeapon);
+	const int iTeammateCollisionTick = GetTeammateCollisionTick(pWeapon);
+	SetProjectilePlayerFilter(filter, iType, 0, iTeammateCollisionTick);
 
 #ifdef SPLASH_DEBUG4
 	Vec3 vHull = m_tProjInfo.m_vHull.Max(1);
@@ -1233,13 +1265,15 @@ bool CAimbotProjectile::TestAngle(const Vec3& vPoint, const Vec3& vAngles, int i
 	for (int n = 1; n <= iSimTime; n++)
 	{
 		F::ProjSim.RunTick(m_tProjInfo);
+		SetProjectilePlayerFilter(filter, iType, n, iTeammateCollisionTick);
 
 		if (bDidHit)
 		{
 			trace.endpos = F::ProjSim.GetOrigin();
 			continue;
 		}
-		if (iTraceInterval != 1 && n % iTraceInterval && n != iSimTime)
+		if (iTraceInterval != 1 && n % iTraceInterval && n != iSimTime
+			&& n != iTeammateCollisionTick - 1 && n != iTeammateCollisionTick)
 			continue;
 
 		Vec3 vOld = vNew; vNew = F::ProjSim.GetOrigin();
@@ -1305,6 +1339,7 @@ bool CAimbotProjectile::TestAngle(const Vec3& vPoint, const Vec3& vAngles, int i
 
 				for (int i = 1; i < iTicks; i++)
 				{
+					SetProjectilePlayerFilter(filter, iType, i, iTeammateCollisionTick);
 					vOld = m_tProjInfo.m_vPath[i - 1], vNew = m_tProjInfo.m_vPath[i];
 					SDK::TraceHull(vOld, vNew, -m_tProjInfo.m_vHull, m_tProjInfo.m_vHull, nMask, &filter, &trace2);
 					bValid = !trace2.DidHit();
@@ -1547,13 +1582,19 @@ int CAimbotProjectile::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBas
 	 
 
 	m_tMoveStorage = {};
-	if (!F::MoveSim.Initialize(tTarget.m_pEntity, m_tMoveStorage) && tTarget.m_iTargetType == TargetEnum::Player)
+	if (!F::MoveSim.Initialize(tTarget.m_pEntity, m_tMoveStorage, true, true, true, bUpdate) && tTarget.m_iTargetType == TargetEnum::Player)
+	{
+		F::MoveSim.Restore(m_tMoveStorage);
 		return false;
+	}
 
 	m_tProjInfo = {};
 	if (!F::ProjSim.GetInfo(pLocal, pWeapon, {}, m_tProjInfo, ProjSimEnum::NoRandomAngles | ProjSimEnum::PredictCmdNum)
 		|| !F::ProjSim.Initialize(m_tProjInfo, false))
+	{
+		F::MoveSim.Restore(m_tMoveStorage);
 		return false;
+	}
 
 	m_tInfo = { pLocal, pWeapon, &tTarget };
 	m_tInfo.m_vLocalEye = pLocal->GetShootPos();
@@ -1597,7 +1638,7 @@ int CAimbotProjectile::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBas
 	{
 		if (!m_tMoveStorage.m_bFailed)
 		{
-			F::MoveSim.RunTick(m_tMoveStorage);
+			F::MoveSim.RunTick(m_tMoveStorage, bUpdate);
 			tTarget.m_vPos = m_tMoveStorage.m_vPredictedOrigin;
 		}
 		if (i < 0)
@@ -1695,7 +1736,7 @@ int CAimbotProjectile::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBas
 		splash: if (HandleSplash(mSplashHistory)) break;
 	}
 	F::MoveSim.Restore(m_tMoveStorage);
-	if (!F::AimbotGlobal.ShouldAimAtAngle(m_vAngleTo))
+	if (!F::AimbotGlobal.ShouldAimAtPosition(m_vTarget))
 		return false;
 	if (!bUpdate)
 		return m_iResult;
@@ -2162,9 +2203,11 @@ bool CAimbotProjectile::TestAngle(CBaseEntity* pProjectile, const Vec3& vPoint, 
 
 	CTraceFilterCollideable filter = {};
 	filter.pSkip = iType == PointTypeEnum::Direct ? pLocal : tTarget.m_pEntity;
-	filter.iPlayer = iType == PointTypeEnum::Direct ? PLAYER_DEFAULT : PLAYER_NONE;
+	filter.iTeam = pLocal->m_iTeamNum();
 	int nMask = MASK_SOLID;
 	F::ProjSim.SetupTrace(filter, nMask, pProjectile);
+	const int iTeammateCollisionTick = GetTeammateCollisionTick(pProjectile);
+	SetProjectilePlayerFilter(filter, iType, 0, iTeammateCollisionTick);
 
 	if (!m_tProjInfo.m_flGravity)
 	{
@@ -2188,13 +2231,15 @@ bool CAimbotProjectile::TestAngle(CBaseEntity* pProjectile, const Vec3& vPoint, 
 	for (int n = 1; n <= iSimTime; n++)
 	{
 		F::ProjSim.RunTick(m_tProjInfo);
+		SetProjectilePlayerFilter(filter, iType, n, iTeammateCollisionTick);
 
 		if (bDidHit)
 		{
 			trace.endpos = F::ProjSim.GetOrigin();
 			continue;
 		}
-		if (iTraceInterval != 1 && n % iTraceInterval && n != iSimTime)
+		if (iTraceInterval != 1 && n % iTraceInterval && n != iSimTime
+			&& n != iTeammateCollisionTick - 1 && n != iTeammateCollisionTick)
 			continue;
 
 		Vec3 vOld = vNew; vNew = F::ProjSim.GetOrigin();
@@ -2239,6 +2284,7 @@ bool CAimbotProjectile::TestAngle(CBaseEntity* pProjectile, const Vec3& vPoint, 
 
 				for (int i = 1; i < iTicks; i++)
 				{
+					SetProjectilePlayerFilter(filter, iType, i, iTeammateCollisionTick);
 					vOld = m_tProjInfo.m_vPath[i - 1], vNew = m_tProjInfo.m_vPath[i];
 					SDK::TraceHull(vOld, vNew, -m_tProjInfo.m_vHull, m_tProjInfo.m_vHull, nMask, &filter, &trace2);
 					bValid = !trace2.DidHit();
@@ -2283,12 +2329,18 @@ bool CAimbotProjectile::CanHit(Target_t& tTarget, CTFPlayer* pLocal, CTFWeaponBa
 {
 	m_tMoveStorage = {};
 	if (!F::MoveSim.Initialize(tTarget.m_pEntity, m_tMoveStorage) && tTarget.m_iTargetType == TargetEnum::Player)
+	{
+		F::MoveSim.Restore(m_tMoveStorage);
 		return false;
+	}
 
 	m_tProjInfo = {};
 	F::ProjSim.GetInfo(pProjectile, m_tProjInfo);
 	if (!F::ProjSim.Initialize(m_tProjInfo, false, true))
+	{
+		F::MoveSim.Restore(m_tMoveStorage);
 		return false;
+	}
 
 	m_tInfo = { pLocal, m_tProjInfo.m_pWeapon, &tTarget, pProjectile };
 	m_tInfo.m_flLatency = F::Backtrack.GetReal() + TICKS_TO_TIME(F::Backtrack.GetAnticipatedChoke());

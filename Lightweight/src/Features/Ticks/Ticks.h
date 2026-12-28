@@ -24,6 +24,7 @@ private:
 
 public:
 	void Move(float accumulated_extra_samples, bool bFinalTick);
+	void ScheduleDoubletap(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void CreateMove(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, bool* pSendPacket);
 	void Draw(CTFPlayer* pLocal);
 	void Reset();
@@ -40,6 +41,7 @@ public:
 	int GetTicks(CTFWeaponBase* pWeapon = nullptr);
 	int GetShotsWithinPacket(CTFWeaponBase* pWeapon, int iTicks = Vars::Doubletap::TickLimit.Value);
 	int GetMinimumTicksNeeded(CTFWeaponBase* pWeapon);
+	bool IsShiftTick() const;
 
 	void SaveShootPos(CTFPlayer* pLocal);
 	Vec3 GetShootPos();
@@ -58,6 +60,9 @@ public:
 	int m_iShiftStart = 0;
 	bool m_bShifting = false;
 	bool m_bShifted = false;
+	bool m_bShiftPending = false;
+	bool m_bDtScheduled = false;
+	int m_iDtShiftEnd = -1;
 
 	int m_iWait = 0;
 	int m_iMaxUsrCmdProcessTicks = 24;

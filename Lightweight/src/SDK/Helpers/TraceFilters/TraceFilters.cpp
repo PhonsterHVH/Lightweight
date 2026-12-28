@@ -19,6 +19,9 @@ bool CTraceFilterHitscan::ShouldHitEntity(IHandleEntity* pHandleEntity, int nCon
 		vWeapons.clear();
 	}
 
+	if (bIgnoreFriendlyCombatItems && pEntity->IsCombatItem() && pEntity->m_iTeamNum() == iTeam)
+		return false;
+
 	switch (pEntity->GetClassID())
 	{
 	case ETFClassID::CTFAmmoPack:
@@ -27,6 +30,11 @@ bool CTraceFilterHitscan::ShouldHitEntity(IHandleEntity* pHandleEntity, int nCon
 	case ETFClassID::CTFReviveMarker: return false;
 	case ETFClassID::CTFMedigunShield: return !(nContentsMask & CONTENTS_PLAYERCLIP) && pEntity->m_iTeamNum() != iTeam;
 	case ETFClassID::CTFPlayer:
+		if (bIgnoreFriendlyCombatItems)
+			return nContentsMask & CONTENTS_MONSTER;
+		if (!(nContentsMask & CONTENTS_MOVEABLE)) return false;
+		if (iType != SKIP_CHECK && (iWeapon == WEAPON_INCLUDE ? bWeapon : !bWeapon)) return iType == FORCE_HIT ? true : false;
+		return pEntity->m_iTeamNum() != iTeam;
 	case ETFClassID::CBaseObject:
 	case ETFClassID::CObjectSentrygun:
 	case ETFClassID::CObjectDispenser:
@@ -79,6 +87,8 @@ bool CTraceFilterCollideable::ShouldHitEntity(IHandleEntity* pHandleEntity, int 
 		if (!(nContentsMask & CONTENTS_MONSTER)) return false;
 		if (iPlayer == PLAYER_ALL) return true;
 		if (iPlayer == PLAYER_NONE) return false;
+		if (iPlayer == PLAYER_ENEMIES) return pEntity->m_iTeamNum() != iTeam;
+		if (iPlayer == PLAYER_TEAMMATES) return pEntity->m_iTeamNum() == iTeam;
 		if (iType != SKIP_CHECK && (iWeapon == WEAPON_INCLUDE ? bWeapon : !bWeapon)) return iType == FORCE_HIT ? true : false;
 		return pEntity->m_iTeamNum() != iTeam;
 	case ETFClassID::CBaseObject:

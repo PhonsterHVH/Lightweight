@@ -47,6 +47,7 @@ public:
 		case ETFClassID::CLaserDot:
 			return false;
 		case ETFClassID::CTFPlayer:
+			return true;
 		case ETFClassID::CObjectSentrygun:
 		case ETFClassID::CObjectDispenser:
 		case ETFClassID::CObjectTeleporter:
@@ -105,7 +106,7 @@ static inline bool IsSilent()
 
 static inline bool IsShiftTick()
 {
-	return F::Ticks.m_bShifting;
+	return F::Ticks.IsShiftTick();
 }
 
 static inline bool IsDoubletapActive(CTFWeaponBase* pWeapon)
@@ -113,16 +114,10 @@ static inline bool IsDoubletapActive(CTFWeaponBase* pWeapon)
 	return IsShiftTick() || F::Ticks.GetTicks(pWeapon);
 }
 
-static inline float GetAngleFov(const Vec3& vFrom, const Vec3& vPos)
-{
-	return Math::CalcFov(I::EngineClient->GetViewAngles(), Math::CalcAngle(vFrom, vPos));
-}
-
 static inline bool OutsideFov(const Vec3& vPos)
 {
 	const float flMax = Vars::Aimbot::General::AimFOV.Value;
-	auto pLocal = H::Entities.GetLocal();
-	return flMax < 180.f && pLocal && GetAngleFov(pLocal->GetShootPos(), vPos) > flMax;
+	return flMax < 180.f && F::AimbotGlobal.GetPixelFOV(vPos) > flMax;
 }
 
 static inline const mstudiobbox_t* GetBBox(CBaseEntity* pEntity, int nHitbox)
@@ -131,6 +126,19 @@ static inline const mstudiobbox_t* GetBBox(CBaseEntity* pEntity, int nHitbox)
 	if (!pSet || nHitbox < 0 || nHitbox >= pSet->numhitboxes)
 		return nullptr;
 	return pSet->pHitbox(nHitbox);
+}
+
+static inline void GetHitboxToWorld(const mstudiobbox_t* pBox, const matrix3x4* aBones, matrix3x4& mOut)
+{
+	if (pBox->angle.IsZero())
+	{
+		Math::MatrixCopy(aBones[pBox->bone], mOut);
+		return;
+	}
+
+	matrix3x4 mHitboxRotation;
+	Math::AngleMatrix(pBox->angle, mHitboxRotation);
+	Math::ConcatTransforms(aBones[pBox->bone], mHitboxRotation, mOut);
 }
 
 static inline bool CanZoomHeadshot(CTFPlayer* pLocal)
@@ -321,33 +329,82 @@ int CAimbotHitscan::GetPriorityHitbox(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 	return nHitbox;
 }
 
+//my multipoint works by prefering the most centered ones, the slider controls how many candidates we have as well as how like far from center these candidates are
+//we have a max of 26 candidates because we go for edges 12, faces 6 and corners 8.
+//goofy shit
 bool CAimbotHitscan::GetOtherPoints(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, int nHitbox, CTFPlayer* pTarget, TickRecord* pRecord, Vec3& vPoint)
 {
-	float flScale = Vars::Aimbot::Hitscan::PointScale.Value;
-	if (flScale <= 0.f || nHitbox != GetPriorityHitbox(pLocal, pWeapon) || IsDoubletapActive(pWeapon))
+	const float flPointScale = Vars::Aimbot::Hitscan::PointScale.Value;
+	if (flPointScale <= 0.f || nHitbox != GetPriorityHitbox(pLocal, pWeapon) || IsDoubletapActive(pWeapon))
 		return false;
 
 	auto pBox = GetBBox(pTarget, nHitbox);
-	if (!pBox)
+	if (!pBox || !pRecord)
 		return false;
 
-	flScale = std::clamp(std::clamp(flScale, 1.f, 100.f) / 100.f - 0.05f, 0.01f, 1.f);
-	const Vec3 vMins = pBox->bbmin * pTarget->m_flModelScale(), vMaxs = pBox->bbmax * pTarget->m_flModelScale();
-	const Vec3 aCorners[8] = {
-		{ vMins.x, vMins.y, vMins.z }, { vMins.x, vMaxs.y, vMins.z }, { vMaxs.x, vMaxs.y, vMins.z }, { vMaxs.x, vMins.y, vMins.z },
-		{ vMaxs.x, vMaxs.y, vMaxs.z }, { vMins.x, vMaxs.y, vMaxs.z }, { vMins.x, vMins.y, vMaxs.z }, { vMaxs.x, vMins.y, vMaxs.z }
+	const float flNormalized = std::clamp(flPointScale, 1.f, 100.f) / 100.f;
+	const float flOffsetScale = std::clamp(flNormalized - 0.05f, 0.01f, 0.95f);
+	const int nPointCount = 8 + 2 * static_cast<int>(std::lround(flNormalized * 9.f));
+
+	const float flModelScale = pTarget->m_flModelScale();
+	const Vec3 vMins = pBox->bbmin * flModelScale;
+	const Vec3 vMaxs = pBox->bbmax * flModelScale;
+	const Vec3 vCenter = (vMins + vMaxs) * 0.5f;
+	const Vec3 vHalfSize = (vMaxs - vMins) * 0.5f;
+
+	static constexpr std::array<std::array<int, 3>, 26> aDirections = {{
+		{{-1, -1, -1}}, {{-1,  1, -1}}, {{ 1,  1, -1}}, {{ 1, -1, -1}},
+		{{ 1,  1,  1}}, {{-1,  1,  1}}, {{-1, -1,  1}}, {{ 1, -1,  1}},
+		{{ 0, -1, -1}}, {{ 0,  1,  1}}, {{ 0,  1, -1}}, {{ 0, -1,  1}},
+		{{-1,  0, -1}}, {{ 1,  0,  1}}, {{ 1,  0, -1}}, {{-1,  0,  1}},
+		{{-1, -1,  0}}, {{ 1,  1,  0}}, {{-1,  1,  0}}, {{ 1, -1,  0}},
+		{{-1,  0,  0}}, {{ 1,  0,  0}}, {{ 0, -1,  0}},
+		{{ 0,  1,  0}}, {{ 0,  0, -1}}, {{ 0,  0,  1}}
+	}};
+
+	struct Candidate_t
+	{
+		Vec3 m_vPoint;
+		float m_flDistanceSqr;
+		int m_iIndex;
 	};
 
-	const Vec3 vShootPos = pLocal->GetShootPos();
-	for (const auto& vCorner : aCorners)
+	std::array<Candidate_t, 26> aCandidates = {};
+	matrix3x4 mHitboxToWorld;
+	GetHitboxToWorld(pBox, pRecord->m_aBones, mHitboxToWorld);
+
+	for (int i = 0; i < nPointCount; ++i)
 	{
-		Vec3 vWorld; Math::VectorTransform(vCorner * flScale, pRecord->m_aBones[pBox->bone], vWorld);
-		if (!IsVisible(TraceBullet(pLocal, vShootPos, vWorld), pTarget))
+		const auto& vDirection = aDirections[i];
+		const Vec3 vLocal = vCenter + Vec3(
+			vHalfSize.x * static_cast<float>(vDirection[0]),
+			vHalfSize.y * static_cast<float>(vDirection[1]),
+			vHalfSize.z * static_cast<float>(vDirection[2])) * flOffsetScale;
+
+		aCandidates[i].m_vPoint = Math::VectorTransform(vLocal, mHitboxToWorld);
+		aCandidates[i].m_flDistanceSqr = (vLocal - vCenter).LengthSqr();
+		aCandidates[i].m_iIndex = i;
+	}
+
+	std::sort(aCandidates.begin(), aCandidates.begin() + nPointCount,
+		[](const Candidate_t& a, const Candidate_t& b)
+		{
+			if (a.m_flDistanceSqr == b.m_flDistanceSqr)
+				return a.m_iIndex < b.m_iIndex;
+			return a.m_flDistanceSqr < b.m_flDistanceSqr;
+		});
+
+	const Vec3 vShootPos = pLocal->GetShootPos();
+	for (int i = 0; i < nPointCount; ++i)
+	{
+		const Vec3& vCandidate = aCandidates[i].m_vPoint;
+		if (!IsVisible(TraceBullet(pLocal, vShootPos, vCandidate), pTarget))
 			continue;
 
-		vPoint = vWorld;
+		vPoint = vCandidate;
 		return true;
 	}
+
 	return false;
 }
 
@@ -391,7 +448,9 @@ bool CAimbotHitscan::GetHitboxPoint(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, i
 		if (!pRecord || !pBox)
 			return false;
 		const float flModelScale = pTarget->As<CTFPlayer>()->m_flModelScale();
-		Math::VectorTransform((pBox->bbmin + pBox->bbmax) * (0.5f * flModelScale), pRecord->m_aBones[pBox->bone], vPoint);
+		matrix3x4 mHitboxToWorld;
+		GetHitboxToWorld(pBox, pRecord->m_aBones, mHitboxToWorld);
+		Math::VectorTransform((pBox->bbmin + pBox->bbmax) * (0.5f * flModelScale), mHitboxToWorld, vPoint);
 	}
 	else if (pTarget->IsBuilding())
 		return GetBuildingPoint(pLocal, pTarget, vPoint);
@@ -477,6 +536,26 @@ bool CAimbotHitscan::GetAimPoint(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CBas
 		}
 	}
 
+	if (Vars::Aimbot::Hitscan::Hitboxes.Value & Vars::Aimbot::Hitscan::HitboxesEnum::Limbs)
+	{
+		auto pSet = pTarget->As<CBaseAnimating>()->GetHitboxSet();
+		if (!pSet)
+			return false;
+
+		for (int i = 0; i < pSet->numhitboxes; ++i)
+		{
+			const int nBaseHitbox = pTarget->GetHitboxToBase(i);
+			if (nBaseHitbox < HITBOX_LEFT_UPPERARM || nBaseHitbox > HITBOX_RIGHT_FOOT)
+				continue;
+
+			if (GetHitboxPoint(pLocal, pWeapon, i, pTarget, pRecord, vPoint))
+			{
+				nHitbox = i;
+				return true;
+			}
+		}
+	}
+
 	return false;
 }
 
@@ -514,7 +593,7 @@ bool CAimbotHitscan::Store(Filter_t& tFilter, CTFPlayer* pLocal, CTFWeaponBase* 
 		tFilter.m_flBest = tFilter.m_flCurrent;
 	else
 	{
-		const float flFov = GetAngleFov(pLocal->GetShootPos(), vPoint);
+		const float flFov = F::AimbotGlobal.GetPixelFOV(vPoint);
 		if (tFilter.m_pEntity && flFov > tFilter.m_flBest)
 			return false;
 		tFilter.m_flBest = flFov;
@@ -544,7 +623,7 @@ std::vector<CBaseEntity*> CAimbotHitscan::GetCandidates(CTFPlayer* pLocal, CTFWe
 				continue;
 
 			vCandidates.push_back({ pEntity, pEntity->IsPlayer() ? F::AimbotGlobal.GetPriority(pEntity->entindex()) : 0,
-				bDistance ? vShootPos.DistTo(pEntity->m_vecOrigin()) : GetAngleFov(vShootPos, pEntity->GetCenter()) });
+				bDistance ? vShootPos.DistTo(pEntity->m_vecOrigin()) : F::AimbotGlobal.GetPixelFOV(pEntity->GetCenter()) });
 		}
 	};
 
@@ -613,10 +692,9 @@ bool CAimbotHitscan::GetTarget(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, Aim_t&
 			vRecords = { pPredicted };
 
 		const bool bResolved = bRifle && (F::Resolver.GetAngles(pPlayer) || fabsf(pPlayer->m_angEyeAnglesX()) >= 90.f);
-		const bool bLookingAtUs = bResolved
-			&& Math::CalcFov(pPlayer->GetEyeAngles(), Math::CalcAngle(pPlayer->GetShootPos(), vShootPos)) < 10.f;
 		const float flViewFov = bRifle
 			? Math::CalcFov(pPlayer->GetEyeAngles(), Math::CalcAngle(pPlayer->GetShootPos(), vShootPos)) : 0.f;
+		const bool bLookingAtUs = bResolved && flViewFov < 10.f;
 
 		float flClosest = -1.f;
 		bool bLast = false;
@@ -915,11 +993,11 @@ TickRecord* CAimbotHitscan::PredictRecord(CTFPlayer* pTarget, const std::vector<
 	if (iTicks)
 	{
 		MoveStorage tStorage;
-		F::MoveSim.Initialize(pTarget, tStorage);
+		F::MoveSim.Initialize(pTarget, tStorage, true, true, true, false);
 		const bool bFailed = tStorage.m_bFailed;
 		for (int i = 0; !bFailed && i < iTicks; i++)
 		{
-			F::MoveSim.RunTick(tStorage);
+			F::MoveSim.RunTick(tStorage, false);
 			vOrigin = tStorage.m_vPredictedOrigin;
 		}
 		F::MoveSim.Restore(tStorage);
@@ -1111,7 +1189,6 @@ void CAimbotHitscan::RunSupport(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUser
 	}
 
 	const Vec3 vShootPos = pLocal->GetShootPos();
-	const Vec3 vViewAngles = I::EngineClient->GetViewAngles();
 	const bool bHealFriendsOnly = Vars::Aimbot::Healing::HealPriority.Value == Vars::Aimbot::Healing::HealPriorityEnum::FriendsOnly;
 
 	struct Support_t { CBaseEntity* m_pEntity; int m_iPriority; float m_flSort; };
@@ -1137,8 +1214,9 @@ void CAimbotHitscan::RunSupport(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUser
 		if (bMedigun)
 			iPriority = bFriend && Vars::Aimbot::Healing::HealPriority.Value == Vars::Aimbot::Healing::HealPriorityEnum::PrioritizeFriends;
 
-		const float flFov = Math::CalcFov(vViewAngles, Math::CalcAngle(vShootPos, pEntity->GetCenter()));
-		if (flFov > F::AimbotGlobal.GetAimFOV())
+		const float flFov = F::AimbotGlobal.GetPixelFOV(pEntity->GetCenter());
+		const float flMaxFOV = F::AimbotGlobal.GetAimFOV();
+		if (flMaxFOV < 180.f && flFov > flMaxFOV)
 			continue;
 		vTargets.push_back({ pEntity, iPriority, Vars::Aimbot::General::TargetSelection.Value == Vars::Aimbot::General::TargetSelectionEnum::FOV
 			? flFov : vShootPos.DistTo(pEntity->m_vecOrigin()) });
@@ -1170,12 +1248,12 @@ void CAimbotHitscan::RunSupport(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUser
 			if (pEntity->IsPlayer())
 			{
 				MoveStorage tMoveStorage;
-				F::MoveSim.Initialize(pEntity, tMoveStorage);
+				F::MoveSim.Initialize(pEntity, tMoveStorage, true, true, true, false);
 				if (!tMoveStorage.m_bFailed)
 				{
 					for (int i = 1 - TIME_TO_TICKS(F::Backtrack.GetReal()); i <= 0; i++)
 					{
-						F::MoveSim.RunTick(tMoveStorage);
+						F::MoveSim.RunTick(tMoveStorage, false);
 						vOrigin = tMoveStorage.m_vPredictedOrigin;
 					}
 				}

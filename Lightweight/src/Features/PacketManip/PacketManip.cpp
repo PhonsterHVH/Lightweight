@@ -9,16 +9,15 @@
 void CPacketManager::Begin(bool* pSendPacket)
 {
 	m_pSendPacket = pSendPacket;
-	m_bLocked = false;
 	m_bForceNow = m_bForceNext;
 	m_bForceNext = false;
 }
 
 void CPacketManager::End()
 {
-	if (m_bForceNow && m_pSendPacket)
+	if (m_bForceNow && m_pSendPacket && !m_bLocked)
 		*m_pSendPacket = true;
-	m_bForceNow = m_bLocked = false;
+	m_bForceNow = false;
 	m_pSendPacket = nullptr;
 }
 
@@ -208,7 +207,8 @@ void CPacketManip::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd
 	F::FakeAngle.bDrawChams = Vars::Fakelag::Fakelag.Value || F::AntiAim.AntiAimOn();
 
 	*pSendPacket = true;
-	F::FakeLag.Run(pLocal, pWeapon, pCmd, pSendPacket);
-	if (AntiAimCheck(pLocal, pWeapon, pCmd) && !F::PacketManager.ForcedSend())
+	if (!F::Ticks.IsShiftTick() && !F::Ticks.m_bDtScheduled && !F::PacketManager.Locked())
+		F::FakeLag.Run(pLocal, pWeapon, pCmd, pSendPacket);
+	if (!F::Ticks.m_bDtScheduled && !F::PacketManager.Locked() && AntiAimCheck(pLocal, pWeapon, pCmd) && !F::PacketManager.ForcedSend())
 		*pSendPacket = false;
 }

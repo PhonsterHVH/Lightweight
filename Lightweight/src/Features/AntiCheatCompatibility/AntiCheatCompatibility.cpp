@@ -2,13 +2,20 @@
 
 #include "../Backtrack/Backtrack.h"
 #include "../Misc/Misc.h"
+#include "../Ticks/Ticks.h"
+#include "../PacketManip/PacketManip.h"
 
 void CAntiCheatCompatibility::CreateMove(CUserCmd* pCmd, bool* pSendPacket)
 {
 	if (!Active())
 		return;
 
-	Math::ClampAngles(pCmd->viewangles);  
+	Math::ClampAngles(pCmd->viewangles);
+	if (F::Ticks.m_bDtScheduled || F::PacketManager.Locked())
+	{
+		m_vHistory.clear();
+		return;
+	}
 
 	m_vHistory.emplace_front(pCmd->viewangles, pCmd->buttons & IN_ATTACK, pCmd->buttons & IN_ATTACK2, *pSendPacket);
 	if (m_vHistory.size() > 5)

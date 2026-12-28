@@ -101,6 +101,16 @@ static inline void HandleMovement(CTFPlayer* pPlayer, MoveData* pLastRecord, Mov
 	}
 }
 
+static inline float GetDirectionYaw(const MoveData& tRecord)
+{
+	if (!tRecord.m_bDirectionYawCached)
+	{
+		tRecord.m_flDirectionYaw = Math::VectorAngles(tRecord.m_vDirection).y;
+		tRecord.m_bDirectionYawCached = true;
+	}
+	return tRecord.m_flDirectionYaw;
+}
+
 void CMovementSimulation::Store()
 {
 	if (I::EngineClient->IsPlayingDemo())
@@ -187,7 +197,7 @@ void CMovementSimulation::StorePlayer(CTFPlayer* pPlayer, CMoveData& tMoveData, 
 
 
 
-bool CMovementSimulation::Initialize(CBaseEntity* pEntity, MoveStorage& tMoveStorage, bool bHitchance, bool bStrafe, bool bPredict)
+bool CMovementSimulation::Initialize(CBaseEntity* pEntity, MoveStorage& tMoveStorage, bool bHitchance, bool bStrafe, bool bPredict, bool bStorePath)
 {
 	if (!pEntity || !pEntity->IsPlayer() || !pEntity->As<CTFPlayer>()->IsAlive())
 	{
@@ -249,11 +259,12 @@ bool CMovementSimulation::Initialize(CBaseEntity* pEntity, MoveStorage& tMoveSto
 		return false;
 	}
 
-	tMoveStorage.m_vPath = { tMoveStorage.m_MoveData.m_vecAbsOrigin };
+	if (bStorePath)
+		tMoveStorage.m_vPath = { tMoveStorage.m_MoveData.m_vecAbsOrigin };
 	if (bPredict)
 	{
 		for (int i = 0; i < H::Entities.GetChoke(pPlayer->entindex()); i++)
-			RunTick(tMoveStorage);
+			RunTick(tMoveStorage, bStorePath);
 	}
 
 	return true;
@@ -349,7 +360,7 @@ static inline void VisualizeRecords(MoveData& tRecord1, MoveData& tRecord2, Colo
 		iStaticTickcount = I::GlobalVars->tickcount;
 	}
 
-	const float flYaw1 = Math::VectorAngles(tRecord1.m_vDirection).y, flYaw2 = Math::VectorAngles(tRecord2.m_vDirection).y;
+	const float flYaw1 = GetDirectionYaw(tRecord1), flYaw2 = GetDirectionYaw(tRecord2);
 	const float flTime1 = tRecord1.m_flSimTime, flTime2 = tRecord2.m_flSimTime;
 	const int iTicks = std::max(TIME_TO_TICKS(flTime1 - flTime2), 1);
 	const float flYaw = Math::NormalizeAngle(flYaw1 - flYaw2);
@@ -370,7 +381,7 @@ static inline void VisualizeRecords(MoveData& tRecord1, MoveData& tRecord2, Colo
 
 static inline bool GetYawDifference(MoveData& tRecord1, MoveData& tRecord2, bool bStart, float* pYaw, float flStraightFuzzyValue, int iMaxChanges = 0, int iMaxChangeTime = 0, float flMaxSpeed = 0.f)
 {
-	const float flYaw1 = Math::VectorAngles(tRecord1.m_vDirection).y, flYaw2 = Math::VectorAngles(tRecord2.m_vDirection).y;
+	const float flYaw1 = GetDirectionYaw(tRecord1), flYaw2 = GetDirectionYaw(tRecord2);
 	const float flTime1 = tRecord1.m_flSimTime, flTime2 = tRecord2.m_flSimTime;
 	const int iTicks = std::max(TIME_TO_TICKS(flTime1 - flTime2), 1);
 
@@ -518,7 +529,7 @@ bool CMovementSimulation::StrafePrediction(MoveStorage& tMoveStorage, bool bStra
 					break;
 
 				const auto& pRecord1 = vRecords[i], & pRecord2 = vRecords[i + 1];
-				const float flYaw1 = Math::VectorAngles(pRecord1.m_vDirection).y, flYaw2 = Math::VectorAngles(pRecord2.m_vDirection).y;
+				const float flYaw1 = GetDirectionYaw(pRecord1), flYaw2 = GetDirectionYaw(pRecord2);
 				const float flTime1 = pRecord1.m_flSimTime, flTime2 = pRecord2.m_flSimTime;
 				const int iTicks = std::max(TIME_TO_TICKS(flTime1 - flTime2), 1);
 
