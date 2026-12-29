@@ -2,7 +2,7 @@
 
   <img src=".github/assets/phonster_role.png" alt="Phonster mascot" width="118" height="74">
 
-  # Lightweight
+  # PhonzCheatz
 
   **Amalgam, but it's lightweight and better.**
 
